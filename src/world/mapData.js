@@ -183,6 +183,7 @@ export function createMarinaMap() {
     props,
     boats,
     fishingSpots,
-    spawn: { x: 6.5, y: 7.5 },
+    // Start in the open market plaza, away from houses, signs, and obstacles.
+    spawn: { x: 18.5, y: 12.5 },
   };
 }
