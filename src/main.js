@@ -95,7 +95,7 @@ const contextAction = document.getElementById('context-action');
 contextAction.addEventListener('click', () => {
   const boat = boatSystem.fishingBoatObj;
   const nearBoat = boat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
-    Math.hypot(boat.x * TILE_SIZE - player.centerX, boat.y * TILE_SIZE - player.centerY) <= 160;
+    Math.hypot(boat.x * TILE_SIZE - player.centerX, boat.y * TILE_SIZE - player.centerY) <= 70;
   if (nearBoat && boatSystem.boardFishingBoat(player)) {
     audio.play('ui');
     ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Dock: Q', 3200);
@@ -479,7 +479,7 @@ function buildInteractables() {
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
       label: 'Board & Sail',
-      range: 160,
+      range: 70,
       priority: 100,
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
@@ -638,10 +638,12 @@ function tick(now) {
   const fishingBoat = boatSystem.fishingBoatObj;
   const nearFishingBoat = Boolean(
     fishingBoat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
-    Math.hypot(fishingBoat.x * TILE_SIZE - player.centerX, fishingBoat.y * TILE_SIZE - player.centerY) <= 160
+    Math.hypot(fishingBoat.x * TILE_SIZE - player.centerX, fishingBoat.y * TILE_SIZE - player.centerY) <= 70
   );
+  const targetInRange = Boolean(actionTarget &&
+    Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
   const actionVisible = Boolean(
-    (nearFishingBoat || actionTarget) && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
+    (nearFishingBoat || targetInRange) && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
   );
   contextAction.classList.toggle('hidden', !actionVisible);
   if (actionVisible) {
