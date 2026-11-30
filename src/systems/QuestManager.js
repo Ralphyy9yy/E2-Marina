@@ -10,6 +10,41 @@ export class QuestManager {
     return this.state.docksideQuestStage || 'not_started';
   }
 
+  getIslandStage() {
+    return this.state.islandQuestStage || 'not_started';
+  }
+
+  startIslandQuest() {
+    if (this.getIslandStage() !== 'not_started') return false;
+    this.state.islandQuestStage = 'find_chart';
+    return true;
+  }
+
+  findIslandChart() {
+    if (this.getIslandStage() !== 'find_chart') return false;
+    this.state.islandQuestStage = 'report_chart';
+    return true;
+  }
+
+  lightIslandSignal() {
+    if (this.getIslandStage() !== 'light_signal') return false;
+    this.state.islandQuestStage = 'report_signal';
+    return true;
+  }
+
+  advanceIslandQuest() {
+    if (this.getIslandStage() !== 'report_chart') return false;
+    this.state.islandQuestStage = 'light_signal';
+    return true;
+  }
+
+  completeIslandQuest() {
+    if (this.getIslandStage() !== 'report_signal') return false;
+    this.state.islandQuestStage = 'completed';
+    this.state.coins += 100;
+    return true;
+  }
+
   getStage() {
     return this.state.questStage;
   }
@@ -93,6 +128,12 @@ export class QuestManager {
   }
 
   getStatusText() {
+    const islandStage = this.getIslandStage();
+    if (islandStage === 'find_chart') return 'Lost Palm: Find the Tide Chart';
+    if (islandStage === 'report_chart') return 'Lost Palm: Return the Tide Chart';
+    if (islandStage === 'light_signal') return 'Lost Palm: Light the Signal';
+    if (islandStage === 'report_signal') return 'Lost Palm: Report to Tala';
+
     const docksideStage = this.getDocksideStage();
     if (docksideStage === 'catch_fish') {
       return `Dock Favor: Catch Fish (${this.state.docksideFishCount}/3)`;
@@ -116,6 +157,20 @@ export class QuestManager {
   }
 
   getDetailedDescription() {
+    const islandStage = this.getIslandStage();
+    if (islandStage === 'find_chart') {
+      return 'Lost Palm Isle: Find the tide chart beside the landing path and take it back to Tala.';
+    }
+    if (islandStage === 'report_chart') {
+      return 'Lost Palm Isle: Bring the recovered tide chart to Tala. She will tell you how to relight the island signal.';
+    }
+    if (islandStage === 'light_signal') {
+      return 'Lost Palm Isle: Light the signal lantern on the eastern side of the island, then report back to Tala.';
+    }
+    if (islandStage === 'report_signal') {
+      return 'Lost Palm Isle: The signal is shining again. Return to Tala for your reward.';
+    }
+
     const docksideStage = this.getDocksideStage();
     if (docksideStage === 'catch_fish') {
       return `Dockside Favor: Catch 3 fish for Barnaby (${this.state.docksideFishCount}/3). Fish from either marked spot on the fishing pier.`;

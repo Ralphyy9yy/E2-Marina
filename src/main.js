@@ -158,6 +158,20 @@ function buildInteractables() {
             saveManager.save(state);
             ui.refreshHUD();
             ui.showToast("NEW QUEST: BARNABY'S DOCKSIDE FAVOR");
+          } else if (
+            dlg.onFinish === 'start_island_quest' &&
+            questManager.startIslandQuest()
+          ) {
+            saveManager.save(state);
+            ui.refreshHUD();
+            ui.showToast('NEW QUEST: LOST PALM ISLE');
+          } else if (
+            dlg.onFinish === 'advance_island_quest' &&
+            questManager.advanceIslandQuest()
+          ) {
+            saveManager.save(state);
+            ui.refreshHUD();
+            ui.showToast('NEXT TASK: LIGHT THE ISLAND SIGNAL');
           } else if (dlg.onFinish === 'unlock_lighthouse') {
             unlockLighthouseReward();
           } else if (
@@ -168,6 +182,15 @@ function buildInteractables() {
             saveManager.save(state);
             ui.refreshHUD();
             ui.showToast('DOCKSIDE FAVOR COMPLETE! (+75c)');
+          } else if (
+            dlg.onFinish === 'complete_island_quest' &&
+            questManager.completeIslandQuest()
+          ) {
+            audio.play('quest_complete');
+            mapRenderer.addSparkle(player.centerX, player.centerY - 8, '#ffe066', 18);
+            saveManager.save(state);
+            ui.refreshHUD();
+            ui.showToast('LOST PALM QUEST COMPLETE! (+100c)');
           }
           const newClues = (dlg.clueIds || []).filter(
             (id) => !state.treasureClues.includes(id)
@@ -182,6 +205,50 @@ function buildInteractables() {
             );
           }
         });
+      },
+    });
+  }
+
+  const tideChart = map.props.find((p) => p.id === 'island_tide_chart');
+  if (tideChart) {
+    const stage = questManager.getIslandStage();
+    const chartFound = ['report_chart', 'light_signal', 'report_signal', 'completed'].includes(stage);
+    list.push({
+      id: 'island_tide_chart',
+      x: (tideChart.x + tideChart.w / 2) * TILE_SIZE,
+      y: (tideChart.y + tideChart.h / 2) * TILE_SIZE,
+      promptY: tideChart.y * TILE_SIZE - 8,
+      label: chartFound ? 'Chart Found' : 'Read Chart',
+      disabled: stage !== 'find_chart',
+      range: 22,
+      onInteract: () => {
+        if (!questManager.findIslandChart()) return;
+        audio.play('treasure');
+        mapRenderer.addSparkle(tideChart.x * TILE_SIZE + 8, tideChart.y * TILE_SIZE + 6, '#8fd3ff', 12);
+        saveManager.save(state);
+        ui.refreshHUD();
+        ui.showToast('TIDE CHART FOUND! Take it back to Tala.');
+      },
+    });
+  }
+
+  const signalLantern = map.props.find((p) => p.id === 'island_signal_lantern');
+  if (signalLantern) {
+    list.push({
+      id: 'island_signal_lantern',
+      x: (signalLantern.x + signalLantern.w / 2) * TILE_SIZE,
+      y: (signalLantern.y + signalLantern.h / 2) * TILE_SIZE,
+      promptY: signalLantern.y * TILE_SIZE - 8,
+      label: 'Light Signal',
+      disabled: questManager.getIslandStage() !== 'light_signal',
+      range: 22,
+      onInteract: () => {
+        if (!questManager.lightIslandSignal()) return;
+        audio.play('quest_complete');
+        mapRenderer.addSparkle(signalLantern.x * TILE_SIZE + 8, signalLantern.y * TILE_SIZE + 8, '#ffe066', 16);
+        saveManager.save(state);
+        ui.refreshHUD();
+        ui.showToast('ISLAND SIGNAL LIT! Report back to Tala.');
       },
     });
   }

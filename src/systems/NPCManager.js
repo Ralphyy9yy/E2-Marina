@@ -37,6 +37,17 @@ export class NPCManager {
         dir: 'right',
         solid: true,
       },
+      {
+        id: 'islander',
+        name: 'Tala the Castaway',
+        role: 'explorer',
+        x: 59.0 * TILE_SIZE,
+        y: 30.0 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'left',
+        solid: true,
+      },
     ];
   }
 
@@ -157,6 +168,50 @@ export class NPCManager {
           'Word travels fast around the harbor—congratulations on finding all five treasures!',
           'The lighthouse beacon shines brighter than ever today.',
         ],
+      };
+    }
+
+    if (npc.id === 'islander') {
+      const stage = state.islandQuestStage || 'not_started';
+      if (stage === 'not_started') {
+        return {
+          lines: [
+            'Welcome to Lost Palm Isle! I am Tala, keeper of this little shore.',
+            'A storm scattered my tide chart. Please find it beside the landing path; I need it to guide boats through the reef.',
+          ],
+          onFinish: 'start_island_quest',
+        };
+      }
+      if (stage === 'find_chart') {
+        return {
+          lines: ['The tide chart should be close to the path just beyond the western pier.'],
+        };
+      }
+      if (stage === 'report_chart') {
+        return {
+          lines: [
+            'You found it! Now we can guide boats safely past the reef.',
+            'Would you light the signal lantern on the eastern shore? It has gone dark since the storm.',
+          ],
+          onFinish: 'advance_island_quest',
+        };
+      }
+      if (stage === 'light_signal') {
+        return {
+          lines: ['The signal lantern is on the eastern shore. Light it and the boats will see us again.'],
+        };
+      }
+      if (stage === 'report_signal') {
+        return {
+          lines: [
+            'The beacon is shining! Thanks to you, Lost Palm Isle is safe for every boat again.',
+            'Please take these coins for your help.',
+          ],
+          onFinish: 'complete_island_quest',
+        };
+      }
+      return {
+        lines: ['The tide chart is safe and our island signal shines brightly. You are always welcome here!'],
       };
     }
 

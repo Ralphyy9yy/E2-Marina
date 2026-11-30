@@ -16,6 +16,7 @@ export function createDefaultSave() {
     questStage: 'not_started', // 'not_started' | 'active' | 'all_found' | 'completed'
     docksideQuestStage: 'not_started',
     docksideFishCount: 0,
+    islandQuestStage: 'not_started',
     fishJournalRewardClaimed: false,
     lighthouseUnlocked: false,
     musicVol: 45,
