@@ -93,6 +93,14 @@ function resetAdventure() {
 const ui = new GameUI(state, questManager, audio, resetAdventure);
 const contextAction = document.getElementById('context-action');
 contextAction.addEventListener('click', () => {
+  const boat = boatSystem.fishingBoatObj;
+  const nearBoat = boat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
+    Math.hypot(boat.x * TILE_SIZE - player.centerX, boat.y * TILE_SIZE - player.centerY) <= 160;
+  if (nearBoat && boatSystem.boardFishingBoat(player)) {
+    audio.play('ui');
+    ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Dock: Q', 3200);
+    return;
+  }
   if (!interactionManager.currentTarget) return;
   audio.play('ui');
   interactionManager.currentTarget.onInteract();
@@ -627,12 +635,17 @@ function tick(now) {
   }
 
   const actionTarget = interactionManager.currentTarget;
+  const fishingBoat = boatSystem.fishingBoatObj;
+  const nearFishingBoat = Boolean(
+    fishingBoat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
+    Math.hypot(fishingBoat.x * TILE_SIZE - player.centerX, fishingBoat.y * TILE_SIZE - player.centerY) <= 160
+  );
   const actionVisible = Boolean(
-    actionTarget && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
+    (nearFishingBoat || actionTarget) && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
   );
   contextAction.classList.toggle('hidden', !actionVisible);
   if (actionVisible) {
-    contextAction.textContent = `${actionTarget.label}  [E / A]`;
+    contextAction.textContent = nearFishingBoat ? 'BOARD & SAIL  [E / A]' : `${actionTarget.label}  [E / A]`;
   }
 
   // Render
