@@ -165,8 +165,8 @@ export class BoatSystem {
     const speed = 52 * dt / TILE_SIZE;
     const nextX = this.fishingBoatObj.x + dx * speed;
     const nextY = this.fishingBoatObj.y + dy * speed;
-    if (this._isWater(nextX, this.fishingBoatObj.y)) this.fishingBoatObj.x = nextX;
-    if (this._isWater(this.fishingBoatObj.x, nextY)) this.fishingBoatObj.y = nextY;
+    if (this._boatFitsWater(nextX, this.fishingBoatObj.y)) this.fishingBoatObj.x = nextX;
+    if (this._boatFitsWater(this.fishingBoatObj.x, nextY)) this.fishingBoatObj.y = nextY;
     if (dx || dy) this.fishingBoatObj.rotation = Math.atan2(-dx, dy);
     this._placeFishingRider();
   }
@@ -176,6 +176,14 @@ export class BoatSystem {
     if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) return false;
     const tile = this.map.tiles[ty][tx];
     return tile === 0 || tile === 1;
+  }
+
+  _boatFitsWater(x, y) {
+    // The sailboat is wider and taller than its center point; keep its hull
+    // clear of shore so it cannot appear to beach or cut across the island.
+    return [
+      [0, 0], [-1.15, -0.65], [1.15, -0.65], [-1.15, 0.65], [1.15, 0.65],
+    ].every(([ox, oy]) => this._isWater(x + ox, y + oy));
   }
 
   _findNearbyLand(x, y) {
