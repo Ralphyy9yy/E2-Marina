@@ -464,12 +464,12 @@ function buildInteractables() {
       x: fishingBoat.x * TILE_SIZE,
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
-      label: 'Board Sailboat',
-      range: 58,
-      priority: 10,
+      label: 'Board & Sail',
+      range: 96,
+      priority: 100,
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
-        ui.showToast('WASD to sail, E to fish, Q to go ashore', 2600);
+        ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Dock: Q', 3200);
       },
     });
   }
