@@ -281,7 +281,7 @@ export class BoatSystem {
 
   update(dt, input) {
     if (!this.riding || !this.player) return;
-    const { dx, dy } = input.getMoveVector();
+    const { dx, dy } = input?.getMoveVector?.() ?? { dx: 0, dy: 0 };
     const speed = this.maxSpeed / TILE_SIZE;
     if (dx || dy) this.boatObj.rotation = Math.atan2(-dx, dy);
     const nextX = this.boatObj.x + dx * speed * dt;
