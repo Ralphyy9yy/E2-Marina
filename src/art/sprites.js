@@ -905,14 +905,14 @@ export async function createSpriteAtlas() {
     }
   }
   const newCharacters = {
-    player: 'player',
-    fisherman: 'barnaby',
-    keeper: 'clara',
-    explorer: 'pip',
-    islander: 'tala',
-    islandFisher: 'mako',
-    gardener: 'neri',
-    dockmaster: 'rook',
+    player: 'player-e2',
+    fisherman: 'barnaby-e2',
+    keeper: 'clara-e2',
+    explorer: 'pip-e2',
+    islander: 'tala-e2',
+    islandFisher: 'mako-e2',
+    gardener: 'neri-e2',
+    dockmaster: 'rook-e2',
   };
   await Promise.all(Object.entries(newCharacters).map(async ([role, filename]) => {
     const path = new URL(`../../assets/characters/${filename}.png`, import.meta.url).href;
