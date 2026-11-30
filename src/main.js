@@ -4,7 +4,7 @@ import { Camera } from './engine/Camera.js';
 import { CollisionManager } from './engine/CollisionManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { PlayerController } from './entities/PlayerController.js';
-import { BoatSystem } from './systems/BoatSystem.js';
+import { BoatSystem } from './systems/BoatSystem.js?v=shore-docking-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js';
 import { InteractionManager } from './systems/InteractionManager.js';
@@ -120,7 +120,7 @@ function boardNearbyFishingBoat(boat = nearbyFishingBoat()) {
 }
 contextAction.addEventListener('click', () => {
   if (boatSystem.riding) {
-    boatSystem.dock();
+    if (!boatSystem.dock()) ui.showToast('Move closer to a dock or shore to get off.', 1800);
     return;
   }
   if (boardNearbyFishingBoat()) return;
@@ -651,8 +651,8 @@ function tick(now) {
       }
     } else if (boatSystem.riding) {
       boatSystem.update(dt, input);
-      if (input.consumeAction('interact') && boatSystem.getNearbyStop()) {
-        boatSystem.dock();
+      if (input.consumeAction('interact') && !boatSystem.dock()) {
+        ui.showToast('Move closer to a dock or shore to get off.', 1800);
       }
     } else if (boatSystem.fishingBoatRiding) {
       boatSystem.updateFishingBoat(dt, input, elapsed);
