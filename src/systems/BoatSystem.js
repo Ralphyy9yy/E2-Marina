@@ -213,7 +213,9 @@ export class BoatSystem {
     const tx = Math.floor(x), ty = Math.floor(y);
     if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) return false;
     const tile = this.map.tiles[ty][tx];
-    return tile === 0 || (tile === 1 && this.state?.boatUpgrades?.hull);
+    // The starter sailboat must be able to leave its shallow-water berth.
+    // The Reef Hull makes it easier to explore close to shore via a smaller footprint.
+    return tile === 0 || tile === 1;
   }
 
   _boatFitsWater(x, y) {
@@ -221,7 +223,9 @@ export class BoatSystem {
     // with the bow so the boat stays afloat when steering close to shore.
     const angle = this.fishingBoatObj?.rotation || 0;
     const cos = Math.cos(angle), sin = Math.sin(angle);
-    const hull = [[0, 0.7], [-1.55, 0.7], [1.55, 0.7], [0, 0.45], [0, 0.95]];
+    const reefHull = Boolean(this.state?.boatUpgrades?.hull);
+    const sideOffset = reefHull ? 1.8 : 1.35;
+    const hull = [[0, 0.7], [-sideOffset, 0.7], [sideOffset, 0.7], [0, 0.45], [0, 0.95]];
     return hull.every(([ox, oy]) =>
       this._isWater(x + ox * cos - oy * sin, y + ox * sin + oy * cos)
     );
