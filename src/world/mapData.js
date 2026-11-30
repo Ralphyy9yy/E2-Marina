@@ -73,10 +73,7 @@ export function createMarinaMap() {
   roundBlob(35, 5, 42, 13, 3, TILE.GRASS, 0.9, 6);            // lighthouse isle
   roundBlob(36, 6, 41, 12, 1, TILE.STONE, 0.3, 7);
 
-  // Lost Palm Isle, separated from the harbor by a narrow channel.
-  roundBlob(4, 25, 11, 31, 2, TILE.SAND, 0.8, 9);
-  fillRect(6, 25, 9, 30, TILE.SAND);
-  fillRect(7, 26, 8, 29, TILE.GRASS);
+  roundBlob(4, 25, 11, 30, 2, TILE.SAND, 0.6, 9);             // Lost Palm Isle (boat stop)
 
   // 2. Harbor bay carved into the island so docks and boats actually float
   roundBlob(8, 17, 22, 24, 3, TILE.DEEP_WATER, 0.7, 8);
@@ -122,13 +119,13 @@ export function createMarinaMap() {
   const props = [
     { type: 'cottageGray', x: 4.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
     { type: 'cottageRed',  x: 8.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
-    { type: 'cottageWood', x: 14.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'cottageThatch', x: 14.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
     { type: 'boathouse',   x: 20.0, y: 3.0, w: 3.2, h: 2.8, solid: true },
     { type: 'cottageGray', x: 25.0, y: 3.2, w: 2.9, h: 3.0, solid: true, smoke: true },
 
     { type: 'sign', x: 7.2, y: 6.2, w: 1, h: 1, solid: true, id: 'welcome_sign' },
 
-    { type: 'cottageWood', x: 4.5, y: 9.2, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'cottageThatch', x: 4.5, y: 9.2, w: 2.9, h: 3.0, solid: true, smoke: true },
     { type: 'stallBlue',   x: 15.2, y: 9.2, w: 2.4, h: 1.9, solid: true },
     { type: 'stallGreen',  x: 21.0, y: 9.2, w: 2.4, h: 1.9, solid: true },
     { type: 'boathouse',   x: 15.2, y: 13.8, w: 3.2, h: 2.6, solid: true },
@@ -170,9 +167,6 @@ export function createMarinaMap() {
     { type: 'dryingNet', x: 27.5, y: 19.5, w: 1.7, h: 1.3, solid: false },
     { type: 'dryingNet', x: 29.5, y: 21.0, w: 1.7, h: 1.3, solid: false },
 
-    { type: 'palm',    x: 8.5,  y: 25.2, w: 1.6, h: 1.8, solid: true },
-    { type: 'boulder', x: 4.5,  y: 27.0, w: 1.6, h: 1.3, solid: true },
-    { type: 'rock',    x: 9.2,  y: 28.2, w: 1, h: 0.9, solid: true },
     { type: 'palm',    x: 26.0, y: 23.0, w: 1.6, h: 1.8, solid: true },
     { type: 'palm',    x: 31.0, y: 20.5, w: 1.6, h: 1.8, solid: true },
     { type: 'palm',    x: 31.0, y: 26.0, w: 1.6, h: 1.8, solid: true },
@@ -183,6 +177,10 @@ export function createMarinaMap() {
     { type: 'rock',    x: 34.0, y: 26.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 22.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 27.0, w: 1, h: 0.9, solid: true },
+    { type: 'palm',    x: 5.2, y: 27.4, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 9.2, y: 27.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'shell',   x: 8.2, y: 28.6, w: 0.8, h: 0.8, solid: false },
+    { type: 'rock',    x: 6.0, y: 29.4, w: 1, h: 0.9, solid: true },
     { type: 'shell',   x: 25.0, y: 25.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 29.0, y: 24.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 38.0, y: 26.0, w: 0.8, h: 0.8, solid: false },

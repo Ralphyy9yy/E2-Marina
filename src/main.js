@@ -32,7 +32,7 @@ const camera = new Camera(map);
 const input = new InputManager();
 const mobileControls = new MobileControls(input, audio);
 
-let player = new PlayerController(map.spawn.x, map.spawn.y, atlas);
+let player;
 let questManager = new QuestManager(state);
 let treasureSystem = new TreasureSystem(state, atlas);
 const npcManager = new NPCManager(atlas);
@@ -41,12 +41,47 @@ const interactionManager = new InteractionManager();
 let fishing = new FishingSystem(state, audio, mapRenderer);
 const boatSystem = new BoatSystem(map, atlas);
 
+function createPlayerAtSafeSpawn() {
+  const occupied = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
+  const candidates = [];
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      candidates.push({
+        x: x + 0.5,
+        y: y + 0.5,
+        distance: (x + 0.5 - map.spawn.x) ** 2 + (y + 0.5 - map.spawn.y) ** 2,
+      });
+    }
+  }
+  candidates.sort((a, b) => a.distance - b.distance);
+
+  for (const point of candidates) {
+    const candidate = new PlayerController(point.x, point.y, atlas);
+    if (
+      collision.isRectWalkable(
+        candidate.x,
+        candidate.y,
+        candidate.w,
+        candidate.h,
+        occupied
+      )
+    ) {
+      return candidate;
+    }
+  }
+
+  // Keep the game usable if a future map edit accidentally removes all valid tiles.
+  return new PlayerController(map.spawn.x, map.spawn.y, atlas);
+}
+
+player = createPlayerAtSafeSpawn();
+
 function resetAdventure() {
   state = saveManager.reset();
   questManager = new QuestManager(state);
   treasureSystem = new TreasureSystem(state, atlas);
   fishing = new FishingSystem(state, audio, mapRenderer);
-  player = new PlayerController(map.spawn.x, map.spawn.y, atlas);
+  player = createPlayerAtSafeSpawn();
   ui.state = state;
   ui.questManager = questManager;
   ui.refreshHUD();

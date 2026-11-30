@@ -32,19 +32,22 @@ function drawGrid(ctx, rows, map, ox = 0, oy = 0) {
 function buildWaterTile(frame, shallow = false) {
   const { c, ctx } = makeCanvas(16, 16);
   px(ctx, 0, 0, shallow ? P.waterShallow : P.waterDeep, 16, 16);
-
-  // Crisp 16-bit wavelets (~ ~)
-  const shift = frame * 3;
+  if (!shallow) {
+    // darker depth banding so open sea reads deep navy
+    px(ctx, 0, 0, 'rgba(6,24,60,0.25)', 16, 5);
+    px(ctx, 0, 10, 'rgba(6,24,60,0.18)', 16, 4);
+  }
   const wCol = shallow ? P.waterFoam : P.waterWave;
   const hCol = shallow ? P.waterFoamBright : P.waterWaveLight;
-
-  for (let row = 0; row < 2; row++) {
-    const wy = row === 0 ? 4 : 12;
-    const wx = (row * 7 + shift) % 10 + 1;
-    px(ctx, wx, wy, wCol, 2, 1);
-    px(ctx, wx + 2, wy - 1, hCol, 2, 1);
-    px(ctx, wx + 4, wy, wCol, 2, 1);
-  }
+  // swirling S-shaped current lines, three per tile, each animated by frame
+  const rows = [3, 8, 13];
+  rows.forEach((wy, i) => {
+    const wx = (i * 5 + frame * 3) % 10 + 1;
+    px(ctx, wx, wy + 1, wCol, 3, 1);
+    px(ctx, wx + 3, wy, hCol, 3, 1);
+    px(ctx, wx + 6, wy - 1, wCol, 2, 1);
+    px(ctx, wx + 8, wy, wCol, 2, 1);
+  });
   return c;
 }
 
@@ -281,44 +284,73 @@ function buildCottageSprite(style = 'red') {
   const wallDark = style === 'wood' ? P.woodDark : style === 'gray' ? P.grayWoodDark : P.creamDark;
   const wallLight = style === 'wood' ? P.woodLight : style === 'gray' ? P.grayWoodLight : P.creamLight;
 
-  const roofBase = style === 'red' ? P.roofRed : style === 'wood' ? P.woodDark : P.grayWoodMid;
-  const roofDark = style === 'red' ? P.roofRedDark : style === 'wood' ? P.woodOutline : P.grayWoodDark;
-  const roofLight = style === 'red' ? P.roofRedLight : style === 'wood' ? P.woodMid : P.grayWoodLight;
+  const thatch = style === 'thatch';
+  const roofBase = thatch ? P.goldMid : style === 'red' ? P.roofRed : style === 'wood' ? P.woodDark : P.grayWoodMid;
+  const roofDark = thatch ? P.goldDark : style === 'red' ? P.roofRedDark : style === 'wood' ? P.woodOutline : P.grayWoodDark;
+  const roofLight = thatch ? P.goldLight : style === 'red' ? P.roofRedLight : style === 'wood' ? P.woodMid : P.grayWoodLight;
 
+  // chimney
   px(ctx, 31, 3, P.rockOutline, 7, 12);
   px(ctx, 32, 4, P.rockMid, 5, 10);
   px(ctx, 32, 4, P.rockLight, 2, 10);
+  px(ctx, 31, 3, P.rockDark, 7, 1);
 
+  // roof
   for (let i = 0; i < 16; i++) {
     const rw = 10 + i * 2;
     const rx = 23 - Math.floor(rw / 2);
     const ry = 6 + i;
     px(ctx, rx - 1, ry, P.outline, rw + 2, 1);
     px(ctx, rx, ry, i % 3 === 0 ? roofDark : i % 3 === 1 ? roofLight : roofBase, rw, 1);
+    // shingle / straw texture
+    for (let k = 2 + (i % 2) * 2; k < rw - 2; k += 4) {
+      px(ctx, rx + k, ry, thatch ? roofDark : roofLight, 1, 1);
+    }
   }
   px(ctx, 4, 21, P.outline, 38, 2);
+  px(ctx, 5, 21, roofDark, 36, 1);            // eave shadow
+  px(ctx, 6, 22, 'rgba(0,0,0,0.25)', 34, 1);  // shadow on wall below eave
 
+  // wall
   px(ctx, 6, 23, P.outline, 34, 22);
   px(ctx, 7, 23, wallBase, 32, 21);
-  for (let y = 25; y < 44; y += 3) {
-    px(ctx, 7, y, wallDark, 32, 1);
-  }
+  for (let y = 25; y < 44; y += 3) px(ctx, 7, y, wallDark, 32, 1);
   px(ctx, 7, 23, wallLight, 32, 1);
 
+  // half-timber frame
   px(ctx, 7, 23, P.woodOutline, 2, 21);
   px(ctx, 37, 23, P.woodOutline, 2, 21);
+  px(ctx, 14, 23, P.woodOutline, 2, 21);
+  px(ctx, 31, 23, P.woodOutline, 2, 21);
+  px(ctx, 7, 33, P.woodOutline, 32, 1);
 
+  // stone foundation
+  px(ctx, 7, 41, P.rockMid, 32, 3);
+  px(ctx, 7, 41, P.rockLight, 32, 1);
+  for (let x = 10; x < 38; x += 6) px(ctx, x, 42, P.rockDark, 1, 2);
+  px(ctx, 7, 43, P.rockOutline, 32, 1);
+
+  // door with step
   px(ctx, 19, 31, P.woodOutline, 8, 13);
   px(ctx, 20, 32, style === 'red' ? P.roofRed : P.woodMid, 6, 12);
+  px(ctx, 20, 32, P.woodHighlight, 6, 1);
   px(ctx, 24, 37, P.goldLight, 1, 1);
   px(ctx, 18, 44, P.rockMid, 10, 2);
+  px(ctx, 18, 44, P.rockLight, 10, 1);
 
+  // windows with shutters and flower box
   for (const wx of [10, 29]) {
+    px(ctx, wx - 1, 29, P.roofRedDark, 1, 7);
+    px(ctx, wx + 7, 29, P.roofRedDark, 1, 7);
     px(ctx, wx, 29, P.woodOutline, 7, 7);
     px(ctx, wx + 1, 30, '#4f7a96', 5, 5);
     px(ctx, wx + 1, 30, '#f5d878', 2, 2);
     px(ctx, wx + 3, 30, P.woodOutline, 1, 5);
     px(ctx, wx + 1, 32, P.woodOutline, 5, 1);
+    px(ctx, wx, 36, P.woodDark, 7, 2);
+    px(ctx, wx + 1, 35, P.grassMid, 5, 1);
+    px(ctx, wx + 1, 35, P.grassFlower1, 1, 1);
+    px(ctx, wx + 4, 35, P.grassFlower2, 1, 1);
   }
 
   return c;
@@ -640,9 +672,14 @@ function buildBoatSprite(frame = 0) {
   px(ctx, 6, 16 + by, P.woodDark, 24, 2);
   px(ctx, 11, 13 + by, P.woodHighlight, 3, 4);
   px(ctx, 20, 13 + by, P.woodHighlight, 3, 4);
-  px(ctx, 16, 2 + by, P.woodOutline, 2, 10);
-  px(ctx, 18, 3 + by, P.roofRed, 6 + (frame % 2), 4);
-  px(ctx, 18, 4 + by, P.roofRedLight, 4, 2);
+  // mast + cream triangular sail + red pennant
+  px(ctx, 16, 1 + by, P.woodOutline, 2, 11);
+  px(ctx, 16, 0 + by, P.roofRed, 5, 1);
+  for (let i = 0; i < 9; i++) {
+    const w = 2 + i + (frame % 2);
+    px(ctx, 18, 2 + by + i, '#f3ead2', w, 1);
+    px(ctx, 18 + w - 2, 2 + by + i, '#d8cfae', 2, 1);
+  }
   return c;
 }
 
@@ -813,6 +850,7 @@ export function createSpriteAtlas() {
       cottageRed: buildCottageSprite('red'),
       cottageWood: buildCottageSprite('wood'),
       cottageGray: buildCottageSprite('gray'),
+      cottageThatch: buildCottageSprite('thatch'),
       boathouse: buildBoathouseSprite(),
       stallBlue: buildMarketStallSprite('blue'),
       stallGreen: buildMarketStallSprite('green'),
