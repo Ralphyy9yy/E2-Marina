@@ -72,10 +72,11 @@ class WakeParticle {
 }
 
 export class BoatSystem {
-  constructor(map, atlas, collision) {
+  constructor(map, atlas, collision, state) {
     this.map = map;
     this.atlas = atlas;
     this.collision = collision;
+    this.state = state;
     this.riding = false;
     this.fishingBoatRiding = false;
     this.currentStop = 0;
@@ -116,6 +117,8 @@ export class BoatSystem {
       this.boatObj.rotation = this._stopHeading(this.currentStop);
     }
   }
+
+  setState(state) { this.state = state; }
 
   getBoardingPoint() { return STOPS[this.currentStop].boarding; }
   getNextStop()      { return STOPS[1 - this.currentStop]; }
@@ -169,12 +172,13 @@ export class BoatSystem {
     if (!this.fishingBoatRiding || !this.player || !this.fishingBoatObj) return;
     const { dx, dy } = input.getMoveVector();
     const velocity = this.fishingVelocity;
-    const acceleration = 2.5;
+    const upgrades = this.state?.boatUpgrades || {};
+    const acceleration = upgrades.sail ? 3.2 : 2.5;
     if (dx || dy) {
       velocity.x += dx * acceleration * dt;
       velocity.y += dy * acceleration * dt;
       const speed = Math.hypot(velocity.x, velocity.y);
-      const maxSpeed = 3.0;
+      const maxSpeed = upgrades.sail ? 4.0 : 3.0;
       if (speed > maxSpeed) {
         velocity.x = (velocity.x / speed) * maxSpeed;
         velocity.y = (velocity.y / speed) * maxSpeed;
@@ -209,7 +213,7 @@ export class BoatSystem {
     const tx = Math.floor(x), ty = Math.floor(y);
     if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) return false;
     const tile = this.map.tiles[ty][tx];
-    return tile === 0 || tile === 1;
+    return tile === 0 || (tile === 1 && this.state?.boatUpgrades?.hull);
   }
 
   _boatFitsWater(x, y) {

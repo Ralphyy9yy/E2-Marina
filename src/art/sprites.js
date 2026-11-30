@@ -703,6 +703,39 @@ function buildSailboatSprite(frame = 0) {
   return c;
 }
 
+function buildShipwreckSprite(frame = 0) {
+  const { c, ctx } = makeCanvas(64, 48);
+  const bob = frame % 2;
+  px(ctx, 5, 38 + bob, 'rgba(4,22,39,0.35)', 54, 5);
+  px(ctx, 8, 34 + bob, 'rgba(168,242,250,0.36)', 48, 1);
+  // Broken, partly submerged hull.
+  const rows = [[20, 43], [13, 51], [9, 55], [7, 57], [10, 54], [14, 49], [20, 43]];
+  rows.forEach(([left, right], i) => {
+    const y = 28 + i + bob;
+    px(ctx, left, y, P.woodOutline, right - left, 1);
+    px(ctx, left + 2, y, i < 2 ? P.woodDark : P.woodMid, right - left - 4, 1);
+    if (i > 1 && i < 6) px(ctx, left + 5, y, P.woodDark, right - left - 10, 1);
+  });
+  // Split deck boards and a collapsed crossbeam.
+  px(ctx, 14, 29 + bob, P.woodLight, 36, 1);
+  px(ctx, 18, 31 + bob, P.woodOutline, 27, 1);
+  px(ctx, 13, 33 + bob, P.woodHighlight, 12, 1);
+  px(ctx, 42, 33 + bob, P.woodHighlight, 10, 1);
+  px(ctx, 17, 26 + bob, P.woodOutline, 34, 2);
+  px(ctx, 21, 26 + bob, P.woodMid, 25, 1);
+  // Snapped mast and a torn scrap of sail.
+  for (let i = 0; i < 18; i++) px(ctx, 18 + i, 25 - i + bob, P.woodOutline, 2, 2);
+  for (let i = 0; i < 12; i++) px(ctx, 21 + i, 13 - i + bob, P.woodLight, 1, 1);
+  px(ctx, 28, 10 + bob, '#e7dcc0', 7, 2);
+  px(ctx, 31, 12 + bob, '#f5ead0', 5, 2);
+  // Sea grass and a small warm glint where the captain's log is trapped.
+  px(ctx, 10, 31 + bob, '#3f8a6b', 1, 5);
+  px(ctx, 12, 29 + bob, '#62a780', 1, 6);
+  px(ctx, 49, 31 + bob, '#3f8a6b', 1, 5);
+  px(ctx, 37, 32 + bob, '#ffe066', 3, 2);
+  return c;
+}
+
 function buildBoatSprite(frame = 0) {
   const { c, ctx } = makeCanvas(36, 24);
   const by = frame % 2;
@@ -920,6 +953,7 @@ export function createSpriteAtlas() {
       palm: [buildPalmSprite(0), buildPalmSprite(1)],
       boat: [buildBoatSprite(0), buildBoatSprite(1)],
       sailboat: [buildSailboatSprite(0), buildSailboatSprite(1)],
+      shipwreck: [buildShipwreckSprite(0), buildShipwreckSprite(1)],
       launch: buildHarborLaunchSprite(),
       trawler: [buildTrawlerSprite(0), buildTrawlerSprite(1)],
       lighthouse: [buildLighthouseSprite(false), buildLighthouseSprite(true)],

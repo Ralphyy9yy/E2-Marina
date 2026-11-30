@@ -66,11 +66,15 @@ export class FishingSystem {
   }
 
   rollFish() {
-    const total = FISH_TYPES.reduce((s, f) => s + f.weight, 0);
+    const fromBoat = Boolean(this.player?.inBoat && this.state.boatUpgrades?.net);
+    const weights = FISH_TYPES.map((fish) =>
+      fromBoat && fish.rarity === 'Rare' ? fish.weight * 2 : fish.weight
+    );
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
     let r = Math.random() * total;
-    for (const f of FISH_TYPES) {
-      r -= f.weight;
-      if (r <= 0) return f;
+    for (let i = 0; i < FISH_TYPES.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return FISH_TYPES[i];
     }
     return FISH_TYPES[0];
   }

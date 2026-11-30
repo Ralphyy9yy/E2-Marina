@@ -201,6 +201,7 @@ export function createMarinaMap() {
     { type: 'lantern', x: 54.0, y: 34.0, w: 0.9, h: 1.1, solid: true },
     { type: 'lantern', x: 64.0, y: 33.0, w: 0.9, h: 1.1, solid: true },
     { type: 'rock', x: 68.0, y: 33.5, w: 1, h: 0.9, solid: true },
+    { type: 'shipwreck', x: 14.5, y: 32.0, w: 4.0, h: 3.0, solid: false, id: 'south_shipwreck', hidden: true },
     { type: 'shell',   x: 56.2, y: 30.6, w: 0.8, h: 0.8, solid: false },
     { type: 'rock',    x: 53.0, y: 36.5, w: 1, h: 0.9, solid: true },
     { type: 'shell',   x: 52.7, y: 31.5, w: 0.8, h: 0.8, solid: false },

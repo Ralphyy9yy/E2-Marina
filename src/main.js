@@ -39,7 +39,7 @@ const npcManager = new NPCManager(atlas);
 const dialogue = new DialogueSystem(atlas, audio);
 const interactionManager = new InteractionManager();
 let fishing = new FishingSystem(state, audio, mapRenderer);
-const boatSystem = new BoatSystem(map, atlas, collision);
+const boatSystem = new BoatSystem(map, atlas, collision, state);
 
 function createPlayerAtSafeSpawn() {
   const occupied = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
@@ -81,6 +81,7 @@ function resetAdventure() {
   questManager = new QuestManager(state);
   treasureSystem = new TreasureSystem(state, atlas);
   fishing = new FishingSystem(state, audio, mapRenderer);
+  boatSystem.setState(state);
   player = createPlayerAtSafeSpawn();
   ui.state = state;
   ui.questManager = questManager;
@@ -131,6 +132,9 @@ function unlockLighthouseReward() {
 
 function buildInteractables() {
   const list = [];
+  const wreck = map.props.find((p) => p.id === 'south_shipwreck');
+  const wreckStage = questManager.getShipwreckStage();
+  if (wreck) wreck.hidden = !['find_wreck', 'return_mako', 'completed'].includes(wreckStage);
 
   // NPCs
   for (const npc of npcManager.npcs) {
@@ -192,6 +196,17 @@ function buildInteractables() {
             ui.refreshHUD();
             ui.showToast('LOST PALM QUEST COMPLETE! (+100c)');
           }
+          if (dlg.onFinish === 'start_shipwreck_quest' && questManager.startShipwreckQuest()) {
+            saveManager.save(state);
+            ui.refreshHUD();
+            ui.showToast("NEW QUEST: THE SKIPPER'S LOG");
+          } else if (dlg.onFinish === 'complete_shipwreck_quest' && questManager.completeShipwreckQuest()) {
+            audio.play('quest_complete');
+            mapRenderer.addSparkle(player.centerX, player.centerY - 8, '#ffe066', 18);
+            saveManager.save(state);
+            ui.refreshHUD();
+            ui.showToast("SHIPWRECK QUEST COMPLETE! (+120c)");
+          }
           const newClues = (dlg.clueIds || []).filter(
             (id) => !state.treasureClues.includes(id)
           );
@@ -205,6 +220,37 @@ function buildInteractables() {
             );
           }
         });
+      },
+    });
+  }
+
+  const boatUpgrades = [
+    { key: 'sail', name: 'Quick Sail', price: 60, x: 16.2 },
+    { key: 'hull', name: 'Reef Hull', price: 45, x: 19.2 },
+    { key: 'net', name: 'Lucky Net', price: 50, x: 22.2 },
+  ];
+  for (const upgrade of boatUpgrades) {
+    const owned = Boolean(state.boatUpgrades?.[upgrade.key]);
+    list.push({
+      id: `boat_upgrade_${upgrade.key}`,
+      x: upgrade.x * TILE_SIZE,
+      y: 14.1 * TILE_SIZE,
+      promptY: 13.4 * TILE_SIZE,
+      label: owned ? `${upgrade.name} fitted` : `Buy ${upgrade.name} (${upgrade.price}c)`,
+      disabled: owned,
+      range: 18,
+      onInteract: () => {
+        if (state.coins < upgrade.price) {
+          ui.showToast(`Need ${upgrade.price} coins for ${upgrade.name}.`);
+          return;
+        }
+        state.coins -= upgrade.price;
+        state.boatUpgrades ||= { sail: false, hull: false, net: false };
+        state.boatUpgrades[upgrade.key] = true;
+        saveManager.save(state);
+        ui.refreshHUD();
+        audio.play('coin');
+        ui.showToast(`${upgrade.name} fitted to your sailboat!`);
       },
     });
   }
@@ -427,6 +473,25 @@ function buildInteractables() {
         });
       },
     });
+
+    if (wreck && wreckStage === 'find_wreck') {
+      list.push({
+        id: 'search_shipwreck',
+        x: (wreck.x + wreck.w / 2) * TILE_SIZE,
+        y: (wreck.y + wreck.h / 2) * TILE_SIZE,
+        promptY: wreck.y * TILE_SIZE - 16,
+        label: 'Search Wreck',
+        range: 52,
+        onInteract: () => {
+          if (!questManager.findShipwreckLog()) return;
+          audio.play('treasure');
+          mapRenderer.addSparkle((wreck.x + wreck.w / 2) * TILE_SIZE, (wreck.y + 1.2) * TILE_SIZE, '#ffe066', 18);
+          saveManager.save(state);
+          ui.refreshHUD();
+          ui.showToast("CAPTAIN'S LOG FOUND! Return to Mako on Lost Palm Isle.");
+        },
+      });
+    }
   }
 
   if (boatSystem.boatObj && !boatSystem.riding) {

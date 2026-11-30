@@ -14,6 +14,29 @@ export class QuestManager {
     return this.state.islandQuestStage || 'not_started';
   }
 
+  getShipwreckStage() {
+    return this.state.shipwreckQuestStage || 'not_started';
+  }
+
+  startShipwreckQuest() {
+    if (this.getShipwreckStage() !== 'not_started') return false;
+    this.state.shipwreckQuestStage = 'find_wreck';
+    return true;
+  }
+
+  findShipwreckLog() {
+    if (this.getShipwreckStage() !== 'find_wreck') return false;
+    this.state.shipwreckQuestStage = 'return_mako';
+    return true;
+  }
+
+  completeShipwreckQuest() {
+    if (this.getShipwreckStage() !== 'return_mako') return false;
+    this.state.shipwreckQuestStage = 'completed';
+    this.state.coins += 120;
+    return true;
+  }
+
   startIslandQuest() {
     if (this.getIslandStage() !== 'not_started') return false;
     this.state.islandQuestStage = 'find_chart';
@@ -134,6 +157,10 @@ export class QuestManager {
     if (islandStage === 'light_signal') return 'Lost Palm: Light the Signal';
     if (islandStage === 'report_signal') return 'Lost Palm: Report to Tala';
 
+    const wreckStage = this.getShipwreckStage();
+    if (wreckStage === 'find_wreck') return 'Shipwreck: Search the south waters';
+    if (wreckStage === 'return_mako') return 'Shipwreck: Return the log to Mako';
+
     const docksideStage = this.getDocksideStage();
     if (docksideStage === 'catch_fish') {
       return `Dock Favor: Catch Fish (${this.state.docksideFishCount}/3)`;
@@ -169,6 +196,14 @@ export class QuestManager {
     }
     if (islandStage === 'report_signal') {
       return 'Lost Palm Isle: The signal is shining again. Return to Tala for your reward.';
+    }
+
+    const wreckStage = this.getShipwreckStage();
+    if (wreckStage === 'find_wreck') {
+      return 'Take the sailboat south of the main beach and search the half-sunken wreck for its captain’s log.';
+    }
+    if (wreckStage === 'return_mako') {
+      return 'You recovered the captain’s log. Take it back to Mako on Lost Palm Isle.';
     }
 
     const docksideStage = this.getDocksideStage();

@@ -238,10 +238,34 @@ export class NPCManager {
     }
 
     if (npc.id === 'island_fisher') {
+      const wreckStage = state.shipwreckQuestStage || 'not_started';
+      if (wreckStage === 'not_started') {
+        return {
+          lines: [
+            'A storm pushed an old trading ship onto the reefs south of the main beach.',
+            'Take the sailboat into the open water and search its half-sunken hull. Bring back the captain’s log if you find it.',
+          ],
+          onFinish: 'start_shipwreck_quest',
+        };
+      }
+      if (wreckStage === 'find_wreck') {
+        return {
+          lines: ['Sail south past the main beach. The broken mast sticks out of the water near the old wreck.'],
+        };
+      }
+      if (wreckStage === 'return_mako') {
+        return {
+          lines: [
+            'This log belonged to the skipper who first mapped the reefs! You found it.',
+            'Take these coins. You have earned them, sailor.',
+          ],
+          onFinish: 'complete_shipwreck_quest',
+        };
+      }
       return {
         lines: [
-          'I am Mako. I mend nets here while the village gets ready for the evening catch.',
-          'The little pier is busy at sunrise. Watch the shallows for silver fish!',
+          'The captain’s log is safe with us now. The old skipper would be glad it was found.',
+          'I mend nets here while the village gets ready for the evening catch.',
         ],
       };
     }

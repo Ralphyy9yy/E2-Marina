@@ -355,6 +355,7 @@ export class MapRenderer {
     // Soft contact shadows under everything first
     ctx.fillStyle = 'rgba(15,35,20,0.24)';
     for (const p of this.map.props) {
+      if (p.hidden) continue;
       if (NO_SHADOW.has(p.type)) continue;
       const cx = Math.round(p.x * T + (p.w * T) / 2);
       const cy = Math.round((p.y + p.h) * T) - 1;
@@ -366,6 +367,7 @@ export class MapRenderer {
     }
 
     for (const p of this.map.props) {
+      if (p.hidden) continue;
       const px = Math.round(p.x * T);
       const py = Math.round(p.y * T);
       const pw = p.w * T;
@@ -374,6 +376,7 @@ export class MapRenderer {
       let sprite = this.atlas.props[p.type];
       if (p.type === 'palm') sprite = this.atlas.props.palm?.[palmFrame];
       if (p.type === 'lighthouse') sprite = this.atlas.props.lighthouse?.[beaconFrame];
+      if (p.type === 'shipwreck') sprite = this.atlas.props.shipwreck?.[boatFrame];
 
       if (!sprite) {
         if (p.type === 'flowerbed') {
