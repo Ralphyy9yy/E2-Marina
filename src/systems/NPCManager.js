@@ -40,7 +40,7 @@ export class NPCManager {
       {
         id: 'islander',
         name: 'Tala the Castaway',
-        role: 'explorer',
+        role: 'islander',
         x: 56.5 * TILE_SIZE,
         y: 32.5 * TILE_SIZE,
         w: 12,
@@ -51,7 +51,7 @@ export class NPCManager {
       {
         id: 'island_fisher',
         name: 'Mako the Net Mender',
-        role: 'fisherman',
+        role: 'islandFisher',
         x: 52.5 * TILE_SIZE,
         y: 33.5 * TILE_SIZE,
         w: 12,
@@ -62,7 +62,7 @@ export class NPCManager {
       {
         id: 'island_gardener',
         name: 'Neri the Gardener',
-        role: 'keeper',
+        role: 'gardener',
         x: 63.5 * TILE_SIZE,
         y: 31.0 * TILE_SIZE,
         w: 12,

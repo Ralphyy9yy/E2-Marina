@@ -162,117 +162,70 @@ function buildBridgeTile() {
 }
 
 function buildCharacterSprite(role, dir, step) {
-  const { c, ctx } = makeCanvas(16, 22);
-  const bobY = step === 1 || step === 2 ? -1 : 0;
-
-  let hatCol = P.tunicBlue;
-  let hatLight = '#4ba0e3';
-  let shirtCol = P.tunicBlue;
-  let shirtDark = P.tunicBlueDark;
-  let hairCol = P.hairBrown;
-  let hasCap = false;
-  let hasBeard = false;
-
-  if (role === 'player') {
-    hatCol = P.tunicRed;
-    hatLight = P.roofRedLight;
-    shirtCol = P.tunicBlue;
-    shirtDark = P.tunicBlueDark;
-    hairCol = P.hairBrown;
-    hasCap = true;
-  } else if (role === 'fisherman') {
-    hatCol = P.tunicYellow;
-    hatLight = P.goldLight;
-    shirtCol = P.tunicYellow;
-    shirtDark = P.goldDark;
-    hairCol = P.hairWhite;
-    hasCap = true;
-    hasBeard = true;
-  } else if (role === 'keeper') {
-    hatCol = P.roofBlueDark;
-    hatLight = P.roofBlueLight;
-    shirtCol = P.creamMid;
-    shirtDark = P.creamDark;
-    hairCol = P.hairBrown;
-    hasCap = true;
-  } else if (role === 'explorer') {
-    shirtCol = P.tunicGreen;
-    shirtDark = P.grassDark;
-    hairCol = P.hairGold;
+  const { c, ctx } = makeCanvas(18, 26);
+  const looks = {
+    player: { coat: '#2874b5', shade: '#174b78', trim: '#f4d08a', hair: '#50301f', hat: '#bd4136', hatLight: '#e86654', skin: '#f5bd93', pants: '#30364b', boots: '#4b2c20' },
+    fisherman: { coat: '#d2a33b', shade: '#896424', trim: '#f7dc82', hair: '#e4e6da', hat: '#94733c', hatLight: '#e1c880', skin: '#d7a47e', pants: '#536076', boots: '#4b3427', beard: true, brim: true },
+    keeper: { coat: '#e2d8c1', shade: '#9a8b72', trim: '#345c78', hair: '#573527', hat: '#285576', hatLight: '#5b9ab8', skin: '#dca77f', pants: '#34516b', boots: '#37313a' },
+    explorer: { coat: '#4d945b', shade: '#2f6541', trim: '#d9b26c', hair: '#e3b94f', skin: '#f0c89a', pants: '#756046', boots: '#543625', backpack: true },
+    islander: { coat: '#cf7056', shade: '#8c433d', trim: '#f2c78d', hair: '#312323', skin: '#bb805f', pants: '#7a6049', boots: '#4f3025' },
+    islandFisher: { coat: '#438f87', shade: '#27625f', trim: '#e8c577', hair: '#262b2b', hat: '#bf9c5b', hatLight: '#f0d795', skin: '#a96f51', pants: '#4e5c57', boots: '#493127', brim: true },
+    gardener: { coat: '#a16caa', shade: '#65466f', trim: '#7db969', hair: '#473424', skin: '#bc815e', pants: '#5b6744', boots: '#4d372d', apron: true },
+  };
+  const look = looks[role] || looks.explorer;
+  const bounce = step === 1 || step === 2 ? -1 : 0;
+  const stride = step === 1 ? -2 : step === 2 ? 2 : 0;
+  const facingSide = dir === 'left' || dir === 'right';
+  // Shadow stays on the ground while the feet take alternating steps.
+  px(ctx, 4, 23, 'rgba(16,25,32,0.28)', 10, 2);
+  px(ctx, 5 + (facingSide ? stride : 0), 18, look.pants, 4, 5);
+  px(ctx, 10 - (facingSide ? stride : 0), 18, look.pants, 4, 5);
+  px(ctx, 5 + (facingSide ? stride : 0), 22, look.boots, 4, 2);
+  px(ctx, 10 - (facingSide ? stride : 0), 22, look.boots, 4, 2);
+  if (!facingSide) {
+    px(ctx, 5, 22 + (step === 1 ? -1 : 0), look.boots, 4, 2);
+    px(ctx, 10, 22 + (step === 2 ? -1 : 0), look.boots, 4, 2);
   }
-
-  px(ctx, 4, 19, 'rgba(0,0,0,0.32)', 8, 2);
-
-  const leftLegY = step === 1 ? 16 : 17;
-  const rightLegY = step === 2 ? 16 : 17;
-  if (dir === 'left' || dir === 'right') {
-    const stride = step === 1 ? -1 : step === 2 ? 1 : 0;
-    px(ctx, 6 + stride, 16, P.pantsDark, 4, 3);
-    px(ctx, 6 + stride, 19, P.boots, 4, 2);
-  } else {
-    px(ctx, 5, leftLegY, P.pantsDark, 2, 3);
-    px(ctx, 9, rightLegY, P.pantsDark, 2, 3);
-    px(ctx, 5, leftLegY + 2, P.boots, 2, 2);
-    px(ctx, 9, rightLegY + 2, P.boots, 2, 2);
+  // Coat, sleeves and contrasting collar retain readable silhouettes at 1x.
+  px(ctx, 4, 11 + bounce, P.outline, 10, 9);
+  px(ctx, 5, 12 + bounce, look.coat, 8, 6);
+  px(ctx, 5, 17 + bounce, look.shade, 8, 2);
+  px(ctx, 7, 11 + bounce, look.trim, 4, 2);
+  if (look.apron) px(ctx, 8, 14 + bounce, look.trim, 3, 5);
+  if (look.backpack && dir === 'up') px(ctx, 6, 12 + bounce, '#8f6540', 7, 7);
+  const swing = step === 1 ? 1 : step === 2 ? -1 : 0;
+  for (const [x, armY] of [[2, 12 + bounce + swing], [14, 12 + bounce - swing]]) {
+    px(ctx, x, armY, P.outline, 2, 6);
+    px(ctx, x, armY + 1, look.shade, 2, 3);
+    px(ctx, x, armY + 4, look.skin, 2, 2);
   }
-
-  px(ctx, 4, 10 + bobY, P.outline, 8, 7);
-  px(ctx, 5, 11 + bobY, shirtCol, 6, 5);
-  px(ctx, 5, 14 + bobY, shirtDark, 6, 2);
-
-  const armSwing = step === 1 ? 1 : step === 2 ? -1 : 0;
-  if (dir === 'down' || dir === 'up') {
-    px(ctx, 3, 11 + bobY + armSwing, P.outline, 1, 4);
-    px(ctx, 3, 11 + bobY + armSwing, shirtDark, 1, 3);
-    px(ctx, 12, 11 + bobY - armSwing, P.outline, 1, 4);
-    px(ctx, 12, 11 + bobY - armSwing, shirtDark, 1, 3);
-    px(ctx, 3, 14 + bobY + armSwing, P.skinLight, 1, 1);
-    px(ctx, 12, 14 + bobY - armSwing, P.skinLight, 1, 1);
-  } else if (dir === 'left') {
-    px(ctx, 6, 12 + bobY + armSwing, shirtDark, 2, 3);
-    px(ctx, 6, 14 + bobY + armSwing, P.skinLight, 2, 1);
-  } else {
-    px(ctx, 8, 12 + bobY + armSwing, shirtDark, 2, 3);
-    px(ctx, 8, 14 + bobY + armSwing, P.skinLight, 2, 1);
-  }
-
-  if (step === 3) {
-    if (dir === 'down') px(ctx, 12, 12, P.skinLight, 2, 2);
-    if (dir === 'up') px(ctx, 12, 9, P.skinLight, 2, 2);
-    if (dir === 'left') px(ctx, 2, 12, P.skinLight, 2, 2);
-    if (dir === 'right') px(ctx, 12, 12, P.skinLight, 2, 2);
-  }
-
-  px(ctx, 4, 3 + bobY, P.outline, 8, 8);
-  px(ctx, 5, 4 + bobY, P.skinLight, 6, 6);
-  px(ctx, 5, 9 + bobY, P.skinShadow, 6, 1);
-
+  // Head shading, hair and direction-specific eyes.
+  px(ctx, 4, 3 + bounce, P.outline, 10, 9);
+  px(ctx, 5, 4 + bounce, look.skin, 8, 7);
+  px(ctx, 5, 10 + bounce, '#9b654d', 8, 1);
   if (dir === 'up') {
-    px(ctx, 5, 4 + bobY, hairCol, 6, 6);
+    px(ctx, 5, 4 + bounce, look.hair, 8, 7);
+    px(ctx, 6, 5 + bounce, '#684631', 2, 4);
   } else if (dir === 'down') {
-    px(ctx, 5, 4 + bobY, hairCol, 6, 2);
-    px(ctx, 6, 7 + bobY, P.outline, 1, 2);
-    px(ctx, 9, 7 + bobY, P.outline, 1, 2);
-    if (hasBeard) px(ctx, 5, 9 + bobY, P.hairWhite, 6, 2);
-  } else if (dir === 'left') {
-    px(ctx, 7, 4 + bobY, hairCol, 4, 5);
-    px(ctx, 6, 7 + bobY, P.outline, 1, 2);
-    if (hasBeard) px(ctx, 5, 9 + bobY, P.hairWhite, 3, 2);
+    px(ctx, 5, 4 + bounce, look.hair, 8, 2);
+    px(ctx, 6, 8 + bounce, P.outline, 1, 1);
+    px(ctx, 11, 8 + bounce, P.outline, 1, 1);
+    px(ctx, 8, 10 + bounce, '#8c5046', 2, 1);
   } else {
-    px(ctx, 5, 4 + bobY, hairCol, 4, 5);
-    px(ctx, 9, 7 + bobY, P.outline, 1, 2);
-    if (hasBeard) px(ctx, 8, 9 + bobY, P.hairWhite, 3, 2);
+    px(ctx, dir === 'left' ? 9 : 5, 4 + bounce, look.hair, 4, 5);
+    px(ctx, dir === 'left' ? 6 : 11, 8 + bounce, P.outline, 1, 1);
   }
-
-  if (hasCap) {
-    px(ctx, 4, 2 + bobY, P.outline, 8, 3);
-    px(ctx, 5, 2 + bobY, hatCol, 6, 2);
-    px(ctx, 6, 2 + bobY, hatLight, 4, 1);
-    if (dir === 'down') px(ctx, 5, 4 + bobY, hatCol, 6, 1);
-    if (dir === 'left') px(ctx, 3, 4 + bobY, hatCol, 3, 1);
-    if (dir === 'right') px(ctx, 10, 4 + bobY, hatCol, 3, 1);
+  if (look.beard && dir !== 'up') px(ctx, dir === 'left' ? 5 : 7, 10 + bounce, look.hair, 6, 2);
+  if (look.hat) {
+    px(ctx, 4, 1 + bounce, P.outline, 10, 4);
+    px(ctx, 5, 1 + bounce, look.hat, 8, 3);
+    px(ctx, 6, 1 + bounce, look.hatLight, 5, 1);
+    if (look.brim) px(ctx, 2, 4 + bounce, look.hat, 14, 2);
+    else if (dir === 'down') px(ctx, 5, 4 + bounce, look.hat, 8, 1);
+    else if (dir === 'left') px(ctx, 2, 4 + bounce, look.hat, 4, 1);
+    else if (dir === 'right') px(ctx, 12, 4 + bounce, look.hat, 4, 1);
   }
-
+  if (step === 3) px(ctx, dir === 'left' ? 1 : 15, 10 + bounce, look.skin, 2, 3);
   return c;
 }
 
@@ -913,7 +866,7 @@ export function drawHarborLaunch(ctx, sprite, x, y, time, angle = 0) {
 }
 
 export function createSpriteAtlas() {
-  const roles = ['player', 'fisherman', 'keeper', 'explorer'];
+  const roles = ['player', 'fisherman', 'keeper', 'explorer', 'islander', 'islandFisher', 'gardener'];
   const dirs = ['down', 'up', 'left', 'right'];
   const characters = {};
   for (const role of roles) {
