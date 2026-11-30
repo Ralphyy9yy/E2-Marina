@@ -444,7 +444,6 @@ export class MapRenderer {
       const bx = Math.round(b.x * T);
       const isTrawler = b.kind === 'trawler';
       const isSailboat = b.kind === 'sailboat';
-      const boatScale = isSailboat ? 0.65 : isTrawler ? 1 : 0.72;
       const bob = Math.round(b.bob ?? Math.sin(time * 1.7 + b.x * 0.8) * 1.2);
       const by = Math.round(b.y * T) + bob;
       const sprite = isTrawler
@@ -461,25 +460,25 @@ export class MapRenderer {
           const boatAngle = isSailboat ? (b.rotation || 0) : 0;
           // Top-down hull and its water contact share the same center and angle.
           const waterlineX = bx;
-          const waterlineY = isSailboat ? by : by + Math.floor(sprite.height * boatScale / 2) - 1;
-          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 10 : sprite.width * boatScale * 0.42, isSailboat ? 15 : 3, boatAngle, 0, Math.PI * 2);
+          const waterlineY = isSailboat ? by : by + Math.floor(sprite.height / 2) - 1;
+          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 11 : sprite.width * 0.42, isSailboat ? 17 : 3, boatAngle, 0, Math.PI * 2);
           ctx.fill();
           const ph = (time * 0.6 + b.x) % 1;
           const rippleAlpha = isSailboat ? Math.min(0.4, 0.12 + (b.speed || 0) * 0.055) : 0.5;
           ctx.strokeStyle = `rgba(235,252,255,${(rippleAlpha * (1 - ph)).toFixed(2)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 11 + ph * 2 : sprite.width * boatScale * (0.45 + ph * 0.12), isSailboat ? 16 + ph * 2 : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
+          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 12 + ph * 2 : sprite.width * (0.45 + ph * 0.12), isSailboat ? 18 + ph * 2 : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
           ctx.stroke();
           if (isSailboat) {
             ctx.save();
             ctx.translate(bx, by);
             ctx.rotate(boatAngle);
-            ctx.scale(boatScale, boatScale);
+            ctx.scale(0.75, 0.75);
             ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
             ctx.restore();
           } else {
-            ctx.drawImage(sprite, bx - Math.round(sprite.width * boatScale / 2), by - Math.round(sprite.height * boatScale / 2), Math.round(sprite.width * boatScale), Math.round(sprite.height * boatScale));
+            ctx.drawImage(sprite, bx - Math.floor(sprite.width / 2), by - Math.floor(sprite.height / 2));
           }
         },
       });

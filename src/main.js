@@ -99,8 +99,8 @@ function isNearFishingBoat(boat) {
   const angle = boat.rotation || 0;
   const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
   const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
-  // Measure boarding distance from the scaled dinghy's visible edge.
-  return Math.hypot(Math.max(0, Math.abs(localX) - 14), Math.max(0, Math.abs(localY) - 18)) <= 39;
+  // The rendered dinghy is about 33 x 42 world pixels. Measure from its edge.
+  return Math.hypot(Math.max(0, Math.abs(localX) - 16), Math.max(0, Math.abs(localY) - 21)) <= 36;
 }
 function boardNearbyFishingBoat() {
   if (!isNearFishingBoat(boatSystem.fishingBoatObj) || !boatSystem.boardFishingBoat(player)) return false;
@@ -127,7 +127,7 @@ canvas.addEventListener('click', (event) => {
   const angle = boat.rotation || 0;
   const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
   const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
-  if (Math.abs(localX) <= 17 && Math.abs(localY) <= 22) boardNearbyFishingBoat();
+  if (Math.abs(localX) <= 20 && Math.abs(localY) <= 26) boardNearbyFishingBoat();
 });
 
 function handleResize() {
