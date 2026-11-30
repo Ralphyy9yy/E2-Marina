@@ -100,19 +100,34 @@ function isNearFishingBoat(boat) {
   const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
   const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
   // The rendered dinghy is about 33 x 42 world pixels. Measure from its edge.
-  return Math.hypot(Math.max(0, Math.abs(localX) - 16), Math.max(0, Math.abs(localY) - 21)) <= 28;
+  return Math.hypot(Math.max(0, Math.abs(localX) - 16), Math.max(0, Math.abs(localY) - 21)) <= 36;
+}
+function boardNearbyFishingBoat() {
+  if (!isNearFishingBoat(boatSystem.fishingBoatObj) || !boatSystem.boardFishingBoat(player)) return false;
+  audio.play('ui');
+  ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
+  return true;
 }
 contextAction.addEventListener('click', () => {
-  const boat = boatSystem.fishingBoatObj;
-  const nearBoat = isNearFishingBoat(boat);
-  if (nearBoat && boatSystem.boardFishingBoat(player)) {
-    audio.play('ui');
-    ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
-    return;
-  }
+  if (boardNearbyFishingBoat()) return;
   if (!interactionManager.currentTarget) return;
   audio.play('ui');
   interactionManager.currentTarget.onInteract();
+});
+canvas.addEventListener('click', (event) => {
+  const boat = boatSystem.fishingBoatObj;
+  if (!isNearFishingBoat(boat) || dialogue.active || fishing.isActive() || ui.isModalOpen()) return;
+  const bounds = canvas.getBoundingClientRect();
+  const screenX = (event.clientX - bounds.left) * canvas.width / bounds.width;
+  const screenY = (event.clientY - bounds.top) * canvas.height / bounds.height;
+  const worldX = screenX / camera.scale + Math.round(camera.x);
+  const worldY = screenY / camera.scale + Math.round(camera.y);
+  const dx = worldX - boat.x * TILE_SIZE;
+  const dy = worldY - boat.y * TILE_SIZE;
+  const angle = boat.rotation || 0;
+  const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
+  const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
+  if (Math.abs(localX) <= 20 && Math.abs(localY) <= 26) boardNearbyFishingBoat();
 });
 
 function handleResize() {
@@ -488,12 +503,11 @@ function buildInteractables() {
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
       label: 'Board & Sail',
-      range: 66,
+      range: 80,
       priority: 100,
       disabled: !isNearFishingBoat(fishingBoat),
       onInteract: () => {
-        if (!boatSystem.boardFishingBoat(player)) return;
-        ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
+        boardNearbyFishingBoat();
       },
     });
   }
