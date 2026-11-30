@@ -351,6 +351,15 @@ body {
   gap: 12px;
 }
 
+#inventory-modal .modal-card {
+  width: min(92vw, 430px);
+  gap: 8px;
+}
+
+#inventory-modal .modal-section {
+  padding: 6px 8px;
+}
+
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -386,8 +395,8 @@ body {
 
 .item-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .item-card {
@@ -408,6 +417,57 @@ body {
 
 .item-card .item-title {
   font-weight: 700;
+}
+
+.icon-card {
+  min-height: 56px;
+  padding: 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
+  position: relative;
+}
+
+.icon-card .item-icon {
+  font-family: system-ui, sans-serif;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.icon-card.locked .item-icon {
+  color: #8d795a;
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.icon-card .item-count {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.icon-card.collected {
+  background: #fff4cf;
+}
+
+#inv-fish-progress {
+  display: inline;
+  margin-left: 4px;
+}
+
+#inventory-modal .modal-section h3 {
+  margin-bottom: 5px;
+}
+
+#inventory-modal #inv-quest-desc {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+#inventory-modal .reward-box {
+  padding: 5px 7px;
+  font-size: 10px;
 }
 
 .reward-box {

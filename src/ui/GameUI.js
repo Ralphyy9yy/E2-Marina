@@ -95,49 +95,48 @@ export class GameUI {
 
     const tGrid = document.getElementById('inv-treasures-grid');
     tGrid.innerHTML = '';
-    for (const t of TREASURE_DEFS) {
+    const treasureIcons = { chest: '🧰', shell: '🐚' };
+    for (const [index, t] of TREASURE_DEFS.entries()) {
       const found = this.state.treasures.includes(t.id);
       const card = document.createElement('div');
-      card.className = `item-card ${found ? '' : 'locked'}`;
-      card.innerHTML = `<span class="item-title">${found ? t.name : '???'}</span><span>${
-        found
-          ? 'Found (+' + t.coins + 'c)'
-          : (this.state.treasureClues || []).includes(t.id)
-            ? `Clue: ${t.clue}`
-            : 'No clue recorded. Ask the harbor locals.'
-      }</span>`;
+      card.className = `item-card icon-card ${found ? 'collected' : 'locked'}`;
+      card.title = found ? `${t.name} · +${t.coins} coins` : (this.state.treasureClues || []).includes(t.id) ? t.clue : 'Ask locals for clues';
+      card.setAttribute('aria-label', found ? `${t.name}, collected` : `Treasure ${index + 1}, undiscovered`);
+      card.innerHTML = `<span class="item-icon" aria-hidden="true">${found ? treasureIcons[t.sprite] || '✨' : '?'}</span><span class="item-count">${found ? `+${t.coins}c` : '···'}</span>`;
       tGrid.appendChild(card);
     }
 
     const fGrid = document.getElementById('inv-fish-grid');
     fGrid.innerHTML = '';
+    const fishIcons = { blue: '🐟', silver: '🐠', orange: '🐡', gold: '🐟', crystal: '🐠' };
     for (const f of FISH_TYPES) {
       const count = this.state.fish[f.id] || 0;
       const card = document.createElement('div');
-      card.className = `item-card ${count > 0 ? '' : 'locked'}`;
-      card.innerHTML = `<span class="item-title">${f.name}</span><span>${f.rarity} &bull; Caught: ${count}</span>`;
+      card.className = `item-card icon-card ${count > 0 ? 'collected' : 'locked'}`;
+      card.title = `${f.name} · ${f.rarity}`;
+      card.setAttribute('aria-label', `${f.name}, caught ${count}`);
+      card.innerHTML = `<span class="item-icon" aria-hidden="true">${fishIcons[f.id]}</span><span class="item-count">×${count}</span>`;
       fGrid.appendChild(card);
     }
 
     const speciesFound = Object.values(this.state.fish).filter((count) => count > 0).length;
     document.getElementById('inv-fish-progress').textContent =
-      `Species discovered: ${speciesFound}/${FISH_TYPES.length}`;
+      `${speciesFound}/${FISH_TYPES.length}`;
     const fishReward = document.getElementById('inv-fish-reward');
     fishReward.className = this.state.fishJournalRewardClaimed
       ? 'reward-box unlocked'
       : 'reward-box';
     fishReward.textContent = this.state.fishJournalRewardClaimed
-      ? 'CLAIMED: Fish journal complete (+100 coins)'
-      : `Discover all ${FISH_TYPES.length} species for 100 coins.`;
+      ? '✓ Claimed · +100c'
+      : `Catch all ${FISH_TYPES.length} species · +100c`;
 
     const rewardBox = document.getElementById('inv-reward-box');
     if (this.state.lighthouseUnlocked) {
       rewardBox.className = 'reward-box unlocked';
-      rewardBox.textContent =
-        "UNLOCKED: Mariner's Golden Compass (+100 Bonus Coins)";
+      rewardBox.textContent = '✓ Compass found · +100c';
     } else {
       rewardBox.className = 'reward-box';
-      rewardBox.textContent = 'Locked — Find all 5 treasures!';
+      rewardBox.textContent = '🔒 Find all 5 treasures';
     }
   }
 
