@@ -210,14 +210,15 @@ export class BoatSystem {
       // Convert from velocity angle to sprite heading, then turn gradually.
       const targetHeading = target + Math.PI / 2;
       const delta = ((targetHeading - this.fishingHeading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const turnRate = Math.min(2.4, 0.7 + Math.hypot(velocity.x, velocity.y) * 0.25);
+      const turnRate = Math.min(3.2, 1.1 + Math.hypot(velocity.x, velocity.y) * 0.3);
       this.fishingHeading += Math.max(-turnRate * dt, Math.min(turnRate * dt, delta));
       this.fishingBoatObj.rotation = this.fishingHeading;
     }
-    this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * 1.25;
+    const boatSpeed = Math.hypot(velocity.x, velocity.y);
+    this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * (0.7 + Math.min(boatSpeed, 3) * 0.22);
     this._placeFishingRider();
     this.fishingWakeTimer = (this.fishingWakeTimer || 0) + dt;
-    if (this.fishingWakeTimer >= 0.14) {
+    if (this.fishingWakeTimer >= 0.24) {
       this.fishingWakeTimer = 0;
       this._spawnFishingWake();
     }
@@ -235,16 +236,14 @@ export class BoatSystem {
   _boatFitsWater(x, y) {
     // Check the hull footprint, offset below the sprite center, and rotate it
     // with the bow so the boat stays afloat when steering close to shore.
-    const angle = this.fishingBoatObj?.rotation || 0;
-    const cos = Math.cos(angle), sin = Math.sin(angle);
+    // Sailboat sprite center is at the canvas middle while its actual hull sits
+    // in the lower half. Test the waterline footprint without rotating it around
+    // the canvas center, which otherwise pushes the hull onto land while turning.
     const reefHull = Boolean(this.state?.boatUpgrades?.hull);
-    // Keep the keel/bow in water. Sprite art extends well beyond the collision hull,
-    // so checking its full width traps the dinghy at shallow-water edges.
-    const sideOffset = reefHull ? 0.45 : 0.65;
-    const hull = [[0, 0], [-sideOffset, 0], [sideOffset, 0], [0, 0.55]];
-    return hull.every(([ox, oy]) =>
-      this._isWater(x + ox * cos - oy * sin, y + ox * sin + oy * cos)
-    );
+    const sideOffset = reefHull ? 0.42 : 0.55;
+    return this._isWater(x, y + 0.68) &&
+      this._isWater(x - sideOffset, y + 0.68) &&
+      this._isWater(x + sideOffset, y + 0.68);
   }
 
   _findNearbyLand(x, y) {
@@ -481,9 +480,9 @@ export class BoatSystem {
     const angle = this.fishingHeading;
     const speed = Math.hypot(this.fishingVelocity.x, this.fishingVelocity.y);
     if (!boat || speed < 1.1) return;
-    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 15;
-    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 15;
-    this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.9 });
+    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 12;
+    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 12;
+    this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.55 });
     if (this.trailRings.length > 18) this.trailRings.shift();
   }
 
