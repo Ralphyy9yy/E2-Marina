@@ -461,19 +461,20 @@ export class MapRenderer {
           // Top-down hull and its water contact share the same center and angle.
           const waterlineX = bx;
           const waterlineY = isSailboat ? by : by + Math.floor(sprite.height / 2) - 1;
-          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 15 : sprite.width * 0.42, isSailboat ? 23 : 3, boatAngle, 0, Math.PI * 2);
+          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 11 : sprite.width * 0.42, isSailboat ? 17 : 3, boatAngle, 0, Math.PI * 2);
           ctx.fill();
           const ph = (time * 0.6 + b.x) % 1;
           const rippleAlpha = isSailboat ? Math.min(0.4, 0.12 + (b.speed || 0) * 0.055) : 0.5;
           ctx.strokeStyle = `rgba(235,252,255,${(rippleAlpha * (1 - ph)).toFixed(2)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 16 + ph * 2 : sprite.width * (0.45 + ph * 0.12), isSailboat ? 24 + ph * 2 : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
+          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 12 + ph * 2 : sprite.width * (0.45 + ph * 0.12), isSailboat ? 18 + ph * 2 : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
           ctx.stroke();
           if (isSailboat) {
             ctx.save();
             ctx.translate(bx, by);
             ctx.rotate(boatAngle);
+            ctx.scale(0.75, 0.75);
             ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
             ctx.restore();
           } else {
