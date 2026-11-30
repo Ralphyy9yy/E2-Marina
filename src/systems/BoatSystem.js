@@ -370,6 +370,7 @@ export class BoatSystem {
     const pos = this._getPosition();
     const boatAngle = pos.angle + this.tilt;
     const boatSprite = this.atlas.props.launchDirections[boatDirectionIndex(boatAngle)];
+    const boatScale = this.boatObj.visualScale ?? 1;
 
     const swell = Math.sin(time * 2.4) * 1.6;
     const engine = Math.sin(time * 12) * 0.35 * (this.speed / this.maxSpeed);
@@ -382,7 +383,7 @@ export class BoatSystem {
     // Underwater hull shadow
     ctx.fillStyle = 'rgba(8,22,36,0.22)';
     ctx.beginPath();
-    ctx.ellipse(0, 2, 20 * 0.44, 36 * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 2, 20 * 0.44 * boatScale, 36 * 0.42 * boatScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Bow wave V-spray at front (+Y is bow)
@@ -391,10 +392,10 @@ export class BoatSystem {
       ctx.strokeStyle = `rgba(235,252,255,${(0.65 * intensity).toFixed(2)})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(0, 36 * 0.44);
-      ctx.lineTo(-20 * 0.48 * intensity, 36 * 0.56);
-      ctx.moveTo(0, 36 * 0.44);
-      ctx.lineTo(20 * 0.48 * intensity, 36 * 0.56);
+      ctx.moveTo(0, 36 * 0.44 * boatScale);
+      ctx.lineTo(-20 * 0.48 * intensity * boatScale, 36 * 0.56 * boatScale);
+      ctx.moveTo(0, 36 * 0.44 * boatScale);
+      ctx.lineTo(20 * 0.48 * intensity * boatScale, 36 * 0.56 * boatScale);
       ctx.stroke();
     }
 
@@ -403,14 +404,14 @@ export class BoatSystem {
     ctx.strokeStyle = `rgba(168,242,250,${(0.45 * (1 - wakePh)).toFixed(2)})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.ellipse(0, -36 * 0.42, 3 + wakePh * 8, 1.5 + wakePh * 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -36 * 0.42 * boatScale, (3 + wakePh * 8) * boatScale,
+      (1.5 + wakePh * 3) * boatScale, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
-    ctx.drawImage(
-      boatSprite,
-      Math.round(pos.x - boatSprite.width / 2),
-      Math.round(pos.y + bob - boatSprite.height / 2)
-    );
+    const drawW = Math.round(boatSprite.width * boatScale);
+    const drawH = Math.round(boatSprite.height * boatScale);
+    ctx.drawImage(boatSprite, Math.round(pos.x - drawW / 2),
+      Math.round(pos.y + bob - drawH / 2), drawW, drawH);
 
     // Seated player inside the boat on the middle/aft bench
     let dir = 'down';
@@ -423,18 +424,13 @@ export class BoatSystem {
     ctx.save();
     ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
     ctx.rotate(pos.angle + this.tilt);
-    ctx.translate(0, -2); // middle bench inside the 20x36 hull
+    ctx.translate(0, -3 * boatScale); // aft bench, relative to the turning hull
     ctx.rotate(-(pos.angle + this.tilt));
-    ctx.scale(0.56, 0.56);
-
-    ctx.fillStyle = '#473d4a';
-    ctx.fillRect(-4, 3, 3, 3);
-    ctx.fillRect(1, 3, 3, 3);
-    ctx.fillStyle = '#302f43';
-    ctx.fillRect(-4, 5, 3, 1);
-    ctx.fillRect(1, 5, 3, 1);
-
-    ctx.drawImage(playerSprite, -playerSprite.width / 2, -playerSprite.height / 2 - 4);
+    ctx.scale(0.5, 0.5);
+    // The lower legs are behind the gunwale while seated.
+    const visibleHeight = playerSprite.height - 9;
+    ctx.drawImage(playerSprite, 0, 0, playerSprite.width, visibleHeight,
+      -playerSprite.width / 2, -visibleHeight + 5, playerSprite.width, visibleHeight);
     ctx.restore();
   }
 
@@ -463,9 +459,9 @@ export class BoatSystem {
   }
 
   _spawnWake(pos) {
-    // Stern local (0, -16) rotated by pos.angle => (16*sin(a), -16*cos(a))
-    const sx = Math.sin(pos.angle) * 16;
-    const sy = -Math.cos(pos.angle) * 16;
+    const sternDistance = 16 * (this.boatObj.visualScale ?? 1);
+    const sx = Math.sin(pos.angle) * sternDistance;
+    const sy = -Math.cos(pos.angle) * sternDistance;
     const count = Math.min(3, Math.ceil(this.speed / 22));
     for (let i = 0; i < count; i++) {
       const spread = (Math.random() - 0.5) * 8;
@@ -498,8 +494,8 @@ export class BoatSystem {
       if (Math.hypot(pos.x - last.x, pos.y - last.y) < 12) return;
     }
     this.trailRings.push({
-      x: pos.x + Math.sin(pos.angle) * 14,
-      y: pos.y - Math.cos(pos.angle) * 14,
+      x: pos.x + Math.sin(pos.angle) * 14 * (this.boatObj.visualScale ?? 1),
+      y: pos.y - Math.cos(pos.angle) * 14 * (this.boatObj.visualScale ?? 1),
       age: 0,
       maxAge: 1.6,
     });

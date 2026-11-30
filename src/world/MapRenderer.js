@@ -436,7 +436,8 @@ export class MapRenderer {
         list.push({
           sortY: Math.round(b.y * T) + 14,
           draw: () => {
-            drawHarborLaunch(ctx, this.atlas.props.launchDirections, b.x * T, b.y * T, time, b.rotation || 0);
+            drawHarborLaunch(ctx, this.atlas.props.launchDirections, b.x * T, b.y * T,
+              time, b.rotation || 0, b.visualScale ?? 1);
           },
         });
         continue;

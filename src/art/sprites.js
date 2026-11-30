@@ -952,7 +952,7 @@ function buildDirectionalBoatSprites(sprite) {
   });
 }
 
-export function drawHarborLaunch(ctx, sprites, x, y, time, angle = 0) {
+export function drawHarborLaunch(ctx, sprites, x, y, time, angle = 0, scale = 1) {
   // Gentle ocean swell bob — two overlapping sine waves for realism
   const bob = Math.sin(time * 2.4) * 2.0 + Math.sin(time * 4.1 + 0.7) * 0.6;
   const sprite = sprites[boatDirectionIndex(angle)];
@@ -965,7 +965,7 @@ export function drawHarborLaunch(ctx, sprites, x, y, time, angle = 0) {
   // Hull shadow on water
   ctx.fillStyle = 'rgba(8,22,36,0.20)';
   ctx.beginPath();
-  ctx.ellipse(0, 2, 20 * 0.44, 36 * 0.42, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 2, 20 * 0.44 * scale, 36 * 0.42 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Idle water ring (gentle expanding ripple when docked)
@@ -973,10 +973,12 @@ export function drawHarborLaunch(ctx, sprites, x, y, time, angle = 0) {
   ctx.strokeStyle = `rgba(168,242,250,${(0.4 * (1 - ph)).toFixed(2)})`;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 20 * (0.4 + ph * 0.15), 36 * (0.38 + ph * 0.1), 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 20 * (0.4 + ph * 0.15) * scale, 36 * (0.38 + ph * 0.1) * scale, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
-  ctx.drawImage(sprite, cx - sprite.width / 2, cy - sprite.height / 2);
+  const drawW = Math.round(sprite.width * scale);
+  const drawH = Math.round(sprite.height * scale);
+  ctx.drawImage(sprite, cx - Math.round(drawW / 2), cy - Math.round(drawH / 2), drawW, drawH);
   return bob;
 }
 
