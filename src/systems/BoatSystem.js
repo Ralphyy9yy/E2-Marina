@@ -72,9 +72,10 @@ class WakeParticle {
 }
 
 export class BoatSystem {
-  constructor(map, atlas) {
+  constructor(map, atlas, collision) {
     this.map = map;
     this.atlas = atlas;
+    this.collision = collision;
     this.riding = false;
     this.fishingBoatRiding = false;
     this.currentStop = 0;
@@ -178,19 +179,24 @@ export class BoatSystem {
   }
 
   _findNearbyLand(x, y) {
-    for (let radius = 1; radius <= 3; radius++) {
+    const candidates = [];
+    for (let radius = 1; radius <= 8; radius++) {
       for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
           const tx = Math.floor(x) + dx, ty = Math.floor(y) + dy;
           if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) continue;
           const tile = this.map.tiles[ty][tx];
-          if (tile === 0 || tile === 1 || tile === 5 || tile === 6) continue;
-          return { x: tx, y: ty };
+          if (tile === 0 || tile === 1) continue;
+          const px = tx * TILE_SIZE + (TILE_SIZE - this.player.w) / 2;
+          const py = ty * TILE_SIZE + (TILE_SIZE - this.player.h) / 2;
+          if (!this.collision.isRectWalkable(px, py, this.player.w, this.player.h)) continue;
+          candidates.push({ x: tx, y: ty, distance: (tx + 0.5 - x) ** 2 + (ty + 0.5 - y) ** 2 });
         }
       }
     }
-    return null;
+    candidates.sort((a, b) => a.distance - b.distance);
+    return candidates[0] || null;
   }
 
   _placeFishingRider() {

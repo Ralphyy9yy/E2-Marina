@@ -39,7 +39,7 @@ const npcManager = new NPCManager(atlas);
 const dialogue = new DialogueSystem(atlas, audio);
 const interactionManager = new InteractionManager();
 let fishing = new FishingSystem(state, audio, mapRenderer);
-const boatSystem = new BoatSystem(map, atlas);
+const boatSystem = new BoatSystem(map, atlas, collision);
 
 function createPlayerAtSafeSpawn() {
   const occupied = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
