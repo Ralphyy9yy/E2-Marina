@@ -119,6 +119,10 @@ function boardNearbyFishingBoat(boat = nearbyFishingBoat()) {
   return true;
 }
 contextAction.addEventListener('click', () => {
+  if (boatSystem.riding) {
+    boatSystem.dock();
+    return;
+  }
   if (boardNearbyFishingBoat()) return;
   if (!interactionManager.currentTarget) return;
   audio.play('ui');
@@ -584,21 +588,21 @@ function buildInteractables() {
 
   if (boatSystem.boatObj && !boatSystem.riding) {
     const boardingPoint = boatSystem.getBoardingPoint();
-    const destination = boatSystem.getNextStop();
     list.push({
       id: 'boat_ride',
       x: boardingPoint.x,
       y: boardingPoint.y,
       promptY: boardingPoint.y - 14,
-      label: destination.name === 'E2 Marina' ? 'Return to Marina' : 'Sail to Lost Palm Isle',
+      label: 'Board Boat',
       range: 26,
       onInteract: () => {
-        ui.showToast(`Setting sail for ${destination.name}!`, 2200);
-        audio.play('boat_horn');
-        boatSystem.startRide(player, (stop) => {
+        if (boatSystem.startRide(player, (stop) => {
           audio.play('splash');
           ui.showToast(`Arrived at ${stop.name}.`, 2000);
-        });
+        })) {
+          audio.play('boat_horn');
+          ui.showToast('Steer with WASD / Arrows. Press E near a dock to get off.', 3200);
+        }
       },
     });
   }
@@ -646,8 +650,10 @@ function tick(now) {
         fishing.handleAction();
       }
     } else if (boatSystem.riding) {
-      boatSystem.update(dt);
-      input.consumeAction('interact');
+      boatSystem.update(dt, input);
+      if (input.consumeAction('interact') && boatSystem.getNearbyStop()) {
+        boatSystem.dock();
+      }
     } else if (boatSystem.fishingBoatRiding) {
       boatSystem.updateFishingBoat(dt, input, elapsed);
       const interactables = buildInteractables();
@@ -692,14 +698,16 @@ function tick(now) {
 
   const actionTarget = interactionManager.currentTarget;
   const nearFishingBoat = Boolean(nearbyFishingBoat());
-  const targetInRange = Boolean(actionTarget &&
+  const nearbyLanding = boatSystem.getNearbyStop();
+  const targetInRange = Boolean(!boatSystem.riding && actionTarget &&
     Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
   const actionVisible = Boolean(
-    (nearFishingBoat || targetInRange) && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
+    (nearFishingBoat || targetInRange || nearbyLanding) && !dialogue.active && !fishing.isActive() && !paused
   );
   contextAction.classList.toggle('hidden', !actionVisible);
   if (actionVisible) {
-    contextAction.textContent = nearFishingBoat ? 'BOARD & SAIL  [E / A]' : `${actionTarget.label}  [E / A]`;
+    contextAction.textContent = nearbyLanding ? `DOCK AT ${nearbyLanding.name.toUpperCase()}  [E / A]` :
+      nearFishingBoat ? 'BOARD & SAIL  [E / A]' : `${actionTarget.label}  [E / A]`;
   }
 
   // Render
@@ -731,8 +739,18 @@ function tick(now) {
   fishing.render(ctx, elapsed);
   mapRenderer.renderOverlay(ctx, elapsed);
 
-  if (!dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused) {
+  if (!dialogue.active && !fishing.isActive() && !paused && (!boatSystem.riding || nearbyLanding)) {
+    const previousTarget = interactionManager.currentTarget;
+    if (boatSystem.riding && nearbyLanding) {
+      interactionManager.currentTarget = {
+        x: nearbyLanding.center.x,
+        y: nearbyLanding.center.y,
+        promptY: nearbyLanding.center.y - 16,
+        label: `Dock at ${nearbyLanding.name}`,
+      };
+    }
     interactionManager.renderPrompt(ctx, mobileControls.isTouchDevice);
+    interactionManager.currentTarget = previousTarget;
   }
 
   ctx.restore();

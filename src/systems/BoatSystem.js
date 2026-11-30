@@ -127,13 +127,12 @@ export class BoatSystem {
   getNextStop()      { return STOPS[1 - this.currentStop]; }
 
   startRide(player, onFinish) {
-    if (this.riding || !this.boatObj) return;
+    if (this.riding || this.fishingBoatRiding || !this.boatObj) return false;
     this.riding = true;
-    this.destinationStop = 1 - this.currentStop;
     this.distance = 0;
     this.speed = 0;
     this.tilt = 0;
-    this.prevAngle = this._stopHeading(this.currentStop);
+    this.prevAngle = this.boatObj.rotation || this._stopHeading(this.currentStop);
     this.wakeParticles = [];
     this.trailRings = [];
     this.wakeTimer = 0;
@@ -141,6 +140,36 @@ export class BoatSystem {
     this.onFinish = onFinish;
     player.inBoat = true;
     this.boatObj.hidden = true;
+    this._placeLaunchRider();
+    return true;
+  }
+
+  getNearbyStop() {
+    if (!this.riding || !this.boatObj) return null;
+    return STOPS.find((stop) =>
+      Math.hypot(this.boatObj.x * TILE_SIZE - stop.center.x,
+        this.boatObj.y * TILE_SIZE - stop.center.y) <= 28
+    ) || null;
+  }
+
+  dock() {
+    const stop = this.getNearbyStop();
+    if (!stop) return false;
+    this._finishRide(STOPS.indexOf(stop));
+    return true;
+  }
+
+  _placeLaunchRider() {
+    if (!this.player || !this.boatObj) return;
+    this.player.x = this.boatObj.x * TILE_SIZE - this.player.w / 2;
+    this.player.y = this.boatObj.y * TILE_SIZE - this.player.h / 2;
+  }
+
+  _launchFitsWater(x, y) {
+    const radius = 0.18;
+    return this._isWater(x, y) && this._isWater(x + radius, y) &&
+      this._isWater(x - radius, y) && this._isWater(x, y + radius) &&
+      this._isWater(x, y - radius);
   }
 
   boardFishingBoat(player, boat = this.fishingBoatObj) {
@@ -250,34 +279,25 @@ export class BoatSystem {
     this.player.y = this.fishingBoatObj.y * TILE_SIZE - this.player.h / 2;
   }
 
-  update(dt) {
+  update(dt, input) {
     if (!this.riding || !this.player) return;
-
-    const remaining = this.routeLength - this.distance;
-    if (this.distance < this.rampUpDist) {
-      const t = this.distance / this.rampUpDist;
-      this.speed = Math.max(8, this.maxSpeed * easeInOutCubic(t));
-    } else if (remaining < this.rampDownDist) {
-      const t = remaining / this.rampDownDist;
-      this.speed = Math.max(6, this.maxSpeed * easeInOutCubic(t));
-    } else {
-      this.speed = Math.min(this.maxSpeed, this.speed + this.accel * dt);
+    const { dx, dy } = input.getMoveVector();
+    const speed = this.maxSpeed / TILE_SIZE;
+    if (dx || dy) this.boatObj.rotation = Math.atan2(-dx, dy);
+    const nextX = this.boatObj.x + dx * speed * dt;
+    const nextY = this.boatObj.y + dy * speed * dt;
+    let moved = false;
+    if (dx && this._launchFitsWater(nextX, this.boatObj.y)) {
+      this.boatObj.x = nextX;
+      moved = true;
     }
-
-    this.distance = Math.min(this.routeLength, this.distance + this.speed * dt);
+    if (dy && this._launchFitsWater(this.boatObj.x, nextY)) {
+      this.boatObj.y = nextY;
+      moved = true;
+    }
+    this.speed = moved ? this.maxSpeed : 0;
+    this._placeLaunchRider();
     const pos = this._getPosition();
-
-    // Smoothly lean into turns
-    const angleDelta = pos.angle - this.prevAngle;
-    const nd = ((angleDelta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-    const turnRate = nd / Math.max(dt, 0.001);
-    const targetTilt = Math.max(-0.18, Math.min(0.18, turnRate * 0.04));
-    this.tilt += (targetTilt - this.tilt) * Math.min(1, 6 * dt);
-    this.prevAngle = pos.angle;
-
-    this.player.x = pos.x - this.player.w / 2;
-    this.player.y = pos.y - this.player.h / 2;
-    this.boatObj.rotation = pos.angle;
 
     if (this.speed > 10) {
       this.wakeTimer += dt;
@@ -299,9 +319,6 @@ export class BoatSystem {
       }
     }
 
-    if (this.distance >= this.routeLength) {
-      this._finishRide();
-    }
   }
 
   render(ctx, time) {
@@ -414,29 +431,14 @@ export class BoatSystem {
   }
 
   _getPosition() {
-    const pts = this.currentStop === 0 ? this.route : [...this.route].reverse();
-    let rem = this.distance;
-    for (let i = 1; i < pts.length; i++) {
-      const dx = pts[i].x - pts[i - 1].x;
-      const dy = pts[i].y - pts[i - 1].y;
-      const seg = Math.hypot(dx, dy);
-      if (rem <= seg) {
-        const t = seg === 0 ? 1 : rem / seg;
-        return {
-          x: pts[i - 1].x + dx * t,
-          y: pts[i - 1].y + dy * t,
-          dx,
-          dy,
-          angle: Math.atan2(-dx, dy),
-        };
-      }
-      rem -= seg;
-    }
-    const last = pts[pts.length - 1];
-    const prev = pts[pts.length - 2];
-    const dx = last.x - prev.x;
-    const dy = last.y - prev.y;
-    return { ...last, dx, dy, angle: this._stopHeading(1 - this.currentStop) };
+    const angle = this.boatObj.rotation || 0;
+    return {
+      x: this.boatObj.x * TILE_SIZE,
+      y: this.boatObj.y * TILE_SIZE,
+      dx: -Math.sin(angle),
+      dy: Math.cos(angle),
+      angle,
+    };
   }
 
   _spawnWake(pos) {
@@ -499,8 +501,8 @@ export class BoatSystem {
     }
   }
 
-  _finishRide() {
-    this.currentStop = this.destinationStop;
+  _finishRide(stopIndex) {
+    this.currentStop = stopIndex;
     this.destinationStop = null;
     const stop = STOPS[this.currentStop];
     this.riding = false;
