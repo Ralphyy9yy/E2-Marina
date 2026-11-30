@@ -101,6 +101,30 @@ body {
   font-size: 12px;
 }
 
+.hud-icon-btn {
+  width: 42px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px !important;
+}
+
+.hud-icon-btn svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.hud-icon-btn:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .pixel-btn.tiny {
   border-width: 5px;
   border-image-width: 5px;
