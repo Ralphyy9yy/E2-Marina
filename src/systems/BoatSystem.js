@@ -321,13 +321,14 @@ export class BoatSystem {
       const sprite = this.atlas.characters.player.down[0];
       const boatX = this.fishingBoatObj.x * TILE_SIZE;
       const boatY = this.fishingBoatObj.y * TILE_SIZE + (this.fishingBoatObj.bob || 0);
+      const riderScale = this.fishingBoatObj.id === 'boat_east' ? 0.8 : 1;
       // Keep the passenger upright as the hull turns; offset toward the open deck.
       ctx.save();
       ctx.translate(Math.round(boatX), Math.round(boatY));
       ctx.rotate(this.fishingBoatObj.rotation || 0);
-      ctx.translate(-4, 9);
+      ctx.translate(-4 * riderScale, 9 * riderScale);
       ctx.rotate(-(this.fishingBoatObj.rotation || 0));
-      ctx.scale(0.48, 0.48);
+      ctx.scale(0.48 * riderScale, 0.48 * riderScale);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
       ctx.fillStyle = '#302f43';
       ctx.fillRect(-3, 1, 3, 2);
@@ -466,8 +467,9 @@ export class BoatSystem {
     const angle = this.fishingHeading;
     const speed = Math.hypot(this.fishingVelocity.x, this.fishingVelocity.y);
     if (!boat || speed < 1.1) return;
-    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 15;
-    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 15;
+    const wakeDistance = boat.id === 'boat_east' ? 12 : 15;
+    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * wakeDistance;
+    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * wakeDistance;
     this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.55 });
     if (this.trailRings.length > 18) this.trailRings.shift();
   }
