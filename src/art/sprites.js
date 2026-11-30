@@ -663,31 +663,45 @@ function buildPalmSprite(sway = 0) {
 }
 
 function buildSailboatSprite(frame = 0) {
-  const { c, ctx } = makeCanvas(36, 52);
-  // Top-down hull: pointed bow at the top, broad middle, narrow stern.
-  for (let y = 3; y < 48; y++) {
-    const taper = y < 13 ? (y - 3) / 10 : y > 39 ? (48 - y) / 9 : 1;
-    const half = Math.max(2, Math.round(15 * taper));
-    px(ctx, 18 - half, y, P.woodOutline, half * 2 + 1);
-    if (half > 3) px(ctx, 19 - half, y, P.woodMid, half * 2 - 1);
-    if (half > 5) px(ctx, 21 - half, y, P.woodLight, half * 2 - 5);
+  const { c, ctx } = makeCanvas(44, 56);
+  // Pointed bow, rounded sides and broad square stern in the map's top-down view.
+  for (let y = 2; y <= 51; y++) {
+    const half = y < 13 ? Math.round(2 + (y - 2) * 1.45)
+      : y < 38 ? 18 : Math.round(18 - (y - 38) * 0.35);
+    const left = 22 - half;
+    px(ctx, left, y, '#25170f', half * 2 + 1);
+    px(ctx, left + 2, y, '#8e542c', half * 2 - 3);
+    if (half > 7) px(ctx, left + 4, y, '#bd8043', half * 2 - 7);
   }
-  // Dark inner well and cross seats make the boat read as an open vessel.
-  px(ctx, 9, 16, P.woodDark, 18, 27);
-  px(ctx, 11, 18, '#694020', 14, 23);
-  px(ctx, 8, 20, P.woodHighlight, 20, 3);
-  px(ctx, 8, 36, P.woodHighlight, 20, 3);
-  px(ctx, 16, 8, P.woodHighlight, 4, 5);
-  // Short mast and furled sail stay inside the hull's footprint from above.
-  px(ctx, 17, 10, P.woodOutline, 3, 25);
-  px(ctx, 18, 11, P.woodLight, 1, 22);
-  for (let y = 13; y < 32; y++) {
-    const width = Math.min(10, Math.floor((y - 12) * 0.65) + 1);
-    px(ctx, 20, y, '#d5c7a7', width);
-    px(ctx, 20, y, '#fff2d7', Math.max(1, width - 2));
+  // Gunwale highlights follow the curve; dark interior reveals the open cockpit.
+  for (let y = 13; y <= 46; y++) {
+    const half = y < 38 ? 18 : Math.round(18 - (y - 38) * 0.35);
+    const left = 22 - half;
+    px(ctx, left + 2, y, '#dfa45c', 2);
+    px(ctx, 22 + half - 3, y, '#5f351d', 2);
   }
-  px(ctx, 18, 8, P.roofRed, 5, 2);
-  if (frame) px(ctx, 21, 17, '#fff8e7', 2, 7);
+  px(ctx, 11, 20, '#3b2619', 22, 27);
+  px(ctx, 13, 22, '#734727', 18, 22);
+  for (const y of [26, 32, 39]) px(ctx, 13, y, '#5b351e', 18);
+  px(ctx, 9, 19, '#db9851', 26, 3);
+  px(ctx, 10, 42, '#c78a49', 24, 3);
+  px(ctx, 13, 48, '#e0a45d', 18, 2);
+  // Mast, boom and curved cream sail, viewed from above.
+  px(ctx, 21, 10, '#291a12', 3, 25);
+  px(ctx, 22, 11, '#e3b36c', 1, 22);
+  for (let y = 11; y < 34; y++) {
+    const width = Math.max(1, Math.round(12 * Math.sin((y - 10) / 24 * Math.PI)));
+    px(ctx, 24, y, '#bda982', width);
+    px(ctx, 24, y, '#f7ecd2', Math.max(1, width - 2));
+    px(ctx, 25, y, '#fff8e7', 2);
+  }
+  px(ctx, 23, 33, '#5b351e', 13, 2);
+  px(ctx, 21, 7, P.roofRed, 6, 2);
+  px(ctx, 21, 9, '#f4cf75', 2, 2);
+  // A tiny stern rudder and changing glint give the hull a readable orientation.
+  px(ctx, 20, 51, '#3b2619', 4, 4);
+  px(ctx, 21, 52, '#b6783f', 2, 3);
+  if (frame) px(ctx, 28, 19, '#fffdf0', 2, 5);
   return c;
 }
 

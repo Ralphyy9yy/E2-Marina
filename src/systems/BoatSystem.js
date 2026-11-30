@@ -179,7 +179,7 @@ export class BoatSystem {
     if (dx || dy) {
       const targetHeading = Math.atan2(dy, dx) + Math.PI / 2;
       const delta = ((targetHeading - this.fishingHeading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const turn = Math.min(2.8 * dt, Math.abs(delta)) * Math.sign(delta);
+      const turn = Math.min(1.9 * dt, Math.abs(delta)) * Math.sign(delta);
       this.fishingHeading += turn;
     }
     this.fishingBoatObj.rotation = this.fishingHeading;
@@ -189,7 +189,7 @@ export class BoatSystem {
     const maxSpeed = upgrades.sail ? 7.2 : 5.8;
     const desiredSpeed = alignment * maxSpeed;
     const currentSpeed = velocity.x * forwardX + velocity.y * forwardY;
-    const nextSpeed = currentSpeed + Math.max(-5 * dt, Math.min(7 * dt, desiredSpeed - currentSpeed));
+    const nextSpeed = currentSpeed + Math.max(-3.2 * dt, Math.min(5.5 * dt, desiredSpeed - currentSpeed));
     // Resistance removes sideways sliding while allowing a short, gentle coast.
     const sidewaysX = velocity.x - currentSpeed * forwardX;
     const sidewaysY = velocity.y - currentSpeed * forwardY;
@@ -205,6 +205,7 @@ export class BoatSystem {
     else velocity.y = 0;
 
     const boatSpeed = Math.hypot(velocity.x, velocity.y);
+    this.fishingBoatObj.speed = boatSpeed;
     this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * (0.7 + Math.min(boatSpeed, 3) * 0.22);
     this._placeFishingRider();
     this.fishingWakeTimer = (this.fishingWakeTimer || 0) + dt;
