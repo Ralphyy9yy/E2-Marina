@@ -5,9 +5,9 @@ const STOPS = [
   {
     name: 'E2 Marina',
     boatX: 20.5,
-    boatY: 21,
-    center: { x: 20.5 * TILE_SIZE, y: 22 * TILE_SIZE },
-    boarding: { x: 20.5 * TILE_SIZE, y: 20 * TILE_SIZE },
+    boatY: 19.8,
+    center: { x: 20.5 * TILE_SIZE, y: 19.8 * TILE_SIZE },
+    boarding: { x: 20.5 * TILE_SIZE, y: 18.7 * TILE_SIZE },
     landing: { x: 20.5 * TILE_SIZE, y: 18.5 * TILE_SIZE },
     direction: 'up',
   },
