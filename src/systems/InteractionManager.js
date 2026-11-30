@@ -6,6 +6,7 @@ export class InteractionManager {
   update(player, interactables) {
     let best = null;
     let bestDist = Infinity;
+    let bestPriority = -Infinity;
 
     for (const item of interactables) {
       if (item.disabled) continue;
@@ -13,9 +14,11 @@ export class InteractionManager {
       const dy = item.y - player.centerY;
       const dist = Math.hypot(dx, dy);
       const maxRange = item.range ?? 24;
-      if (dist <= maxRange && dist < bestDist) {
+      const priority = item.priority || 0;
+      if (dist <= maxRange && (priority > bestPriority || (priority === bestPriority && dist < bestDist))) {
         best = item;
         bestDist = dist;
+        bestPriority = priority;
       }
     }
     this.currentTarget = best;

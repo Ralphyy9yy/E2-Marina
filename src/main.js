@@ -463,7 +463,8 @@ function buildInteractables() {
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
       label: 'Board Sailboat',
-      range: 34,
+      range: 58,
+      priority: 10,
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
         ui.showToast('WASD to sail, E to fish, Q to go ashore', 2600);
