@@ -73,7 +73,9 @@ export function createMarinaMap() {
   roundBlob(35, 5, 42, 13, 3, TILE.GRASS, 0.9, 6);            // lighthouse isle
   roundBlob(36, 6, 41, 12, 1, TILE.STONE, 0.3, 7);
 
-  roundBlob(4, 25, 11, 30, 2, TILE.SAND, 0.6, 9);             // Lost Palm Isle (boat stop)
+  roundBlob(2, 24, 13, 31, 3, TILE.SAND, 0.8, 9);             // Expanded Lost Palm Isle
+  roundBlob(4, 25, 10, 29, 2, TILE.GRASS, 0.6, 12);           // green heart of the island
+  fillRect(9, 26, 10, 27, TILE.DIRT);                         // footpath to the landing
 
   // 2. Harbor bay carved into the island so docks and boats actually float
   roundBlob(8, 17, 22, 24, 3, TILE.DEEP_WATER, 0.7, 8);
@@ -99,7 +101,7 @@ export function createMarinaMap() {
   fillRect(8, 15, 15, 17, TILE.DOCK);    // fishing pier
     fillRect(8, 17, 13, 23, TILE.DOCK);
     fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
-    fillRect(11, 26, 12, 26, TILE.DOCK);   // Lost Palm Isle east pier
+    fillRect(11, 26, 13, 26, TILE.DOCK);   // Lost Palm Isle east pier
 
   // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
@@ -180,8 +182,16 @@ export function createMarinaMap() {
     { type: 'rock',    x: 37.0, y: 27.0, w: 1, h: 0.9, solid: true },
     { type: 'palm',    x: 5.2, y: 27.4, w: 1.6, h: 1.8, solid: true },
     { type: 'palm',    x: 9.2, y: 27.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'boathouse', x: 6.2, y: 24.9, w: 3.2, h: 2.8, solid: true },
+    { type: 'palm',    x: 3.1, y: 27.4, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 10.1, y: 29.0, w: 1.6, h: 1.8, solid: true },
     { type: 'shell',   x: 8.2, y: 28.6, w: 0.8, h: 0.8, solid: false },
     { type: 'rock',    x: 6.0, y: 29.4, w: 1, h: 0.9, solid: true },
+    { type: 'rock',    x: 3.3, y: 30.0, w: 1, h: 0.9, solid: true },
+    { type: 'shell',   x: 4.7, y: 29.5, w: 0.8, h: 0.8, solid: false },
+    { type: 'shell',   x: 11.6, y: 28.0, w: 0.8, h: 0.8, solid: false },
+    { type: 'barrel',  x: 9.4, y: 27.3, w: 0.9, h: 0.9, solid: true },
+    { type: 'crate',   x: 10.0, y: 27.3, w: 0.9, h: 0.9, solid: true },
     { type: 'shell',   x: 25.0, y: 25.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 29.0, y: 24.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 38.0, y: 26.0, w: 0.8, h: 0.8, solid: false },
@@ -198,6 +208,8 @@ export function createMarinaMap() {
     { id: 'boat_fishing', x: 15.5, y: 20.2, rideable: false, kind: 'boat' },
     { id: 'boat_east', x: 31.5, y: 15.0, rideable: false, kind: 'boat' },
     { id: 'trawler_south', x: 15.5, y: 28.0, rideable: false, kind: 'trawler' },
+    { id: 'sailboat_southwest', x: 20.0, y: 27.2, rideable: false, kind: 'sailboat' },
+    { id: 'sailboat_southeast', x: 30.5, y: 30.0, rideable: false, kind: 'sailboat' },
   ];
 
   const fishingSpots = [

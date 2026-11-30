@@ -426,9 +426,14 @@ export class MapRenderer {
       }
       const bx = Math.round(b.x * T);
       const isTrawler = b.kind === 'trawler';
+      const isSailboat = b.kind === 'sailboat';
       const bob = Math.round(Math.sin(time * 1.7 + b.x * 0.8) * 1.2);
       const by = Math.round(b.y * T) + bob;
-      const sprite = isTrawler ? this.atlas.props.trawler[boatFrame] : this.atlas.props.boat[boatFrame];
+      const sprite = isTrawler
+        ? this.atlas.props.trawler[boatFrame]
+        : isSailboat
+          ? this.atlas.props.sailboat[boatFrame]
+          : this.atlas.props.boat[boatFrame];
       list.push({
         sortY: Math.round(b.y * T) + 16,
         draw: () => {
