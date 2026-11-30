@@ -106,6 +106,8 @@ export class NPCManager {
             'They say five old treasures were hidden somewhere around these shores.',
             "I've spent years looking for them, but perhaps you'll have better luck!",
             'Find all five treasures and return to me—or visit the Lighthouse—for a special reward. Feel free to cast a line at the end of this dock too!',
+            'Press E or Space beside a small sailboat to board. Steer with WASD or the arrows, then press E or Space to fish while aboard.',
+            'Press Q to swim from the boat. The large launch at the main dock can take you to Lost Palm Isle.',
             'The old fishing spur has a secret, if you can read the tide marks.',
             "Come talk to me again after you start the hunt; I could use help preparing a fish supper.",
           ],
