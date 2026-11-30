@@ -355,13 +355,10 @@ export class BoatSystem {
       ctx.save();
       ctx.translate(Math.round(boatX), Math.round(boatY));
       ctx.rotate(this.fishingBoatObj.rotation || 0);
-      ctx.translate(-4 * riderScale, 9 * riderScale);
+      ctx.translate(-3 * riderScale, 12 * riderScale);
       ctx.rotate(-(this.fishingBoatObj.rotation || 0));
-      ctx.scale(0.36 * riderScale, 0.36 * riderScale);
-      ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
-      ctx.fillStyle = '#302f43';
-      ctx.fillRect(-3, 1, 3, 2);
-      ctx.fillRect(1, 1, 3, 2);
+      ctx.scale(0.65 * riderScale, 0.65 * riderScale);
+      ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 8);
       ctx.restore();
     }
 
