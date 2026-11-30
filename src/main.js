@@ -91,6 +91,12 @@ function resetAdventure() {
 }
 
 const ui = new GameUI(state, questManager, audio, resetAdventure);
+const contextAction = document.getElementById('context-action');
+contextAction.addEventListener('click', () => {
+  if (!interactionManager.currentTarget) return;
+  audio.play('ui');
+  interactionManager.currentTarget.onInteract();
+});
 
 function handleResize() {
   canvas.width = window.innerWidth;
@@ -618,6 +624,16 @@ function tick(now) {
 
     mapRenderer.update(dt);
     camera.follow(player.centerX, player.centerY, dt);
+  }
+
+  const actionTarget = interactionManager.currentTarget;
+  const actionVisible = Boolean(
+    actionTarget && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
+  );
+  contextAction.classList.toggle('hidden', !actionVisible);
+  if (actionVisible) {
+    const actionKey = mobileControls.isTouchDevice ? 'A' : 'E';
+    contextAction.textContent = `${actionTarget.label}  [${actionKey}]`;
   }
 
   // Render

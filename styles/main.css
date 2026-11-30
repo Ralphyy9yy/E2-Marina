@@ -211,6 +211,17 @@ body {
   width: min(92vw, 380px);
 }
 
+#context-action {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  transform: translateX(-50%);
+  z-index: 28;
+  max-width: min(88vw, 420px);
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
 .toast {
   padding: 8px 14px;
   background: #1a334a;
