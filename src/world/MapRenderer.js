@@ -444,7 +444,7 @@ export class MapRenderer {
       const bx = Math.round(b.x * T);
       const isTrawler = b.kind === 'trawler';
       const isSailboat = b.kind === 'sailboat';
-      const sailScale = b.id === 'boat_east' ? 0.6 : 0.75;
+      const sailScale = b.visualScale ?? 0.75;
       const waterScale = sailScale / 0.75;
       const bob = Math.round(b.bob ?? Math.sin(time * 1.7 + b.x * 0.8) * 1.2);
       const by = Math.round(b.y * T) + bob;

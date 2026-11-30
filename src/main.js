@@ -100,8 +100,9 @@ function isNearFishingBoat(boat) {
   const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
   const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
   // Measure from the visible hull; the eastern dinghy is smaller.
-  const hullScale = boat.id === 'boat_east' ? 0.8 : 1;
-  return Math.hypot(Math.max(0, Math.abs(localX) - 16 * hullScale), Math.max(0, Math.abs(localY) - 21 * hullScale)) <= 36;
+  const hullScale = (boat.visualScale ?? 0.75) / 0.75;
+  const boardingReach = 36 + 16 * (1 - hullScale);
+  return Math.hypot(Math.max(0, Math.abs(localX) - 16 * hullScale), Math.max(0, Math.abs(localY) - 21 * hullScale)) <= boardingReach;
 }
 function nearbyFishingBoat() {
   return boatSystem.fishingBoats
@@ -135,7 +136,7 @@ canvas.addEventListener('click', (event) => {
     const angle = boat.rotation || 0;
     const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
     const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
-    const hitScale = boat.id === 'boat_east' ? 0.8 : 1;
+    const hitScale = (boat.visualScale ?? 0.75) / 0.75;
     if (Math.abs(localX) <= 20 * hitScale && Math.abs(localY) <= 26 * hitScale) {
       boardNearbyFishingBoat(boat);
       break;
