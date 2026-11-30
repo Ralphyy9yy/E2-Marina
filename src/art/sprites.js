@@ -665,51 +665,41 @@ function buildPalmSprite(sway = 0) {
 function buildSailboatSprite(frame = 0) {
   const { c, ctx } = makeCanvas(56, 48);
   const bob = frame % 2;
-  // Layered wake and a tapered, varnished wooden hull.
+  // Low open dinghy with a slim pointed bow and a simple cream lateen sail.
   px(ctx, 4, 41 + bob, 'rgba(8,22,36,0.34)', 48, 3);
-  px(ctx, 8, 38 + bob, P.waterFoamBright, 40, 1);
-  const hullRows = [[20, 36], [14, 42], [10, 46], [7, 49], [6, 50], [8, 48], [11, 45], [15, 41], [20, 36]];
+  px(ctx, 8, 39 + bob, P.waterFoamBright, 40, 1);
+  const hullRows = [[20, 36], [13, 43], [9, 47], [7, 49], [7, 49], [9, 47], [13, 43], [19, 37]];
   for (let row = 0; row < hullRows.length; row++) {
     const [left, right] = hullRows[row];
-    const y = 29 + row + bob;
+    const y = 31 + row + bob;
     px(ctx, left, y, P.woodOutline, right - left, 1);
-    px(ctx, left + 2, y, row < 3 ? P.woodLight : P.woodMid, right - left - 4, 1);
-    if (row > 2 && row < 7) px(ctx, left + 4, y, P.woodHighlight, right - left - 8, 1);
+    px(ctx, left + 2, y, row < 2 ? P.woodLight : P.woodMid, right - left - 4, 1);
+    if (row > 1 && row < 7) px(ctx, left + 4, y, P.woodHighlight, right - left - 8, 1);
   }
-  // Open deck, inner gunwales, seat and plank seams.
-  px(ctx, 13, 29 + bob, P.woodDark, 30, 1);
-  px(ctx, 15, 30 + bob, P.woodHighlight, 26, 1);
-  px(ctx, 17, 31 + bob, P.woodMid, 22, 1);
-  px(ctx, 18, 33 + bob, P.woodDark, 20, 1);
-  px(ctx, 18, 34 + bob, P.woodHighlight, 20, 1);
-  px(ctx, 20, 35 + bob, P.woodDark, 16, 1);
-  px(ctx, 16, 31 + bob, P.woodOutline, 2, 5);
-  px(ctx, 38, 31 + bob, P.woodOutline, 2, 5);
-  px(ctx, 22, 31 + bob, P.woodLight, 2, 5);
-  px(ctx, 34, 31 + bob, P.woodLight, 2, 5);
-  // Mast, rigging, two cream sails and a bright pennant.
-  px(ctx, 27, 5 + bob, P.woodOutline, 3, 26);
-  px(ctx, 28, 6 + bob, P.woodLight, 1, 23);
-  px(ctx, 30, 7 + bob, P.roofRed, 8, 2);
-  px(ctx, 36, 8 + bob, P.creamDark, 2, 1);
-  for (let row = 0; row < 19; row++) {
-    const width = Math.floor(18 - row * 0.68);
-    px(ctx, 10, 9 + row + bob, '#d4c39c', width + 1, 1);
-    px(ctx, 11, 9 + row + bob, '#f3e8ca', width - 2, 1);
-    px(ctx, 12, 9 + row + bob, '#fff7df', 2, 1);
-    if (row % 4 === 0) px(ctx, 14, 10 + row + bob, '#d9c9a8', 2, 1);
+  // Broad flat deck, raised rim, visible seams and two simple thwart seats.
+  px(ctx, 11, 31 + bob, P.woodDark, 34, 1);
+  px(ctx, 13, 32 + bob, P.woodLight, 30, 1);
+  px(ctx, 15, 33 + bob, P.woodMid, 26, 1);
+  px(ctx, 17, 35 + bob, P.woodDark, 22, 1);
+  px(ctx, 17, 36 + bob, P.woodHighlight, 22, 1);
+  px(ctx, 20, 38 + bob, P.woodDark, 16, 1);
+  px(ctx, 18, 33 + bob, P.woodHighlight, 3, 5);
+  px(ctx, 37, 33 + bob, P.woodHighlight, 3, 5);
+  px(ctx, 18, 33 + bob, P.woodOutline, 1, 5);
+  px(ctx, 39, 33 + bob, P.woodOutline, 1, 5);
+  // Mast and one triangular sail, shaded along its leech, with a red pennant.
+  px(ctx, 25, 5 + bob, P.woodOutline, 3, 28);
+  px(ctx, 26, 6 + bob, P.woodLight, 1, 24);
+  px(ctx, 27, 7 + bob, P.roofRed, 8, 2);
+  px(ctx, 27, 9 + bob, '#d4c39c', 1, 19);
+  for (let row = 0; row < 18; row++) {
+    const width = Math.max(1, Math.floor(16 - row * 0.72));
+    px(ctx, 28, 9 + row + bob, '#c8b990', width, 1);
+    px(ctx, 28, 9 + row + bob, '#f3e8ca', Math.max(1, width - 3), 1);
+    px(ctx, 29, 9 + row + bob, '#fff7df', 2, 1);
+    if (row % 5 === 0) px(ctx, 31, 10 + row + bob, '#d9c9a8', 2, 1);
   }
-  for (let row = 0; row < 13; row++) {
-    const width = Math.floor(12 - row * 0.62);
-    px(ctx, 30, 15 + row + bob, '#c8b990', width + 1, 1);
-    px(ctx, 30, 15 + row + bob, '#eee2c3', width - 1, 1);
-    if (row % 4 === 0) px(ctx, 32, 16 + row + bob, '#d3c3a2', 2, 1);
-  }
-  // Fine stays connect the mast to the bow and stern.
-  for (let i = 0; i < 16; i++) {
-    px(ctx, 12 + i, 13 + Math.floor(i * 0.8) + bob, '#9d8d6e', 1, 1);
-    px(ctx, 30 + i, 14 + Math.floor(i * 0.55) + bob, '#9d8d6e', 1, 1);
-  }
+  px(ctx, 25, 30 + bob, P.woodDark, 4, 2);
   return c;
 }
 

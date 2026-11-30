@@ -213,11 +213,14 @@ export class BoatSystem {
   }
 
   _boatFitsWater(x, y) {
-    // The sailboat is wider and taller than its center point; keep its hull
-    // clear of shore so it cannot appear to beach or cut across the island.
-    return [
-      [0, 0], [-1.55, -0.55], [1.55, -0.55], [-1.55, 0.55], [1.55, 0.55],
-    ].every(([ox, oy]) => this._isWater(x + ox, y + oy));
+    // Check the hull footprint, offset below the sprite center, and rotate it
+    // with the bow so the boat stays afloat when steering close to shore.
+    const angle = this.fishingBoatObj?.rotation || 0;
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const hull = [[0, 0.7], [-1.55, 0.7], [1.55, 0.7], [0, 0.45], [0, 0.95]];
+    return hull.every(([ox, oy]) =>
+      this._isWater(x + ox * cos - oy * sin, y + ox * sin + oy * cos)
+    );
   }
 
   _findNearbyLand(x, y) {
