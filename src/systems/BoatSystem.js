@@ -110,7 +110,7 @@ export class BoatSystem {
     this.boatObj = map.boats.find((b) => b.rideable);
     this.fishingBoatObj = map.boats.find((b) => b.id === 'boat_fishing');
     this.fishingVelocity = { x: 0, y: 0 };
-    this.fishingHeading = -Math.PI / 2;
+    this.fishingHeading = 0;
     this.player = null;
     this.onFinish = null;
 
@@ -147,8 +147,8 @@ export class BoatSystem {
     this.player = player;
     this.fishingVelocity.x = 0;
     this.fishingVelocity.y = 0;
-    // Sprite's mast/bow points upward at rest; keep that orientation when boarded.
-    this.fishingHeading = -Math.PI / 2;
+    // The top-down sprite points up at angle zero.
+    this.fishingHeading = 0;
     this.fishingBoatObj.rotation = this.fishingHeading;
     player.inBoat = true;
     this._placeFishingRider();
@@ -176,26 +176,26 @@ export class BoatSystem {
     const { dx, dy } = input.getMoveVector();
     const velocity = this.fishingVelocity;
     const upgrades = this.state?.boatUpgrades || {};
-    const acceleration = upgrades.sail ? 10 : 8;
     if (dx || dy) {
-      velocity.x += dx * acceleration * dt;
-      velocity.y += dy * acceleration * dt;
-      const speed = Math.hypot(velocity.x, velocity.y);
-      const maxSpeed = upgrades.sail ? 8 : 6.5;
-      if (speed > maxSpeed) {
-        velocity.x = (velocity.x / speed) * maxSpeed;
-        velocity.y = (velocity.y / speed) * maxSpeed;
-      }
-    } else {
-      // A sailboat coasts after the player releases the helm, then eases to a stop.
-      const drag = Math.exp(-0.72 * dt);
-      velocity.x *= drag;
-      velocity.y *= drag;
-      if (Math.hypot(velocity.x, velocity.y) < 0.025) {
-        velocity.x = 0;
-        velocity.y = 0;
-      }
+      const targetHeading = Math.atan2(dy, dx) + Math.PI / 2;
+      const delta = ((targetHeading - this.fishingHeading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const turn = Math.min(2.8 * dt, Math.abs(delta)) * Math.sign(delta);
+      this.fishingHeading += turn;
     }
+    this.fishingBoatObj.rotation = this.fishingHeading;
+    const forwardX = Math.sin(this.fishingHeading);
+    const forwardY = -Math.cos(this.fishingHeading);
+    const alignment = dx || dy ? Math.max(0, dx * forwardX + dy * forwardY) : 0;
+    const maxSpeed = upgrades.sail ? 7.2 : 5.8;
+    const desiredSpeed = alignment * maxSpeed;
+    const currentSpeed = velocity.x * forwardX + velocity.y * forwardY;
+    const nextSpeed = currentSpeed + Math.max(-5 * dt, Math.min(7 * dt, desiredSpeed - currentSpeed));
+    // Resistance removes sideways sliding while allowing a short, gentle coast.
+    const sidewaysX = velocity.x - currentSpeed * forwardX;
+    const sidewaysY = velocity.y - currentSpeed * forwardY;
+    const lateralDrag = Math.exp(-5 * dt);
+    velocity.x = nextSpeed * forwardX + sidewaysX * lateralDrag;
+    velocity.y = nextSpeed * forwardY + sidewaysY * lateralDrag;
 
     const nextX = this.fishingBoatObj.x + velocity.x * dt;
     const nextY = this.fishingBoatObj.y + velocity.y * dt;
@@ -204,16 +204,6 @@ export class BoatSystem {
     if (this._boatFitsWater(this.fishingBoatObj.x, nextY)) this.fishingBoatObj.y = nextY;
     else velocity.y = 0;
 
-    if (Math.hypot(velocity.x, velocity.y) > 0.06) {
-      const target = Math.atan2(velocity.y, velocity.x);
-      // The sailboat sprite's long axis points up; movement angles point right.
-      // Convert from velocity angle to sprite heading, then turn gradually.
-      const targetHeading = target + Math.PI / 2;
-      const delta = ((targetHeading - this.fishingHeading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const turnRate = Math.min(3.2, 1.1 + Math.hypot(velocity.x, velocity.y) * 0.3);
-      this.fishingHeading += Math.max(-turnRate * dt, Math.min(turnRate * dt, delta));
-      this.fishingBoatObj.rotation = this.fishingHeading;
-    }
     const boatSpeed = Math.hypot(velocity.x, velocity.y);
     this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * (0.7 + Math.min(boatSpeed, 3) * 0.22);
     this._placeFishingRider();
@@ -221,6 +211,10 @@ export class BoatSystem {
     if (this.fishingWakeTimer >= 0.24) {
       this.fishingWakeTimer = 0;
       this._spawnFishingWake();
+    }
+    for (let i = this.trailRings.length - 1; i >= 0; i--) {
+      this.trailRings[i].age += dt;
+      if (this.trailRings[i].age >= this.trailRings[i].maxAge) this.trailRings.splice(i, 1);
     }
   }
 
@@ -234,16 +228,16 @@ export class BoatSystem {
   }
 
   _boatFitsWater(x, y) {
-    // Check the hull footprint, offset below the sprite center, and rotate it
-    // with the bow so the boat stays afloat when steering close to shore.
-    // Sailboat sprite center is at the canvas middle while its actual hull sits
-    // in the lower half. Test the waterline footprint without rotating it around
-    // the canvas center, which otherwise pushes the hull onto land while turning.
+    // Check the keel and bow around the actual center of the top-down hull.
     const reefHull = Boolean(this.state?.boatUpgrades?.hull);
-    const sideOffset = reefHull ? 0.42 : 0.55;
-    return this._isWater(x, y + 0.68) &&
-      this._isWater(x - sideOffset, y + 0.68) &&
-      this._isWater(x + sideOffset, y + 0.68);
+    const sideOffset = reefHull ? 0.35 : 0.5;
+    const bowX = Math.sin(this.fishingHeading) * 0.7;
+    const bowY = -Math.cos(this.fishingHeading) * 0.7;
+    return this._isWater(x, y) &&
+      this._isWater(x + bowX, y + bowY) &&
+      this._isWater(x - bowX * 0.7, y - bowY * 0.7) &&
+      this._isWater(x - bowY * sideOffset, y + bowX * sideOffset) &&
+      this._isWater(x + bowY * sideOffset, y - bowX * sideOffset);
   }
 
   _findNearbyLand(x, y) {
@@ -339,7 +333,7 @@ export class BoatSystem {
       ctx.save();
       ctx.translate(Math.round(boatX), Math.round(boatY));
       ctx.rotate(this.fishingBoatObj.rotation || 0);
-      ctx.translate(-6, 13);
+      ctx.translate(-5, 12);
       ctx.rotate(-(this.fishingBoatObj.rotation || 0));
       ctx.scale(0.58, 0.58);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
@@ -480,8 +474,8 @@ export class BoatSystem {
     const angle = this.fishingHeading;
     const speed = Math.hypot(this.fishingVelocity.x, this.fishingVelocity.y);
     if (!boat || speed < 1.1) return;
-    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 12;
-    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 12;
+    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 20;
+    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 20;
     this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.55 });
     if (this.trailRings.length > 18) this.trailRings.shift();
   }

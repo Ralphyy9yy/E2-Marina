@@ -458,17 +458,16 @@ export class MapRenderer {
           ctx.fillStyle = 'rgba(8,22,36,0.28)';
           ctx.beginPath();
           const boatAngle = isSailboat ? (b.rotation || 0) : 0;
-          // Sailboat's sprite mast and keel run vertically; use compact waterline
-          // ripples centered on the submerged hull, not stretched off the stern.
+          // Top-down hull and its water contact share the same center and angle.
           const waterlineX = bx;
-          const waterlineY = isSailboat ? by + 14 : by + Math.floor(sprite.height / 2) - 1;
-          ctx.ellipse(waterlineX, waterlineY, sprite.width * (isSailboat ? 0.26 : 0.42), isSailboat ? 2 : 3, boatAngle, 0, Math.PI * 2);
+          const waterlineY = isSailboat ? by : by + Math.floor(sprite.height / 2) - 1;
+          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 11 : sprite.width * 0.42, isSailboat ? 20 : 3, boatAngle, 0, Math.PI * 2);
           ctx.fill();
           const ph = (time * 0.6 + b.x) % 1;
           ctx.strokeStyle = `rgba(235,252,255,${(0.5 * (1 - ph)).toFixed(2)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.ellipse(waterlineX, waterlineY, sprite.width * (isSailboat ? 0.28 + ph * 0.04 : 0.45 + ph * 0.12), isSailboat ? 1.5 + ph * 0.5 : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
+          ctx.ellipse(waterlineX, waterlineY, isSailboat ? 12 + ph * 2 : sprite.width * (0.45 + ph * 0.12), isSailboat ? 21 + ph * 2 : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
           ctx.stroke();
           if (isSailboat) {
             ctx.save();

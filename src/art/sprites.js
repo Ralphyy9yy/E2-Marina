@@ -663,43 +663,31 @@ function buildPalmSprite(sway = 0) {
 }
 
 function buildSailboatSprite(frame = 0) {
-  const { c, ctx } = makeCanvas(56, 48);
-  const bob = frame % 2;
-  // Low open dinghy with a slim pointed bow and a simple cream lateen sail.
-  px(ctx, 4, 41 + bob, 'rgba(8,22,36,0.34)', 48, 3);
-  px(ctx, 8, 39 + bob, P.waterFoamBright, 40, 1);
-  const hullRows = [[20, 36], [13, 43], [9, 47], [7, 49], [7, 49], [9, 47], [13, 43], [19, 37]];
-  for (let row = 0; row < hullRows.length; row++) {
-    const [left, right] = hullRows[row];
-    const y = 31 + row + bob;
-    px(ctx, left, y, P.woodOutline, right - left, 1);
-    px(ctx, left + 2, y, row < 2 ? P.woodLight : P.woodMid, right - left - 4, 1);
-    if (row > 1 && row < 7) px(ctx, left + 4, y, P.woodHighlight, right - left - 8, 1);
+  const { c, ctx } = makeCanvas(36, 52);
+  // Top-down hull: pointed bow at the top, broad middle, narrow stern.
+  for (let y = 3; y < 48; y++) {
+    const taper = y < 13 ? (y - 3) / 10 : y > 39 ? (48 - y) / 9 : 1;
+    const half = Math.max(2, Math.round(15 * taper));
+    px(ctx, 18 - half, y, P.woodOutline, half * 2 + 1);
+    if (half > 3) px(ctx, 19 - half, y, P.woodMid, half * 2 - 1);
+    if (half > 5) px(ctx, 21 - half, y, P.woodLight, half * 2 - 5);
   }
-  // Broad flat deck, raised rim, visible seams and two simple thwart seats.
-  px(ctx, 11, 31 + bob, P.woodDark, 34, 1);
-  px(ctx, 13, 32 + bob, P.woodLight, 30, 1);
-  px(ctx, 15, 33 + bob, P.woodMid, 26, 1);
-  px(ctx, 17, 35 + bob, P.woodDark, 22, 1);
-  px(ctx, 17, 36 + bob, P.woodHighlight, 22, 1);
-  px(ctx, 20, 38 + bob, P.woodDark, 16, 1);
-  px(ctx, 18, 33 + bob, P.woodHighlight, 3, 5);
-  px(ctx, 37, 33 + bob, P.woodHighlight, 3, 5);
-  px(ctx, 18, 33 + bob, P.woodOutline, 1, 5);
-  px(ctx, 39, 33 + bob, P.woodOutline, 1, 5);
-  // Mast and one triangular sail, shaded along its leech, with a red pennant.
-  px(ctx, 25, 5 + bob, P.woodOutline, 3, 28);
-  px(ctx, 26, 6 + bob, P.woodLight, 1, 24);
-  px(ctx, 27, 7 + bob, P.roofRed, 8, 2);
-  px(ctx, 27, 9 + bob, '#d4c39c', 1, 19);
-  for (let row = 0; row < 18; row++) {
-    const width = Math.max(1, Math.floor(16 - row * 0.72));
-    px(ctx, 28, 9 + row + bob, '#c8b990', width, 1);
-    px(ctx, 28, 9 + row + bob, '#f3e8ca', Math.max(1, width - 3), 1);
-    px(ctx, 29, 9 + row + bob, '#fff7df', 2, 1);
-    if (row % 5 === 0) px(ctx, 31, 10 + row + bob, '#d9c9a8', 2, 1);
+  // Dark inner well and cross seats make the boat read as an open vessel.
+  px(ctx, 9, 16, P.woodDark, 18, 27);
+  px(ctx, 11, 18, '#694020', 14, 23);
+  px(ctx, 8, 20, P.woodHighlight, 20, 3);
+  px(ctx, 8, 36, P.woodHighlight, 20, 3);
+  px(ctx, 16, 8, P.woodHighlight, 4, 5);
+  // Short mast and furled sail stay inside the hull's footprint from above.
+  px(ctx, 17, 10, P.woodOutline, 3, 25);
+  px(ctx, 18, 11, P.woodLight, 1, 22);
+  for (let y = 13; y < 32; y++) {
+    const width = Math.min(10, Math.floor((y - 12) * 0.65) + 1);
+    px(ctx, 20, y, '#d5c7a7', width);
+    px(ctx, 20, y, '#fff2d7', Math.max(1, width - 2));
   }
-  px(ctx, 25, 30 + bob, P.woodDark, 4, 2);
+  px(ctx, 18, 8, P.roofRed, 5, 2);
+  if (frame) px(ctx, 21, 17, '#fff8e7', 2, 7);
   return c;
 }
 
