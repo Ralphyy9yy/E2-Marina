@@ -183,7 +183,7 @@ export function createMarinaMap() {
     props,
     boats,
     fishingSpots,
-    // Start in the open market plaza, away from houses, signs, and obstacles.
-    spawn: { x: 18.5, y: 12.5 },
+    // Keep the player clear of Clara's plaza collision box at x=18.5, y=12.2.
+    spawn: { x: 16.5, y: 12.5 },
   };
 }
