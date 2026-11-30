@@ -110,6 +110,7 @@ export class BoatSystem {
     this.boatObj = map.boats.find((b) => b.rideable);
     this.fishingBoatObj = map.boats.find((b) => b.id === 'boat_fishing');
     this.fishingVelocity = { x: 0, y: 0 };
+    this.fishingHeading = -Math.PI / 2;
     this.player = null;
     this.onFinish = null;
 
@@ -146,7 +147,9 @@ export class BoatSystem {
     this.player = player;
     this.fishingVelocity.x = 0;
     this.fishingVelocity.y = 0;
-    this.fishingBoatObj.rotation = 0;
+    // Sprite's mast/bow points upward at rest; keep that orientation when boarded.
+    this.fishingHeading = -Math.PI / 2;
+    this.fishingBoatObj.rotation = this.fishingHeading;
     player.inBoat = true;
     this._placeFishingRider();
     return true;
@@ -173,12 +176,12 @@ export class BoatSystem {
     const { dx, dy } = input.getMoveVector();
     const velocity = this.fishingVelocity;
     const upgrades = this.state?.boatUpgrades || {};
-    const acceleration = upgrades.sail ? 8 : 6.5;
+    const acceleration = upgrades.sail ? 10 : 8;
     if (dx || dy) {
       velocity.x += dx * acceleration * dt;
       velocity.y += dy * acceleration * dt;
       const speed = Math.hypot(velocity.x, velocity.y);
-      const maxSpeed = upgrades.sail ? 7 : 5.5;
+      const maxSpeed = upgrades.sail ? 8 : 6.5;
       if (speed > maxSpeed) {
         velocity.x = (velocity.x / speed) * maxSpeed;
         velocity.y = (velocity.y / speed) * maxSpeed;
@@ -203,11 +206,21 @@ export class BoatSystem {
 
     if (Math.hypot(velocity.x, velocity.y) > 0.06) {
       const target = Math.atan2(velocity.y, velocity.x);
-      const delta = ((target - this.fishingBoatObj.rotation + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      this.fishingBoatObj.rotation += Math.max(-1.9 * dt, Math.min(1.9 * dt, delta));
+      // The sailboat sprite's long axis points up; movement angles point right.
+      // Convert from velocity angle to sprite heading, then turn gradually.
+      const targetHeading = target + Math.PI / 2;
+      const delta = ((targetHeading - this.fishingHeading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const turnRate = Math.min(2.4, 0.7 + Math.hypot(velocity.x, velocity.y) * 0.25);
+      this.fishingHeading += Math.max(-turnRate * dt, Math.min(turnRate * dt, delta));
+      this.fishingBoatObj.rotation = this.fishingHeading;
     }
     this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * 1.25;
     this._placeFishingRider();
+    this.fishingWakeTimer = (this.fishingWakeTimer || 0) + dt;
+    if (this.fishingWakeTimer >= 0.14) {
+      this.fishingWakeTimer = 0;
+      this._spawnFishingWake();
+    }
   }
 
   _isWater(x, y) {
@@ -225,8 +238,10 @@ export class BoatSystem {
     const angle = this.fishingBoatObj?.rotation || 0;
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const reefHull = Boolean(this.state?.boatUpgrades?.hull);
-    const sideOffset = reefHull ? 1.05 : 1.35;
-    const hull = [[0, 0.7], [-sideOffset, 0.7], [sideOffset, 0.7], [0, 0.45], [0, 0.95]];
+    // Keep the keel/bow in water. Sprite art extends well beyond the collision hull,
+    // so checking its full width traps the dinghy at shallow-water edges.
+    const sideOffset = reefHull ? 0.45 : 0.65;
+    const hull = [[0, 0], [-sideOffset, 0], [sideOffset, 0], [0, 0.55]];
     return hull.every(([ox, oy]) =>
       this._isWater(x + ox * cos - oy * sin, y + ox * sin + oy * cos)
     );
@@ -321,14 +336,14 @@ export class BoatSystem {
       const sprite = this.atlas.characters.player.down[0];
       const boatX = this.fishingBoatObj.x * TILE_SIZE;
       const boatY = this.fishingBoatObj.y * TILE_SIZE + (this.fishingBoatObj.bob || 0);
-      // Sit the small character on the open deck, clear of the sail and mast.
+      // Keep the passenger upright as the hull turns; offset toward the open deck.
       ctx.save();
       ctx.translate(Math.round(boatX), Math.round(boatY));
       ctx.rotate(this.fishingBoatObj.rotation || 0);
-      ctx.translate(8, 13);
+      ctx.translate(-6, 13);
+      ctx.rotate(-(this.fishingBoatObj.rotation || 0));
       ctx.scale(0.58, 0.58);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
-      // Tucked legs read as a seated pose instead of feet dangling in the water.
       ctx.fillStyle = '#302f43';
       ctx.fillRect(-3, 1, 3, 2);
       ctx.fillRect(1, 1, 3, 2);
@@ -459,6 +474,17 @@ export class BoatSystem {
         new WakeParticle(px, py, svx, svy, 0.45 + Math.random() * 0.4, 1 + Math.random() * 1.2, col, 0.7)
       );
     }
+  }
+
+  _spawnFishingWake() {
+    const boat = this.fishingBoatObj;
+    const angle = this.fishingHeading;
+    const speed = Math.hypot(this.fishingVelocity.x, this.fishingVelocity.y);
+    if (!boat || speed < 1.1) return;
+    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 15;
+    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 15;
+    this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.9 });
+    if (this.trailRings.length > 18) this.trailRings.shift();
   }
 
   _spawnTrail(pos) {
