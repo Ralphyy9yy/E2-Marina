@@ -116,20 +116,10 @@ export class TreasureSystem {
         sortY: t.y + t.h,
         draw: (ctx) => {
           if (t.sprite === 'shell' && collected) return;
-          if (!collected) {
-            // Before collection, show only a tiny patch of disturbed ground.
-            // The actual chest or shell appears after it has been dug up.
-            ctx.fillStyle = 'rgba(74, 48, 25, 0.42)';
-            ctx.beginPath();
-            ctx.ellipse(Math.round(t.x + 7), Math.round(t.y + 9), 4, 2, 0, 0, Math.PI * 2);
-            ctx.fill();
-            if (Math.floor(time * 1.5 + t.x) % 7 === 0) {
-              ctx.fillStyle = 'rgba(255, 233, 166, 0.55)';
-              ctx.fillRect(Math.round(t.x + 6), Math.round(t.y + 6), 1, 1);
-            }
-          } else {
-            ctx.drawImage(sprite, Math.round(t.x - 1), Math.round(t.y - 2));
-          }
+          // Never draw an uncollected chest or shell. It should only be found
+          // through clues and the close-range search prompt, not spotted onscreen.
+          if (!collected) return;
+          ctx.drawImage(sprite, Math.round(t.x - 1), Math.round(t.y - 2));
         },
       };
     });
