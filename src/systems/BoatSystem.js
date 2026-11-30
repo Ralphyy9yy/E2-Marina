@@ -323,9 +323,9 @@ export class BoatSystem {
       ctx.save();
       ctx.translate(Math.round(boatX), Math.round(boatY));
       ctx.rotate(this.fishingBoatObj.rotation || 0);
-      ctx.translate(-4, 9);
+      ctx.translate(-3, 8);
       ctx.rotate(-(this.fishingBoatObj.rotation || 0));
-      ctx.scale(0.48, 0.48);
+      ctx.scale(0.42, 0.42);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
       ctx.fillStyle = '#302f43';
       ctx.fillRect(-3, 1, 3, 2);
@@ -464,8 +464,8 @@ export class BoatSystem {
     const angle = this.fishingHeading;
     const speed = Math.hypot(this.fishingVelocity.x, this.fishingVelocity.y);
     if (!boat || speed < 1.1) return;
-    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 15;
-    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 15;
+    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * 13;
+    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * 13;
     this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.55 });
     if (this.trailRings.length > 18) this.trailRings.shift();
   }
