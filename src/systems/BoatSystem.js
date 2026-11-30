@@ -7,18 +7,18 @@ const STOPS = [
     boatX: 20.5,
     boatY: 21,
     center: { x: 20.5 * TILE_SIZE, y: 22 * TILE_SIZE },
-    boarding: { x: 20.5 * TILE_SIZE, y: 20.4 * TILE_SIZE },
+    boarding: { x: 20.5 * TILE_SIZE, y: 20 * TILE_SIZE },
     landing: { x: 20.5 * TILE_SIZE, y: 18.5 * TILE_SIZE },
     direction: 'up',
   },
   {
     name: 'Lost Palm Isle',
     boatX: 7.5,
-    boatY: 26,
-    center: { x: 7.5 * TILE_SIZE, y: 27 * TILE_SIZE },
-    boarding: { x: 7.5 * TILE_SIZE, y: 28 * TILE_SIZE },
-    landing: { x: 7.5 * TILE_SIZE, y: 29.5 * TILE_SIZE },
-    direction: 'down',
+    boatY: 24.2,
+    center: { x: 7.5 * TILE_SIZE, y: 24.2 * TILE_SIZE },
+    boarding: { x: 7.5 * TILE_SIZE, y: 25.1 * TILE_SIZE },
+    landing: { x: 7.5 * TILE_SIZE, y: 28 * TILE_SIZE },
+    direction: 'up',
   },
 ];
 
@@ -34,8 +34,8 @@ export class BoatSystem {
     this.route = [
       STOPS[0].center,
       { x: 18.5 * TILE_SIZE, y: 24 * TILE_SIZE },
-      { x: 17.5 * TILE_SIZE, y: 25.5 * TILE_SIZE },
-      { x: 14.5 * TILE_SIZE, y: 26.5 * TILE_SIZE },
+      { x: 14.5 * TILE_SIZE, y: 24.5 * TILE_SIZE },
+      { x: 10.5 * TILE_SIZE, y: 24.5 * TILE_SIZE },
       STOPS[1].center,
     ];
     this.routeLength = this.getPathLength(this.route);

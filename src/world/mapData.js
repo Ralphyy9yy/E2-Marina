@@ -18,72 +18,100 @@ export function isWaterTile(t) {
   return t === TILE.DEEP_WATER || t === TILE.SHALLOW_WATER;
 }
 
+/** Deterministic 0..1 hash (shared with the renderer so visuals never flicker). */
+export function hash2(x, y, seed = 0) {
+  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(seed | 0, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+
+function valueNoise(x, y, seed = 0) {
+  const x0 = Math.floor(x), y0 = Math.floor(y);
+  const s = (t) => t * t * (3 - 2 * t);
+  const u = s(x - x0), v = s(y - y0);
+  const a = hash2(x0, y0, seed), b = hash2(x0 + 1, y0, seed);
+  const c = hash2(x0, y0 + 1, seed), d = hash2(x0 + 1, y0 + 1, seed);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+export const FLOWER_COLORS = ['#ff7a90', '#ffe066', '#ffffff', '#8fd3ff', '#d99bff'];
+
 export function createMarinaMap() {
   const tiles = Array.from({ length: MAP_HEIGHT }, () =>
     Array(MAP_WIDTH).fill(TILE.DEEP_WATER)
   );
-
+  const set = (x, y, t) => {
+    if (x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT) tiles[y][x] = t;
+  };
   const fillRect = (x1, y1, x2, y2, type) => {
-    for (let y = Math.max(0, y1); y <= Math.min(MAP_HEIGHT - 1, y2); y++) {
-      for (let x = Math.max(0, x1); x <= Math.min(MAP_WIDTH - 1, x2); x++) {
-        tiles[y][x] = type;
+    for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) set(x, y, type);
+  };
+
+  // Rounded rectangle with a wobbly, hand-drawn coastline (Zelda islands are never boxy).
+  const roundBlob = (x1, y1, x2, y2, r, type, wobble = 1, seed = 1) => {
+    const cx = (x1 + x2 + 1) / 2, cy = (y1 + y2 + 1) / 2;
+    const hw = (x2 - x1 + 1) / 2, hh = (y2 - y1 + 1) / 2;
+    for (let y = y1 - 3; y <= y2 + 3; y++) {
+      for (let x = x1 - 3; x <= x2 + 3; x++) {
+        const qx = Math.abs(x + 0.5 - cx) - (hw - r);
+        const qy = Math.abs(y + 0.5 - cy) - (hh - r);
+        const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+        const n = (valueNoise(x / 3.2, y / 3.2, seed) - 0.5) * 2 * wobble;
+        if (d + n < 0) set(x, y, type);
       }
     }
   };
 
-  // 1. Main Harbor Island (rounded coastal town silhouette)
-  fillRect(3, 3, 29, 21, TILE.GRASS);
-  fillRect(2, 5, 30, 19, TILE.GRASS);
+  // 1. Main island, beaches, cove, lighthouse isle
+  roundBlob(2, 2, 30, 21, 4, TILE.GRASS, 1.1, 1);
+  roundBlob(23, 17, 34, 28, 4, TILE.SAND, 1.0, 2);            // south-east beach
+  roundBlob(2, 18, 7, 22, 2, TILE.SAND, 0.6, 3);              // little west shore
+  fillRect(34, 23, 36, 25, TILE.SAND);                         // sandbar to the cove
+  roundBlob(36, 20, 42, 28, 3, TILE.SAND, 0.9, 4);            // hidden cove
+  roundBlob(38, 21, 41, 23, 1, TILE.GRASS, 0.4, 5);
+  roundBlob(35, 5, 42, 13, 3, TILE.GRASS, 0.9, 6);            // lighthouse isle
+  roundBlob(36, 6, 41, 12, 1, TILE.STONE, 0.3, 7);
 
-  // Southern Beach & Cove extension
-  fillRect(16, 21, 32, 27, TILE.SAND);
-  fillRect(20, 27, 31, 29, TILE.SAND);
-  fillRect(28, 17, 32, 21, TILE.SAND);
+  // Lost Palm Isle, separated from the harbor by a narrow channel.
+  roundBlob(4, 25, 11, 31, 2, TILE.SAND, 0.8, 9);
+  fillRect(6, 25, 9, 30, TILE.SAND);
+  fillRect(7, 26, 8, 29, TILE.GRASS);
 
-  // Hidden Cove (South-East secret alcove + narrow rocky path)
-  fillRect(32, 23, 36, 25, TILE.SAND);
-  fillRect(36, 20, 42, 28, TILE.SAND);
-  fillRect(38, 21, 41, 23, TILE.GRASS);
+  // 2. Harbor bay carved into the island so docks and boats actually float
+  roundBlob(8, 17, 22, 24, 3, TILE.DEEP_WATER, 0.7, 8);
 
-  // Lighthouse Island (East)
-  fillRect(35, 5, 42, 13, TILE.GRASS);
-  fillRect(36, 6, 41, 12, TILE.STONE);
-
-  // Sturdy Railed Wooden Bridge from Village East to Lighthouse Island
+  // 3. Bridge to lighthouse
   fillRect(28, 9, 30, 11, TILE.DIRT);
-  fillRect(30, 9, 35, 10, TILE.BRIDGE);
+  fillRect(31, 9, 34, 10, TILE.BRIDGE);
   fillRect(35, 9, 36, 10, TILE.STONE);
 
-  // 2. Village Dirt Lanes & Cobblestone Plaza (like the reference town)
-  fillRect(4, 7, 27, 8, TILE.DIRT);     // Upper village lane
-  fillRect(12, 8, 14, 15, TILE.DIRT);   // North-south connector
-  fillRect(26, 8, 28, 16, TILE.DIRT);   // East village lane
-  fillRect(13, 11, 27, 13, TILE.COBBLE); // Central cobblestone market square
-  fillRect(5, 13, 13, 14, TILE.COBBLE);  // West cobblestone path
+  // 4. Lanes and plaza
+  fillRect(4, 7, 27, 8, TILE.DIRT);
+  fillRect(4, 7, 27, 7, TILE.COBBLE);   // cobbled street edge
+  fillRect(5, 15, 13, 15, TILE.COBBLE);
+  fillRect(12, 8, 14, 15, TILE.DIRT);
+  fillRect(26, 8, 28, 16, TILE.DIRT);
+  fillRect(13, 11, 27, 13, TILE.COBBLE);
+  fillRect(5, 13, 13, 14, TILE.COBBLE);
 
-  // 3. Main Marina Wooden Piers & Docks
-  fillRect(15, 14, 25, 16, TILE.DOCK);  // Central harbor quay
-  fillRect(23, 16, 27, 18, TILE.DOCK);  // East-south dock finger (Treasure 1)
-  fillRect(19, 16, 21, 19, TILE.DOCK);  // Center boat dock
-
-  // 4. Fishing Dock (South-West L-shaped pier)
-  fillRect(8, 15, 15, 17, TILE.DOCK);
+  // 5. Docks
+  fillRect(15, 14, 25, 16, TILE.DOCK);   // central quay
+  fillRect(22, 17, 24, 19, TILE.DOCK);   // east dock finger
+  fillRect(19, 16, 21, 18, TILE.DOCK);   // boat dock
+  fillRect(8, 15, 15, 17, TILE.DOCK);    // fishing pier
   fillRect(8, 17, 13, 23, TILE.DOCK);
-  fillRect(5, 20, 8, 22, TILE.DOCK);    // Side mini-pier (Treasure 3)
+  fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
 
-  // 5. Shallow water halo around all land/docks
+  // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
   for (let y = 1; y < MAP_HEIGHT - 1; y++) {
     for (let x = 1; x < MAP_WIDTH - 1; x++) {
-      if (copy[y][x] === TILE.DEEP_WATER) {
-        let nearLand = false;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            if (copy[y + dy][x + dx] >= TILE.GRASS) nearLand = true;
-          }
-        }
-        if (nearLand) tiles[y][x] = TILE.SHALLOW_WATER;
-      }
+      if (copy[y][x] !== TILE.DEEP_WATER) continue;
+      let near = false;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) if (copy[y + dy][x + dx] >= TILE.GRASS) near = true;
+      if (near) tiles[y][x] = TILE.SHALLOW_WATER;
     }
   }
 
@@ -91,35 +119,40 @@ export function createMarinaMap() {
     Array.from({ length: MAP_WIDTH }, (_, x) => (x * 7 + y * 13) % 3)
   );
 
-  // Village buildings, stalls, trees, boulders, drying nets, props
   const props = [
-    // North Row Cottages (with animated chimney smoke!)
-    { type: 'cottageGray', x: 3.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
-    { type: 'cottageRed',  x: 8.0, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'cottageGray', x: 4.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'cottageRed',  x: 8.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
     { type: 'cottageWood', x: 14.5, y: 2.8, w: 2.9, h: 3.0, solid: true, smoke: true },
     { type: 'boathouse',   x: 20.0, y: 3.0, w: 3.2, h: 2.8, solid: true },
     { type: 'cottageGray', x: 25.0, y: 3.2, w: 2.9, h: 3.0, solid: true, smoke: true },
 
-    // Welcome Sign near Harbor Entrance
     { type: 'sign', x: 7.2, y: 6.2, w: 1, h: 1, solid: true, id: 'welcome_sign' },
 
-    // Central Village Cobblestone Plaza & Market Stalls
     { type: 'cottageWood', x: 4.5, y: 9.2, w: 2.9, h: 3.0, solid: true, smoke: true },
     { type: 'stallBlue',   x: 15.2, y: 9.2, w: 2.4, h: 1.9, solid: true },
     { type: 'stallGreen',  x: 21.0, y: 9.2, w: 2.4, h: 1.9, solid: true },
     { type: 'boathouse',   x: 15.2, y: 13.8, w: 3.2, h: 2.6, solid: true },
 
-    // Trees & Bushes around the island
-    { type: 'tree', x: 2.0, y: 5.0, w: 1.8, h: 2.0, solid: true },
-    { type: 'tree', x: 11.5, y: 3.5, w: 1.8, h: 2.0, solid: true },
-    { type: 'tree', x: 28.5, y: 4.0, w: 1.8, h: 2.0, solid: true },
-    { type: 'tree', x: 2.5, y: 15.5, w: 1.8, h: 2.0, solid: true },
-    { type: 'tree', x: 5.5, y: 15.5, w: 1.8, h: 2.0, solid: true },
+    // NEW: village well between the stalls, flowerbeds, fences framing the bridge
+    // Fish-drying racks, as in the reference harbour
+    { type: 'rack', x: 3.2, y: 19.6, w: 2.0, h: 1.0, solid: true },
+    { type: 'rack', x: 24.5, y: 20.8, w: 2.0, h: 1.0, solid: true },
+    { type: 'well',      x: 18.6, y: 9.0, w: 1.6, h: 1.6, solid: true },
+    { type: 'flowerbed', x: 9.0,  y: 9.8, w: 1.8, h: 1.0, solid: false, seed: 1 },
+    { type: 'flowerbed', x: 22.5, y: 12.4, w: 1.8, h: 1.0, solid: false, seed: 2 },
+    { type: 'fence', x: 29.0, y: 7.4, w: 1, h: 0.6, solid: true },
+    { type: 'fence', x: 30.0, y: 7.4, w: 1, h: 0.6, solid: true },
+    { type: 'fence', x: 29.0, y: 12.6, w: 1, h: 0.6, solid: true },
+
+    { type: 'tree', x: 3.0, y: 6.0, w: 1.8, h: 2.0, solid: true },
+    { type: 'tree', x: 11.5, y: 4.5, w: 1.8, h: 2.0, solid: true },
+    { type: 'tree', x: 28.0, y: 5.0, w: 1.8, h: 2.0, solid: true },
+    { type: 'tree', x: 3.0, y: 16.0, w: 1.8, h: 2.0, solid: true },
+    { type: 'tree', x: 5.5, y: 16.0, w: 1.8, h: 2.0, solid: true },
     { type: 'bush', x: 11.2, y: 9.5, w: 1.1, h: 1.0, solid: true },
-    { type: 'bush', x: 19.2, y: 10.2, w: 1.1, h: 1.0, solid: true },
+    { type: 'bush', x: 19.2, y: 11.0, w: 1.1, h: 1.0, solid: true },
     { type: 'bush', x: 25.2, y: 10.0, w: 1.1, h: 1.0, solid: true },
 
-    // Harbor Lanterns, Benches, Barrels, Crates, Posts
     { type: 'lantern', x: 13.8, y: 11.0, w: 0.9, h: 1.1, solid: true },
     { type: 'lantern', x: 25.0, y: 13.0, w: 0.9, h: 1.1, solid: true },
     { type: 'lantern', x: 9.0,  y: 15.0, w: 0.9, h: 1.1, solid: true },
@@ -128,51 +161,75 @@ export function createMarinaMap() {
     { type: 'barrel',  x: 15.0, y: 14.0, w: 0.9, h: 0.9, solid: true },
     { type: 'crate',   x: 15.0, y: 15.0, w: 0.9, h: 0.9, solid: true },
     { type: 'post',    x: 21.0, y: 18.0, w: 0.8, h: 0.8, solid: true },
-    { type: 'post',    x: 27.0, y: 16.0, w: 0.8, h: 0.8, solid: true },
-    { type: 'post',    x: 13.0, y: 22.0, w: 0.8, h: 0.8, solid: true },
+    { type: 'post',    x: 24.0, y: 19.0, w: 0.8, h: 0.8, solid: true },
+    { type: 'post',    x: 13.0, y: 23.0, w: 0.8, h: 0.8, solid: true },
 
-    // Fishing Dock crates/barrels & drying nets
     { type: 'barrel',    x: 8.0, y: 18.0, w: 0.9, h: 0.9, solid: true },
     { type: 'crate',     x: 8.0, y: 19.0, w: 0.9, h: 0.9, solid: true },
     { type: 'post',      x: 8.0, y: 22.2, w: 0.8, h: 0.8, solid: true },
-    { type: 'dryingNet', x: 31.5, y: 13.5, w: 1.7, h: 1.3, solid: false },
-    { type: 'dryingNet', x: 32.8, y: 16.0, w: 1.7, h: 1.3, solid: false },
+    { type: 'dryingNet', x: 27.5, y: 19.5, w: 1.7, h: 1.3, solid: false },
+    { type: 'dryingNet', x: 29.5, y: 21.0, w: 1.7, h: 1.3, solid: false },
 
-    // Beach Palms, Coastal Boulders, Rocks, Shells
-    { type: 'palm',    x: 19.0, y: 21.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm',    x: 28.0, y: 20.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm',    x: 31.0, y: 25.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm',    x: 39.0, y: 20.5, w: 1.6, h: 1.8, solid: true },
-    { type: 'boulder', x: 21.5, y: 26.8, w: 1.6, h: 1.3, solid: true },
-    { type: 'rock',    x: 30.0, y: 26.0, w: 1, h: 0.9, solid: true },
+    { type: 'palm',    x: 8.5,  y: 25.2, w: 1.6, h: 1.8, solid: true },
+    { type: 'boulder', x: 4.5,  y: 27.0, w: 1.6, h: 1.3, solid: true },
+    { type: 'rock',    x: 9.2,  y: 28.2, w: 1, h: 0.9, solid: true },
+    { type: 'palm',    x: 26.0, y: 23.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 31.0, y: 20.5, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 31.0, y: 26.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 39.0, y: 24.5, w: 1.6, h: 1.8, solid: true },
+    { type: 'boulder', x: 25.5, y: 26.5, w: 1.6, h: 1.3, solid: true },
+    { type: 'rock',    x: 30.0, y: 27.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 33.0, y: 22.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 34.0, y: 26.0, w: 1, h: 0.9, solid: true },
-    { type: 'rock',    x: 36.0, y: 22.0, w: 1, h: 0.9, solid: true },
-    { type: 'rock',    x: 36.0, y: 26.0, w: 1, h: 0.9, solid: true },
-    { type: 'shell',   x: 21.0, y: 25.0, w: 0.8, h: 0.8, solid: false },
-    { type: 'shell',   x: 27.0, y: 27.0, w: 0.8, h: 0.8, solid: false },
+    { type: 'rock',    x: 37.0, y: 22.0, w: 1, h: 0.9, solid: true },
+    { type: 'rock',    x: 37.0, y: 27.0, w: 1, h: 0.9, solid: true },
+    { type: 'shell',   x: 25.0, y: 25.0, w: 0.8, h: 0.8, solid: false },
+    { type: 'shell',   x: 29.0, y: 24.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 38.0, y: 26.0, w: 0.8, h: 0.8, solid: false },
 
-    // Lighthouse Island & Coastal Boulders
     { type: 'lighthouse', x: 37.5, y: 5.5, w: 2.5, h: 4.0, solid: true, id: 'lighthouse_door' },
-    { type: 'boulder',    x: 34.5, y: 5.5, w: 1.6, h: 1.3, solid: true },
-    { type: 'boulder',    x: 41.0, y: 6.5, w: 1.6, h: 1.3, solid: true },
-    { type: 'boulder',    x: 40.5, y: 11.8, w: 1.6, h: 1.3, solid: true },
-    { type: 'boulder',    x: 36.2, y: 12.2, w: 1.6, h: 1.3, solid: true },
+    { type: 'boulder',    x: 36.0, y: 7.0, w: 1.6, h: 1.3, solid: true },
+    { type: 'boulder',    x: 40.5, y: 7.5, w: 1.6, h: 1.3, solid: true },
+    { type: 'boulder',    x: 39.0, y: 11.8, w: 1.6, h: 1.3, solid: true },
+    { type: 'boulder',    x: 37.0, y: 11.8, w: 1.6, h: 1.3, solid: true },
   ];
 
-  // Moored boats & foreground fishing trawler
   const boats = [
-    { id: 'boat_ride', x: 20.5, y: 19.6, rideable: true, kind: 'boat' },
-    { id: 'boat_fishing', x: 14.3, y: 19.5, rideable: false, kind: 'boat' },
-    { id: 'boat_east', x: 28.8, y: 14.5, rideable: false, kind: 'boat' },
-    { id: 'trawler_south', x: 15.5, y: 26.8, rideable: false, kind: 'trawler' },
+    { id: 'boat_ride', x: 20.5, y: 21.0, rideable: true, kind: 'boat' },
+    { id: 'boat_fishing', x: 15.5, y: 20.2, rideable: false, kind: 'boat' },
+    { id: 'boat_east', x: 31.5, y: 15.0, rideable: false, kind: 'boat' },
+    { id: 'trawler_south', x: 15.5, y: 28.0, rideable: false, kind: 'trawler' },
   ];
 
   const fishingSpots = [
     { id: 'fish_spot_1', x: 10.5, y: 22.8, dir: 'down', label: 'Cast Line [E]' },
     { id: 'fish_spot_2', x: 12.8, y: 21.0, dir: 'right', label: 'Cast Line [E]' },
   ];
+
+  // ---- Decoration layer (purely visual, walkable) ----
+  const blocked = new Set();
+  for (const p of props) {
+    for (let ty = Math.floor(p.y + p.h - 2); ty <= Math.ceil(p.y + p.h); ty++)
+      for (let tx = Math.floor(p.x) - 1; tx <= Math.ceil(p.x + p.w); tx++) blocked.add(`${tx},${ty}`);
+  }
+  const decor = [];
+  for (let y = 0; y < MAP_HEIGHT; y++) {
+    for (let x = 0; x < MAP_WIDTH; x++) {
+      if (blocked.has(`${x},${y}`)) continue;
+      const t = tiles[y][x];
+      const r = hash2(x, y, 11);
+      const ox = x * TILE_SIZE + 3 + Math.floor(hash2(x, y, 2) * 10);
+      const oy = y * TILE_SIZE + 6 + Math.floor(hash2(x, y, 3) * 8);
+      if (t === TILE.GRASS) {
+        const n = valueNoise(x / 3.5, y / 3.5, 5);
+        if (n > 0.6 && r < 0.8) decor.push({ type: 'tallGrass', x: x * TILE_SIZE + 8, y: y * TILE_SIZE + 14 });
+        else if (r < 0.14) decor.push({ type: 'flower', x: ox, y: oy, color: FLOWER_COLORS[Math.floor(hash2(x, y, 4) * FLOWER_COLORS.length)] });
+        else if (r < 0.62) decor.push({ type: 'tuft', x: ox, y: oy });
+      } else if (t === TILE.SAND && r < 0.07) {
+        decor.push({ type: 'pebble', x: ox, y: oy });
+      }
+    }
+  }
 
   return {
     width: MAP_WIDTH,
@@ -183,7 +240,7 @@ export function createMarinaMap() {
     props,
     boats,
     fishingSpots,
-    // Keep the player clear of Clara's plaza collision box at x=18.5, y=12.2.
+    decor,
     spawn: { x: 16.5, y: 12.5 },
   };
 }
