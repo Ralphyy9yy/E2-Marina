@@ -60,7 +60,7 @@ export class CollisionManager {
     }
   }
 
-  isRectWalkable(rx, ry, rw, rh, dynamicEntities = []) {
+  isRectWalkable(rx, ry, rw, rh, dynamicEntities = [], allowWater = false) {
     const maxW = this.map.width * TILE_SIZE;
     const maxH = this.map.height * TILE_SIZE;
     if (rx < 2 || ry < 2 || rx + rw > maxW - 2 || ry + rh > maxH - 2) {
@@ -81,7 +81,7 @@ export class CollisionManager {
         ty >= this.map.height ||
         tx < 0 ||
         tx >= this.map.width ||
-        isWaterTile(this.map.tiles[ty][tx])
+        (!allowWater && isWaterTile(this.map.tiles[ty][tx]))
       ) {
         return false;
       }

@@ -13,6 +13,7 @@ export class PlayerController {
     this.actionTimer = 0;
     this.fishing = false;
     this.inBoat = false;
+    this.swimming = false;
     this.footstepTimer = 0;
     this.atlas = atlas;
   }
@@ -64,17 +65,22 @@ export class PlayerController {
       this.dir = dy > 0 ? 'down' : 'up';
     }
 
-    const stepX = dx * this.speed * dt;
-    const stepY = dy * this.speed * dt;
+    const movementSpeed = this.swimming ? this.speed * 0.55 : this.speed;
+    const stepX = dx * movementSpeed * dt;
+    const stepY = dy * movementSpeed * dt;
 
-    if (stepX !== 0 && collision.isRectWalkable(this.x + stepX, this.y, this.w, this.h, dynamicEntities)) {
+    if (stepX !== 0 && collision.isRectWalkable(this.x + stepX, this.y, this.w, this.h, dynamicEntities, this.swimming)) {
       this.x += stepX;
     }
-    if (stepY !== 0 && collision.isRectWalkable(this.x, this.y + stepY, this.w, this.h, dynamicEntities)) {
+    if (stepY !== 0 && collision.isRectWalkable(this.x, this.y + stepY, this.w, this.h, dynamicEntities, this.swimming)) {
       this.y += stepY;
     }
 
     this.animTimer += dt * 7;
+    if (this.swimming && collision.isRectWalkable(this.x, this.y, this.w, this.h, dynamicEntities)) {
+      this.swimming = false;
+    }
+    if (this.swimming) return;
     this.footstepTimer -= dt;
     if (this.footstepTimer <= 0) {
       this.footstepTimer = 0.28;
@@ -100,7 +106,24 @@ export class PlayerController {
       draw: (ctx) => {
         const drawX = Math.round(this.x + this.w / 2 - sprite.width / 2);
         const drawY = Math.round(this.y + this.h - sprite.height + 2);
-        ctx.drawImage(sprite, drawX, drawY);
+        if (this.swimming) {
+          const cx = Math.round(this.centerX);
+          const cy = Math.round(this.centerY);
+          const waterline = cy - 3;
+          ctx.strokeStyle = 'rgba(168,242,250,0.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(cx, waterline, 8, 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(drawX, drawY, sprite.width, Math.max(0, waterline - drawY));
+          ctx.clip();
+          ctx.drawImage(sprite, drawX, drawY);
+          ctx.restore();
+        } else {
+          ctx.drawImage(sprite, drawX, drawY);
+        }
       },
     };
   }

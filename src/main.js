@@ -98,7 +98,7 @@ contextAction.addEventListener('click', () => {
     Math.hypot(boat.x * TILE_SIZE - player.centerX, boat.y * TILE_SIZE - player.centerY) <= 34;
   if (nearBoat && boatSystem.boardFishingBoat(player)) {
     audio.play('ui');
-    ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Dock: Q', 3200);
+    ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
     return;
   }
   if (!interactionManager.currentTarget) return;
@@ -483,7 +483,7 @@ function buildInteractables() {
       priority: 100,
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
-        ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Dock: Q', 3200);
+        ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
       },
     });
   }
@@ -563,7 +563,7 @@ function buildInteractables() {
     });
   }
 
-  return list;
+  return player.swimming ? list.filter((item) => item.id === 'board_fishing_boat') : list;
 }
 
 let lastTime = null;
@@ -610,15 +610,15 @@ function tick(now) {
         interactionManager.currentTarget.onInteract();
       }
       if (input.consumeAction('disembark')) {
-        if (boatSystem.leaveFishingBoat()) ui.showToast('Back on shore.');
-        else ui.showToast('Sail closer to shore to get off.');
+        if (boatSystem.leaveFishingBoat()) ui.showToast('In the water! Swim with WASD / Arrows. Press E near the boat to climb back aboard.');
+        else ui.showToast('There is no clear water beside the boat.');
       }
     } else {
       const dynamicEntities = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
       player.update(dt, input, collision, dynamicEntities, () =>
         audio.playStep(getPlayerSurface())
       );
-      const newDiscoveries = treasureSystem.discoverNear(player);
+      const newDiscoveries = player.swimming ? [] : treasureSystem.discoverNear(player);
       if (newDiscoveries.length > 0) {
         saveManager.save(state);
         ui.showToast('The ground looks disturbed nearby. Search with E.');

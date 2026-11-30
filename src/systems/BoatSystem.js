@@ -151,6 +151,7 @@ export class BoatSystem {
     this.fishingHeading = 0;
     this.fishingBoatObj.rotation = this.fishingHeading;
     player.inBoat = true;
+    player.swimming = false;
     this._placeFishingRider();
     return true;
   }
@@ -159,14 +160,23 @@ export class BoatSystem {
     if (!this.fishingBoatRiding || !this.player) return false;
     const player = this.player;
     const boat = this.fishingBoatObj;
-    const stop = this._findNearbyLand(boat.x, boat.y);
-    if (!stop) return false;
+    const angle = this.fishingHeading;
+    const sideX = Math.cos(angle);
+    const sideY = Math.sin(angle);
+    const sides = [1.4, -1.4, 1, -1];
+    const landing = sides.map((side) => ({
+      x: boat.x + sideX * side,
+      y: boat.y + sideY * side,
+    })).find((point) => this._isWater(point.x, point.y));
+    if (!landing) return false;
     this.fishingBoatRiding = false;
     this.fishingVelocity.x = 0;
     this.fishingVelocity.y = 0;
+    boat.speed = 0;
     player.inBoat = false;
-    player.x = stop.x * TILE_SIZE + (TILE_SIZE - player.w) / 2;
-    player.y = stop.y * TILE_SIZE + (TILE_SIZE - player.h) / 2;
+    player.swimming = true;
+    player.x = landing.x * TILE_SIZE - player.w / 2;
+    player.y = landing.y * TILE_SIZE - player.h / 2;
     this.player = null;
     return true;
   }
@@ -239,27 +249,6 @@ export class BoatSystem {
       this._isWater(x - bowX * 0.7, y - bowY * 0.7) &&
       this._isWater(x - bowY * sideOffset, y + bowX * sideOffset) &&
       this._isWater(x + bowY * sideOffset, y - bowX * sideOffset);
-  }
-
-  _findNearbyLand(x, y) {
-    const candidates = [];
-    for (let radius = 1; radius <= 8; radius++) {
-      for (let dy = -radius; dy <= radius; dy++) {
-        for (let dx = -radius; dx <= radius; dx++) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
-          const tx = Math.floor(x) + dx, ty = Math.floor(y) + dy;
-          if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) continue;
-          const tile = this.map.tiles[ty][tx];
-          if (tile === 0 || tile === 1) continue;
-          const px = tx * TILE_SIZE + (TILE_SIZE - this.player.w) / 2;
-          const py = ty * TILE_SIZE + (TILE_SIZE - this.player.h) / 2;
-          if (!this.collision.isRectWalkable(px, py, this.player.w, this.player.h)) continue;
-          candidates.push({ x: tx, y: ty, distance: (tx + 0.5 - x) ** 2 + (ty + 0.5 - y) ** 2 });
-        }
-      }
-    }
-    candidates.sort((a, b) => a.distance - b.distance);
-    return candidates[0] || null;
   }
 
   _placeFishingRider() {
