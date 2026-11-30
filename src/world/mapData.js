@@ -223,9 +223,9 @@ export function createMarinaMap() {
   ];
 
   const boats = [
-    { id: 'boat_ride', x: 20.5, y: 20.1, rideable: true, kind: 'boat', visualScale: 1.2 },
-    { id: 'boat_fishing', x: 15.5, y: 20.2, rideable: false, kind: 'sailboat', visualScale: 0.48 },
-    { id: 'boat_east', x: 31.5, y: 15.0, rideable: false, kind: 'sailboat', visualScale: 0.6 },
+    { id: 'boat_ride', x: 20.5, y: 20.1, rideable: true, kind: 'boat', visualScale: 1.55 },
+    { id: 'boat_fishing', x: 15.5, y: 20.2, rideable: false, kind: 'sailboat', visualScale: 0.85 },
+    { id: 'boat_east', x: 31.5, y: 15.0, rideable: false, kind: 'sailboat', visualScale: 0.9 },
   ];
 
   const fishingSpots = [

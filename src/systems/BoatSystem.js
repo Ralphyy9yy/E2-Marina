@@ -281,12 +281,11 @@ export class BoatSystem {
   }
 
   _boatFitsWater(x, y) {
-    // A compact footprint matches the small visible hull. Checking every side
-    // independently of heading keeps a boat beside a dock from getting stuck
-    // just because the player pressed a different direction.
+    // Keep the starter boat's berth clearance when its artwork is enlarged.
+    // Checking each side independently of heading allows simple steering.
     const reefHull = Boolean(this.state?.boatUpgrades?.hull);
-    const visualScale = this.fishingBoatObj?.visualScale ?? 0.6;
-    const radius = (visualScale <= 0.5 ? 0.22 : 0.32) * (reefHull ? 0.8 : 1);
+    const radius = (this.fishingBoatObj?.id === 'boat_fishing' ? 0.22 : 0.32) *
+      (reefHull ? 0.8 : 1);
     return this._isWater(x, y) &&
       this._isWater(x + radius, y) &&
       this._isWater(x - radius, y) &&
@@ -347,17 +346,23 @@ export class BoatSystem {
     this._drawWake(ctx);
 
     if (this.fishingBoatRiding && this.player) {
-      const sprite = this.atlas.characters.player.down[0];
+      const heading = this.fishingBoatObj.rotation || 0;
+      const facingX = Math.sin(heading);
+      const facingY = -Math.cos(heading);
+      const direction = Math.abs(facingX) > Math.abs(facingY)
+        ? (facingX > 0 ? 'right' : 'left')
+        : (facingY > 0 ? 'down' : 'up');
+      const sprite = this.atlas.characters.player[direction][0];
       const boatX = this.fishingBoatObj.x * TILE_SIZE;
       const boatY = this.fishingBoatObj.y * TILE_SIZE + (this.fishingBoatObj.bob || 0);
       const riderScale = (this.fishingBoatObj.visualScale ?? 0.75) / 0.75;
       // Keep the passenger upright as the hull turns; offset toward the open deck.
       ctx.save();
       ctx.translate(Math.round(boatX), Math.round(boatY));
-      ctx.rotate(this.fishingBoatObj.rotation || 0);
+      ctx.rotate(heading);
       ctx.translate(-3 * riderScale, 12 * riderScale);
-      ctx.rotate(-(this.fishingBoatObj.rotation || 0));
-      ctx.scale(0.65 * riderScale, 0.65 * riderScale);
+      ctx.rotate(-heading);
+      ctx.scale(0.9, 0.9);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 8);
       ctx.restore();
     }
@@ -421,11 +426,11 @@ export class BoatSystem {
     ctx.save();
     ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
     ctx.rotate(pos.angle + this.tilt);
-    ctx.translate(0, -boatScale); // aft bench, relative to the turning hull
+    ctx.translate(0, 3 * boatScale); // center bench, relative to the turning hull
     ctx.rotate(-(pos.angle + this.tilt));
-    ctx.scale(0.65, 0.65);
+    ctx.scale(0.95, 0.95);
     // The lower legs are behind the gunwale while seated.
-    const visibleHeight = playerSprite.height - 4;
+    const visibleHeight = playerSprite.height - 2;
     ctx.drawImage(playerSprite, 0, 0, playerSprite.width, visibleHeight,
       -playerSprite.width / 2, -visibleHeight + 5, playerSprite.width, visibleHeight);
     ctx.restore();
