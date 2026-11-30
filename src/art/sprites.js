@@ -865,7 +865,30 @@ export function drawHarborLaunch(ctx, sprite, x, y, time, angle = 0) {
   return bob;
 }
 
-export function createSpriteAtlas() {
+async function loadCharacterSheet(path) {
+  const image = new Image();
+  image.src = path;
+  try {
+    await image.decode();
+  } catch {
+    return null;
+  }
+  const directions = { down: 0, left: 1, right: 2, up: 3 };
+  const frames = {};
+  const sourceW = image.naturalWidth / 4;
+  const sourceH = image.naturalHeight / 4;
+  for (const [direction, row] of Object.entries(directions)) {
+    frames[direction] = [0, 1, 2, 3].map((column) => {
+      const { c, ctx } = makeCanvas(24, 30);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(image, column * sourceW, row * sourceH, sourceW, sourceH, 0, 0, 24, 30);
+      return c;
+    });
+  }
+  return frames;
+}
+
+export async function createSpriteAtlas() {
   const roles = ['player', 'fisherman', 'keeper', 'explorer', 'islander', 'islandFisher', 'gardener'];
   const dirs = ['down', 'up', 'left', 'right'];
   const characters = {};
@@ -877,6 +900,16 @@ export function createSpriteAtlas() {
       );
     }
   }
+  const newCharacters = {
+    fisherman: 'barnaby',
+    islander: 'tala',
+    islandFisher: 'mako',
+    gardener: 'neri',
+  };
+  await Promise.all(Object.entries(newCharacters).map(async ([role, filename]) => {
+    const sheet = await loadCharacterSheet(`assets/characters/${filename}.png`);
+    if (sheet) characters[role] = sheet;
+  }));
 
   return {
     tiles: {
