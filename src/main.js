@@ -92,10 +92,19 @@ function resetAdventure() {
 
 const ui = new GameUI(state, questManager, audio, resetAdventure);
 const contextAction = document.getElementById('context-action');
+function isNearFishingBoat(boat) {
+  if (!boat || boatSystem.fishingBoatRiding || boatSystem.riding) return false;
+  const dx = player.centerX - boat.x * TILE_SIZE;
+  const dy = player.centerY - boat.y * TILE_SIZE;
+  const angle = boat.rotation || 0;
+  const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
+  const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
+  // The rendered dinghy is about 33 x 42 world pixels. Measure from its edge.
+  return Math.hypot(Math.max(0, Math.abs(localX) - 16), Math.max(0, Math.abs(localY) - 21)) <= 28;
+}
 contextAction.addEventListener('click', () => {
   const boat = boatSystem.fishingBoatObj;
-  const nearBoat = boat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
-    Math.hypot(boat.x * TILE_SIZE - player.centerX, boat.y * TILE_SIZE - player.centerY) <= 34;
+  const nearBoat = isNearFishingBoat(boat);
   if (nearBoat && boatSystem.boardFishingBoat(player)) {
     audio.play('ui');
     ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
@@ -479,8 +488,9 @@ function buildInteractables() {
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
       label: 'Board & Sail',
-      range: 34,
+      range: 66,
       priority: 100,
+      disabled: !isNearFishingBoat(fishingBoat),
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
         ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
@@ -636,10 +646,7 @@ function tick(now) {
 
   const actionTarget = interactionManager.currentTarget;
   const fishingBoat = boatSystem.fishingBoatObj;
-  const nearFishingBoat = Boolean(
-    fishingBoat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
-    Math.hypot(fishingBoat.x * TILE_SIZE - player.centerX, fishingBoat.y * TILE_SIZE - player.centerY) <= 34
-  );
+  const nearFishingBoat = isNearFishingBoat(fishingBoat);
   const targetInRange = Boolean(actionTarget &&
     Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
   const actionVisible = Boolean(
