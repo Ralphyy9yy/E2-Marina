@@ -16,7 +16,6 @@ export class CollisionManager {
       const pw = p.w * TILE_SIZE;
       const ph = p.h * TILE_SIZE;
 
-      // Foot-level collision box so player can walk behind canopies/roofs
       if (p.type === 'tree' || p.type === 'palm') {
         this.solidBoxes.push({
           x: px + pw * 0.28,
@@ -31,12 +30,24 @@ export class CollisionManager {
           w: pw - 8,
           h: ph * 0.3,
         });
-      } else if (p.type === 'house') {
+      } else if (
+        p.type === 'cottageRed' ||
+        p.type === 'cottageWood' ||
+        p.type === 'cottageGray' ||
+        p.type === 'boathouse'
+      ) {
+        this.solidBoxes.push({
+          x: px + 4,
+          y: py + ph * 0.48,
+          w: pw - 8,
+          h: ph * 0.5,
+        });
+      } else if (p.type === 'stallBlue' || p.type === 'stallGreen') {
         this.solidBoxes.push({
           x: px + 3,
           y: py + ph * 0.45,
           w: pw - 6,
-          h: ph * 0.52,
+          h: ph * 0.5,
         });
       } else {
         this.solidBoxes.push({
@@ -56,7 +67,6 @@ export class CollisionManager {
       return false;
     }
 
-    // Check 4 corners against tile grid
     const corners = [
       [rx, ry],
       [rx + rw, ry],
@@ -77,7 +87,6 @@ export class CollisionManager {
       }
     }
 
-    // Check static solid props
     for (const b of this.solidBoxes) {
       if (
         rx < b.x + b.w &&
@@ -89,7 +98,6 @@ export class CollisionManager {
       }
     }
 
-    // Check dynamic solid entities (NPCs, chests)
     for (const e of dynamicEntities) {
       if (!e.solid) continue;
       if (

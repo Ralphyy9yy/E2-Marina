@@ -1,63 +1,77 @@
 /**
- * Classic 16-bit SNES-inspired coastal color palette for E2 Marina.
+ * Rich 16-bit SNES coastal fishing-village palette inspired by classic pixel-art harbors.
  */
 export const PALETTE = {
-  // Water
-  waterDeep: '#124e78',
-  waterDeep2: '#0f4266',
-  waterMed: '#1d75a8',
-  waterShallow: '#38a3c7',
-  waterFoam: '#b6f0f7',
-  waterHighlight: '#7ad8eb',
+  // Water & Shoreline
+  waterDeep: '#18517a',
+  waterDeep2: '#14466b',
+  waterWave: '#2c79ab',
+  waterWaveLight: '#58b3d6',
+  waterShallow: '#288db8',
+  waterFoam: '#48c8e0',
+  waterFoamBright: '#a8f2fa',
 
-  // Land
-  grassDark: '#357a38',
-  grassMid: '#4c9a45',
-  grassLight: '#6ec052',
-  grassFlower1: '#f7d858',
-  grassFlower2: '#f2726f',
+  // Land & Paths
+  grassDark: '#47782e',
+  grassMid: '#5f963d',
+  grassLight: '#7ab54e',
+  grassHighlight: '#96cf63',
+  grassFlower1: '#f5d451',
+  grassFlower2: '#e86864',
 
-  sandDark: '#c9a267',
-  sandMid: '#e6c88a',
-  sandLight: '#f6dfb0',
-  dirtDark: '#825735',
-  dirtMid: '#a67449',
-  dirtLight: '#c48f5e',
+  sandDark: '#c49d62',
+  sandMid: '#e3c486',
+  sandLight: '#f5ddac',
+
+  dirtDark: '#754d2d',
+  dirtMid: '#94643d',
+  dirtLight: '#b37d4f',
+
+  cobbleOutline: '#3e444d',
+  cobbleDark: '#636b75',
+  cobbleMid: '#8b949e',
+  cobbleLight: '#b3bcc7',
 
   // Wood & Docks
-  woodOutline: '#382012',
-  woodDark: '#6b3f22',
-  woodMid: '#965c34',
-  woodLight: '#bd7c4b',
-  woodHighlight: '#d99c68',
+  woodOutline: '#29170d',
+  woodDark: '#59331b',
+  woodMid: '#854e2b',
+  woodLight: '#ab6c3e',
+  woodHighlight: '#cc8b56',
 
-  // Stone & Rocks
-  rockOutline: '#2c3038',
-  rockDark: '#555d6b',
-  rockMid: '#7d8796',
-  rockLight: '#aeb7c4',
-  pavingBase: '#aaa99b',
-  pavingLight: '#d3d0c0',
-  pavingDark: '#817f76',
+  // Weathered Gray Wood
+  grayWoodOutline: '#2a2b2e',
+  grayWoodDark: '#5c5b58',
+  grayWoodMid: '#82807a',
+  grayWoodLight: '#a6a39a',
 
-  // Buildings & Lighthouse
-  creamDark: '#cfc1a9',
-  creamMid: '#efe4ce',
-  creamLight: '#fff8ea',
-  roofRedDark: '#8c2d25',
-  roofRed: '#bf4337',
-  roofRedLight: '#e06758',
-  roofBlueDark: '#1b4b72',
-  roofBlue: '#2c6da1',
-  roofBlueLight: '#4e93c7',
+  // Stone & Boulders
+  rockOutline: '#252930',
+  rockDark: '#4e5663',
+  rockMid: '#747e8c',
+  rockLight: '#9ea8b8',
 
-  // Gold / Treasure / Lantern
+  // Buildings
+  creamDark: '#c4b59b',
+  creamMid: '#e8dbc3',
+  creamLight: '#faf2e1',
+  roofRedDark: '#7a251f',
+  roofRed: '#ad3a31',
+  roofRedLight: '#d15a4f',
+  roofBlueDark: '#1c4466',
+  roofBlue: '#2e6591',
+  roofBlueLight: '#4e8ab8',
+  awningStripe: '#e8eef2',
+
+  // Gold / Lantern / Smoke
   goldDark: '#9e6212',
   goldMid: '#e09e24',
   goldLight: '#ffe066',
+  smokeLight: '#dce8f2',
+  smokeMid: '#9eb4c9',
 
-  // Character tones
-  outline: '#1f1618',
+  // Characters
+  outline: '#1a1214',
   skinLight: '#fbd3b0',
   skinShadow: '#d89b72',
   hairBrown: '#59331d',

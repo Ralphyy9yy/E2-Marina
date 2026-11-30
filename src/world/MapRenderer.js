@@ -1,40 +1,4 @@
-import { TILE, TILE_SIZE } from './mapData.js';
-import { drawDetailedBoat, drawHarborLaunch } from '../art/sprites.js';
-import { PALETTE as P } from '../art/palette.js';
-
-function isNaturalShore(tile) {
-  return tile === TILE.GRASS || tile === TILE.SAND || tile === TILE.STONE;
-}
-
-function drawShoreFoam(ctx, map, x, y, time) {
-  const tileX = x * TILE_SIZE;
-  const tileY = y * TILE_SIZE;
-  const phase = Math.floor(time * 5);
-  const isShore = (tx, ty) =>
-    ty >= 0 &&
-    ty < map.height &&
-    tx >= 0 &&
-    tx < map.width &&
-    isNaturalShore(map.tiles[ty][tx]);
-
-  ctx.globalAlpha = 0.78;
-  ctx.fillStyle = P.waterFoam;
-  if (isShore(x, y - 1)) {
-    ctx.fillRect(tileX + ((x * 5 + y * 3 + phase) % 12) + 1, tileY, 3, 1);
-    ctx.fillRect(tileX + ((x * 7 + y + phase + 4) % 14), tileY + 1, 2, 1);
-  }
-  if (isShore(x, y + 1)) {
-    ctx.fillRect(tileX + ((x * 3 + y * 5 + phase + 5) % 12) + 1, tileY + 15, 3, 1);
-    ctx.fillRect(tileX + ((x * 7 + y * 2 + phase) % 14), tileY + 14, 2, 1);
-  }
-  if (isShore(x - 1, y)) {
-    ctx.fillRect(tileX, tileY + ((x * 3 + y * 5 + phase) % 12) + 1, 1, 3);
-  }
-  if (isShore(x + 1, y)) {
-    ctx.fillRect(tileX + 15, tileY + ((x * 5 + y * 3 + phase + 4) % 12) + 1, 1, 3);
-  }
-  ctx.globalAlpha = 1;
-}
+import { TILE, TILE_SIZE, isWaterTile } from './mapData.js';
 
 export class MapRenderer {
   constructor(map, atlas) {
@@ -46,6 +10,8 @@ export class MapRenderer {
       { x: 310, y: 390, vx: 12, vy: -3, phase: 3.1 },
     ];
     this.sparkles = [];
+    this.smokeTimer = 0;
+    this.smokePuffs = [];
   }
 
   addSparkle(x, y, color = '#ffe066', count = 10) {
@@ -77,15 +43,39 @@ export class MapRenderer {
       if (g.y > worldH + 20) g.y = -10;
     }
 
+    // Spawn cozy chimney smoke puffs
+    this.smokeTimer += dt;
+    if (this.smokeTimer >= 0.45) {
+      this.smokeTimer = 0;
+      for (const p of this.map.props) {
+        if (!p.smoke) continue;
+        this.smokePuffs.push({
+          x: p.x * TILE_SIZE + 34 + (Math.random() * 2 - 1),
+          y: p.y * TILE_SIZE + p.h * TILE_SIZE - 46,
+          vy: -9 - Math.random() * 4,
+          vx: 3 + Math.random() * 2,
+          life: 1.8,
+          maxLife: 1.8,
+          size: 3,
+        });
+      }
+    }
+
+    for (let i = this.smokePuffs.length - 1; i >= 0; i--) {
+      const s = this.smokePuffs[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt;
+      if (s.life <= 0) this.smokePuffs.splice(i, 1);
+    }
+
     for (let i = this.sparkles.length - 1; i >= 0; i--) {
       const s = this.sparkles[i];
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.vy += 28 * dt;
       s.life -= dt;
-      if (s.life <= 0) {
-        this.sparkles.splice(i, 1);
-      }
+      if (s.life <= 0) this.sparkles.splice(i, 1);
     }
   }
 
@@ -102,19 +92,25 @@ export class MapRenderer {
       Math.ceil((camera.y + camera.viewH) / TILE_SIZE) + 1
     );
 
+    const tileAt = (tx, ty) => {
+      if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) {
+        return TILE.DEEP_WATER;
+      }
+      return this.map.tiles[ty][tx];
+    };
+
     for (let y = startRow; y <= endRow; y++) {
       for (let x = startCol; x <= endCol; x++) {
         const t = this.map.tiles[y][x];
         const v = this.map.variants[y][x];
         let sprite = null;
 
-        const tileWaterFrame = (waterFrame + (x * 3 + y * 5) % 4) % 4;
-        if (t === TILE.DEEP_WATER) sprite = this.atlas.tiles.waterDeep[tileWaterFrame];
-        else if (t === TILE.SHALLOW_WATER) sprite = this.atlas.tiles.waterShallow[tileWaterFrame];
+        if (t === TILE.DEEP_WATER) sprite = this.atlas.tiles.waterDeep[waterFrame];
+        else if (t === TILE.SHALLOW_WATER) sprite = this.atlas.tiles.waterShallow[waterFrame];
         else if (t === TILE.GRASS) sprite = this.atlas.tiles.grass[v];
         else if (t === TILE.DIRT) sprite = this.atlas.tiles.dirt[v];
-        else if (t === TILE.SAND) sprite = this.atlas.tiles.sand[v];
         else if (t === TILE.COBBLE) sprite = this.atlas.tiles.cobble[v];
+        else if (t === TILE.SAND) sprite = this.atlas.tiles.sand[v];
         else if (t === TILE.DOCK) sprite = this.atlas.tiles.dock[v % 2];
         else if (t === TILE.BRIDGE) sprite = this.atlas.tiles.bridge;
         else if (t === TILE.STONE) sprite = this.atlas.tiles.stone;
@@ -123,19 +119,47 @@ export class MapRenderer {
           ctx.drawImage(sprite, x * TILE_SIZE, y * TILE_SIZE);
         }
 
-        if (t === TILE.SHALLOW_WATER) {
-          drawShoreFoam(ctx, this.map, x, y, time);
+        const px = x * TILE_SIZE;
+        const py = y * TILE_SIZE;
+
+        // Crisp glowing turquoise shoreline border + island bank outline where land meets water
+        if (t === TILE.GRASS || t === TILE.SAND || t === TILE.STONE || t === TILE.DIRT || t === TILE.COBBLE) {
+          if (isWaterTile(tileAt(x, y - 1))) {
+            ctx.fillStyle = '#a8f2fa';
+            ctx.fillRect(px, py - 2, TILE_SIZE, 2);
+            ctx.fillStyle = '#29170d';
+            ctx.fillRect(px, py, TILE_SIZE, 1);
+          }
+          if (isWaterTile(tileAt(x, y + 1))) {
+            ctx.fillStyle = '#59331b';
+            ctx.fillRect(px, py + TILE_SIZE - 2, TILE_SIZE, 2);
+            ctx.fillStyle = '#a8f2fa';
+            ctx.fillRect(px, py + TILE_SIZE, TILE_SIZE, 2);
+          }
+          if (isWaterTile(tileAt(x - 1, y))) {
+            ctx.fillStyle = '#a8f2fa';
+            ctx.fillRect(px - 2, py, 2, TILE_SIZE);
+            ctx.fillStyle = '#29170d';
+            ctx.fillRect(px, py, 1, TILE_SIZE);
+          }
+          if (isWaterTile(tileAt(x + 1, y))) {
+            ctx.fillStyle = '#29170d';
+            ctx.fillRect(px + TILE_SIZE - 1, py, 1, TILE_SIZE);
+            ctx.fillStyle = '#a8f2fa';
+            ctx.fillRect(px + TILE_SIZE, py, 2, TILE_SIZE);
+          }
         }
 
-        // Subtle dock shadow on water below dock edge
-        if (
-          (t === TILE.DOCK || t === TILE.BRIDGE) &&
-          y + 1 < this.map.height &&
-          (this.map.tiles[y + 1][x] === TILE.DEEP_WATER ||
-            this.map.tiles[y + 1][x] === TILE.SHALLOW_WATER)
-        ) {
-          ctx.fillStyle = 'rgba(8, 22, 36, 0.38)';
-          ctx.fillRect(x * TILE_SIZE, (y + 1) * TILE_SIZE, TILE_SIZE, 3);
+        // Dock & bridge wooden pilings + shadow on water below
+        if ((t === TILE.DOCK || t === TILE.BRIDGE) && isWaterTile(tileAt(x, y + 1))) {
+          ctx.fillStyle = 'rgba(8, 22, 36, 0.42)';
+          ctx.fillRect(px, py + TILE_SIZE, TILE_SIZE, 4);
+          if (x % 2 === 0) {
+            ctx.fillStyle = '#29170d';
+            ctx.fillRect(px + 2, py + TILE_SIZE - 1, 4, 5);
+            ctx.fillStyle = '#59331b';
+            ctx.fillRect(px + 3, py + TILE_SIZE, 2, 3);
+          }
         }
       }
     }
@@ -145,7 +169,7 @@ export class MapRenderer {
       const rx = spot.x * TILE_SIZE;
       const ry = spot.y * TILE_SIZE + (spot.dir === 'down' ? 12 : 4);
       const r = 3 + ((time * 2) % 4);
-      ctx.strokeStyle = 'rgba(182, 240, 247, 0.7)';
+      ctx.strokeStyle = 'rgba(168, 242, 250, 0.78)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.ellipse(rx, ry, r, r * 0.55, 0, 0, Math.PI * 2);
@@ -153,11 +177,9 @@ export class MapRenderer {
     }
   }
 
-  /**
-   * Collect all Y-sorted renderables (props, boats, NPCs, treasures, player).
-   */
   renderSortedEntities(ctx, time, extraEntities = []) {
     const palmFrame = Math.floor(time * 1.4) % 2;
+    const boatFrame = Math.floor(time * 2.0) % 2;
     const beaconFrame = Math.floor(time * 1.5) % 2;
 
     const list = [];
@@ -165,13 +187,11 @@ export class MapRenderer {
     for (const p of this.map.props) {
       const px = Math.round(p.x * TILE_SIZE);
       const py = Math.round(p.y * TILE_SIZE);
-      const pw = p.w * TILE_SIZE;
       const ph = p.h * TILE_SIZE;
 
       let sprite = this.atlas.props[p.type];
       if (p.type === 'palm') sprite = this.atlas.props.palm[palmFrame];
       if (p.type === 'lighthouse') sprite = this.atlas.props.lighthouse[beaconFrame];
-      if (p.type === 'islandHut') sprite = this.atlas.props.islandHuts[p.variant || 0];
 
       if (!sprite) continue;
 
@@ -187,7 +207,7 @@ export class MapRenderer {
             ctx.fill();
           }
           if (p.type === 'lighthouse' && beaconFrame === 1) {
-            ctx.fillStyle = 'rgba(255, 240, 140, 0.22)';
+            ctx.fillStyle = 'rgba(255, 240, 140, 0.24)';
             ctx.beginPath();
             ctx.arc(px + 20, py + ph - 56, 20, 0, Math.PI * 2);
             ctx.fill();
@@ -196,21 +216,22 @@ export class MapRenderer {
       });
     }
 
-    for (const [index, b] of this.map.boats.entries()) {
+    for (const b of this.map.boats) {
       if (b.hidden) continue;
       const bx = Math.round(b.x * TILE_SIZE);
-      const by = Math.round((b.y + (b.rideable ? 1 : 0)) * TILE_SIZE);
-      const sprite = b.rideable
-        ? this.atlas.props.launch
-        : this.atlas.props.boat[index % this.atlas.props.boat.length];
+      const by = Math.round(b.y * TILE_SIZE);
+      const isTrawler = b.kind === 'trawler';
+      const sprite = isTrawler
+        ? this.atlas.props.trawler[boatFrame]
+        : this.atlas.props.boat[boatFrame];
       list.push({
-        sortY: by + (b.rideable ? sprite.height * 0.31 : 16),
+        sortY: by + 16,
         draw: () => {
-          if (b.rideable) {
-            drawHarborLaunch(ctx, sprite, bx, by, time, b.rotation || 0);
-          } else {
-            drawDetailedBoat(ctx, sprite, bx, by, index, time);
-          }
+          ctx.drawImage(
+            sprite,
+            bx - Math.floor(sprite.width / 2),
+            by - Math.floor(sprite.height / 2)
+          );
         },
       });
     }
@@ -221,11 +242,21 @@ export class MapRenderer {
 
     list.sort((a, b) => a.sortY - b.sortY);
     for (const item of list) {
-      item.draw(ctx);
+      item.draw();
     }
   }
 
   renderOverlay(ctx, time) {
+    // Chimney smoke puffs
+    for (const s of this.smokePuffs) {
+      const alpha = Math.max(0, (s.life / s.maxLife) * 0.65);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.life > s.maxLife * 0.5 ? '#dce8f2' : '#9eb4c9';
+      const sz = s.size + Math.floor((1 - s.life / s.maxLife) * 3);
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), sz, sz);
+    }
+    ctx.globalAlpha = 1;
+
     // Seagulls
     const gullFrame = Math.floor(time * 5) % 2;
     const gullSprite = this.atlas.props.seagull[gullFrame];
