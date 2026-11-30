@@ -1069,6 +1069,18 @@ async function loadCharacterSheet(path) {
     }
   }
   const scale = Math.min((frameW - 2) / maxWidth, (frameH - 2) / maxHeight);
+  const portraitPose = poses[0][0];
+  if (portraitPose) {
+    const { c, ctx } = makeCanvas(48, 48);
+    const sourceW = portraitPose.right - portraitPose.x;
+    const sourceH = portraitPose.bottom - portraitPose.y;
+    const portraitScale = Math.min(46 / sourceW, 46 / sourceH);
+    const destW = Math.round(sourceW * portraitScale);
+    const destH = Math.round(sourceH * portraitScale);
+    ctx.drawImage(image, portraitPose.x, portraitPose.y, sourceW, sourceH,
+      Math.round((48 - destW) / 2), 47 - destH, destW, destH);
+    frames.portrait = c;
+  }
   for (const [direction, row] of Object.entries(directions)) {
     frames[direction] = [0, 1, 2, 3].map((column) => {
       const { c, ctx } = makeCanvas(frameW, frameH);

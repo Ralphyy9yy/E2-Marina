@@ -45,13 +45,18 @@ export class DialogueSystem {
   drawPortrait(role) {
     const ctx = this.portraitCtx;
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, 48, 48);
-    const sprite = this.atlas.characters[role]?.down?.[0];
-    if (sprite) {
-      // Scale up 2× inside the 48×48 portrait box for crisp pixels
-      const sw = sprite.width * 2;
-      const sh = sprite.height * 2;
-      ctx.drawImage(sprite, Math.floor((48 - sw) / 2), 48 - sh, sw, sh);
+    const width = this.portraitCanvas.width;
+    const height = this.portraitCanvas.height;
+    ctx.clearRect(0, 0, width, height);
+    const character = this.atlas.characters[role];
+    if (character?.portrait) {
+      ctx.drawImage(character.portrait, 0, 0);
+    } else if (character?.down?.[0]) {
+      const sprite = character.down[0];
+      const scale = Math.min((width - 2) / sprite.width, (height - 2) / sprite.height);
+      const drawW = Math.round(sprite.width * scale);
+      const drawH = Math.round(sprite.height * scale);
+      ctx.drawImage(sprite, Math.round((width - drawW) / 2), height - 1 - drawH, drawW, drawH);
     }
   }
 

@@ -302,9 +302,9 @@ body {
   width: 60px;
   height: 60px;
   flex-shrink: 0;
-  background: #274863;
+  background: #183b56;
   border: 6px solid transparent;
-  border-image: url("../assets/kenney/pixel-ui/ancient/brown.png") 12 fill / 6px / 0 stretch;
+  border-image: url("../assets/kenney/pixel-ui/ancient/brown.png") 12 / 6px / 0 stretch;
   display: flex;
   align-items: center;
   justify-content: center;
