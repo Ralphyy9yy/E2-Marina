@@ -102,8 +102,14 @@ function isNearFishingBoat(boat) {
   // The rendered dinghy is about 33 x 42 world pixels. Measure from its edge.
   return Math.hypot(Math.max(0, Math.abs(localX) - 16), Math.max(0, Math.abs(localY) - 21)) <= 36;
 }
-function boardNearbyFishingBoat() {
-  if (!isNearFishingBoat(boatSystem.fishingBoatObj) || !boatSystem.boardFishingBoat(player)) return false;
+function nearbyFishingBoat() {
+  return boatSystem.fishingBoats
+    .filter(isNearFishingBoat)
+    .sort((a, b) => Math.hypot(a.x * TILE_SIZE - player.centerX, a.y * TILE_SIZE - player.centerY) -
+      Math.hypot(b.x * TILE_SIZE - player.centerX, b.y * TILE_SIZE - player.centerY))[0];
+}
+function boardNearbyFishingBoat(boat = nearbyFishingBoat()) {
+  if (!isNearFishingBoat(boat) || !boatSystem.boardFishingBoat(player, boat)) return false;
   audio.play('ui');
   ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
   return true;
@@ -115,19 +121,24 @@ contextAction.addEventListener('click', () => {
   interactionManager.currentTarget.onInteract();
 });
 canvas.addEventListener('click', (event) => {
-  const boat = boatSystem.fishingBoatObj;
-  if (!isNearFishingBoat(boat) || dialogue.active || fishing.isActive() || ui.isModalOpen()) return;
+  if (dialogue.active || fishing.isActive() || ui.isModalOpen()) return;
   const bounds = canvas.getBoundingClientRect();
   const screenX = (event.clientX - bounds.left) * canvas.width / bounds.width;
   const screenY = (event.clientY - bounds.top) * canvas.height / bounds.height;
   const worldX = screenX / camera.scale + Math.round(camera.x);
   const worldY = screenY / camera.scale + Math.round(camera.y);
-  const dx = worldX - boat.x * TILE_SIZE;
-  const dy = worldY - boat.y * TILE_SIZE;
-  const angle = boat.rotation || 0;
-  const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
-  const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
-  if (Math.abs(localX) <= 20 && Math.abs(localY) <= 26) boardNearbyFishingBoat();
+  for (const boat of boatSystem.fishingBoats) {
+    if (!isNearFishingBoat(boat)) continue;
+    const dx = worldX - boat.x * TILE_SIZE;
+    const dy = worldY - boat.y * TILE_SIZE;
+    const angle = boat.rotation || 0;
+    const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
+    const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
+    if (Math.abs(localX) <= 20 && Math.abs(localY) <= 26) {
+      boardNearbyFishingBoat(boat);
+      break;
+    }
+  }
 });
 
 function handleResize() {
@@ -494,11 +505,11 @@ function buildInteractables() {
     });
   }
 
-  // Optional Rideable Boat
-  const fishingBoat = boatSystem.fishingBoatObj;
-  if (fishingBoat && !boatSystem.fishingBoatRiding) {
+  // Both small sailboats can be boarded from their own nearby shore.
+  for (const fishingBoat of boatSystem.fishingBoats) {
+    if (boatSystem.fishingBoatRiding) break;
     list.push({
-      id: 'board_fishing_boat',
+      id: `board_${fishingBoat.id}`,
       x: fishingBoat.x * TILE_SIZE,
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
@@ -507,7 +518,7 @@ function buildInteractables() {
       priority: 100,
       disabled: !isNearFishingBoat(fishingBoat),
       onInteract: () => {
-        boardNearbyFishingBoat();
+        boardNearbyFishingBoat(fishingBoat);
       },
     });
   }
@@ -587,7 +598,7 @@ function buildInteractables() {
     });
   }
 
-  return player.swimming ? list.filter((item) => item.id === 'board_fishing_boat') : list;
+  return player.swimming ? list.filter((item) => item.id.startsWith('board_boat_')) : list;
 }
 
 let lastTime = null;
@@ -659,8 +670,7 @@ function tick(now) {
   }
 
   const actionTarget = interactionManager.currentTarget;
-  const fishingBoat = boatSystem.fishingBoatObj;
-  const nearFishingBoat = isNearFishingBoat(fishingBoat);
+  const nearFishingBoat = Boolean(nearbyFishingBoat());
   const targetInRange = Boolean(actionTarget &&
     Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
   const actionVisible = Boolean(

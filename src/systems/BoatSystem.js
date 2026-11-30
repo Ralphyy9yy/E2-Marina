@@ -108,7 +108,8 @@ export class BoatSystem {
     this.route = sampleSpline(waypoints, 18);
     this.routeLength = this._pathLen(this.route);
     this.boatObj = map.boats.find((b) => b.rideable);
-    this.fishingBoatObj = map.boats.find((b) => b.id === 'boat_fishing');
+    this.fishingBoats = map.boats.filter((b) => b.id === 'boat_fishing' || b.id === 'boat_east');
+    this.fishingBoatObj = this.fishingBoats[0];
     this.fishingVelocity = { x: 0, y: 0 };
     this.fishingHeading = 0;
     this.player = null;
@@ -141,8 +142,9 @@ export class BoatSystem {
     this.boatObj.hidden = true;
   }
 
-  boardFishingBoat(player) {
-    if (this.riding || this.fishingBoatRiding || !this.fishingBoatObj) return false;
+  boardFishingBoat(player, boat = this.fishingBoatObj) {
+    if (this.riding || this.fishingBoatRiding || !this.fishingBoats.includes(boat)) return false;
+    this.fishingBoatObj = boat;
     this.fishingBoatRiding = true;
     this.player = player;
     this.fishingVelocity.x = 0;
