@@ -171,6 +171,7 @@ export class MapRenderer {
       let sprite = this.atlas.props[p.type];
       if (p.type === 'palm') sprite = this.atlas.props.palm[palmFrame];
       if (p.type === 'lighthouse') sprite = this.atlas.props.lighthouse[beaconFrame];
+      if (p.type === 'islandHut') sprite = this.atlas.props.islandHuts[p.variant || 0];
 
       if (!sprite) continue;
 

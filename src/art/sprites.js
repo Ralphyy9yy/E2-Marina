@@ -657,6 +657,57 @@ function buildTropicalBushSprite() {
   return c;
 }
 
+function buildIslandHutSprite(variant = 0) {
+  const { c, ctx } = makeCanvas(52, 46);
+  const roof = variant === 0 ? '#775033' : '#8d4935';
+  const roofLight = variant === 0 ? '#b28752' : '#cf7650';
+  const wall = variant === 0 ? '#a8784a' : '#b58b5c';
+  const wallLight = variant === 0 ? '#d0a16a' : '#e0bc83';
+  px(ctx, 7, 40, 'rgba(0,0,0,0.28)', 38, 4);
+
+  // Raised timber floor and front step.
+  px(ctx, 5, 37, P.woodOutline, 42, 5);
+  px(ctx, 7, 38, P.woodMid, 38, 2);
+  px(ctx, 18, 41, P.woodOutline, 16, 3);
+  px(ctx, 20, 42, P.woodLight, 12, 1);
+
+  // Steep thatched roof with visible layered shingles.
+  for (let y = 1; y <= 19; y++) {
+    const half = Math.min(24, 3 + Math.floor(y * 1.12));
+    const left = 26 - half;
+    const width = half * 2;
+    px(ctx, left - 1, y, P.woodOutline, width + 2, 1);
+    px(ctx, left, y + 1, roof, width, 1);
+    px(ctx, left + 2, y + 1, roofLight, Math.max(1, width - 5), 1);
+    if (y % 4 === 0) px(ctx, left + 4, y + 1, P.woodDark, width - 8, 1);
+  }
+  px(ctx, 4, 20, P.woodOutline, 44, 3);
+  px(ctx, 6, 21, roofLight, 40, 1);
+
+  // Log walls, corner posts, and a small shuttered window.
+  px(ctx, 9, 22, P.woodOutline, 34, 16);
+  px(ctx, 11, 23, wall, 30, 13);
+  for (let y = 25; y < 36; y += 4) {
+    px(ctx, 11, y, P.woodDark, 30, 1);
+    px(ctx, 13, y + 1, wallLight, 26, 1);
+  }
+  px(ctx, 10, 22, P.woodLight, 2, 15);
+  px(ctx, 40, 22, P.woodDark, 2, 15);
+  px(ctx, 15, 25, P.woodOutline, 8, 7);
+  px(ctx, 16, 26, '#6ea9b0', 6, 5);
+  px(ctx, 18, 26, P.woodLight, 1, 5);
+  px(ctx, 16, 28, P.woodLight, 6, 1);
+
+  // Plank door, latch, and short thatch awning.
+  px(ctx, 28, 28, P.woodOutline, 9, 10);
+  px(ctx, 29, 29, P.woodDark, 7, 8);
+  px(ctx, 31, 29, P.woodMid, 1, 7);
+  px(ctx, 34, 33, P.goldLight, 1, 1);
+  px(ctx, 26, 27, roof, 13, 2);
+  px(ctx, 27, 26, roofLight, 11, 1);
+  return c;
+}
+
 function buildLighthouseSprite(beaconOn = true) {
   const { c, ctx } = makeCanvas(40, 68);
   // Base shadow
@@ -808,6 +859,7 @@ export async function createSpriteAtlas() {
       tree: buildTreeSprite(),
       palm: [buildPalmSprite(0), buildPalmSprite(1)],
       tropicalBush: buildTropicalBushSprite(),
+      islandHuts: [buildIslandHutSprite(0), buildIslandHutSprite(1)],
       boat: boatSprites,
       lighthouse: [buildLighthouseSprite(false), buildLighthouseSprite(true)],
       house: buildHarborHouseSprite(),

@@ -88,6 +88,9 @@ export function createMarinaMap() {
   fillRect(9, 29, 10, 31, TILE.DIRT);
   fillRect(8, 31, 10, 32, TILE.DIRT);
   fillRect(7, 32, 9, 32, TILE.DIRT);
+  // Timber piers join the village to the south and east shorelines.
+  fillRect(10, 37, 12, 41, TILE.DOCK);
+  fillRect(19, 33, 22, 34, TILE.DOCK);
 
   // 2. Hidden Cove (South-East secret alcove + narrow rocky path)
   fillRect(33, 23, 36, 25, TILE.SAND);
@@ -219,12 +222,10 @@ export function createMarinaMap() {
     { type: 'shell', x: 38, y: 26, w: 0.8, h: 0.8, solid: false },
 
     // Lost Palm Isle
-    { type: 'palm', x: 4, y: 30.5, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 15.5, y: 30, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 3.5, y: 35, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 15, y: 35, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 12, y: 29.5, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 10.5, y: 37, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 3.7, y: 30.5, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 17.5, y: 37, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 3.5, y: 36, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 17.8, y: 36, w: 1.6, h: 1.8, solid: true },
     { type: 'rock', x: 2.5, y: 33, w: 1, h: 0.9, solid: true },
     { type: 'rock', x: 19, y: 33.5, w: 1, h: 0.9, solid: true },
     { type: 'rock', x: 6, y: 38, w: 1, h: 0.9, solid: true },
@@ -234,11 +235,17 @@ export function createMarinaMap() {
     { type: 'shell', x: 18, y: 31, w: 0.8, h: 0.8, solid: false },
     { type: 'shell', x: 4, y: 37, w: 0.8, h: 0.8, solid: false },
     { type: 'shell', x: 14, y: 38, w: 0.8, h: 0.8, solid: false },
-    { type: 'tropicalBush', x: 7, y: 30.5, w: 1.5, h: 1.1, solid: true },
-    { type: 'tropicalBush', x: 14, y: 32.5, w: 1.5, h: 1.1, solid: true },
-    { type: 'tropicalBush', x: 4.5, y: 34, w: 1.5, h: 1.1, solid: true },
-    { type: 'tropicalBush', x: 12.5, y: 36, w: 1.5, h: 1.1, solid: true },
-    { type: 'shrine', x: 5.5, y: 33, w: 4, h: 3, solid: true },
+    { type: 'tropicalBush', x: 6.5, y: 30.5, w: 1.5, h: 1.1, solid: true },
+    { type: 'tropicalBush', x: 13.5, y: 30.5, w: 1.5, h: 1.1, solid: true },
+    { type: 'tropicalBush', x: 4, y: 35, w: 1.5, h: 1.1, solid: true },
+    { type: 'tropicalBush', x: 14.5, y: 35, w: 1.5, h: 1.1, solid: true },
+    { type: 'islandHut', x: 4.5, y: 32.1, w: 3, h: 2.8, solid: true, variant: 0 },
+    { type: 'islandHut', x: 10.5, y: 32.1, w: 3, h: 2.8, solid: true, variant: 1 },
+    { type: 'islandHut', x: 16, y: 32.1, w: 3, h: 2.8, solid: true, variant: 0 },
+    { type: 'marketStall', x: 13, y: 36.2, w: 2.5, h: 2.25, solid: true },
+    { type: 'fishRack', x: 7, y: 36.2, w: 2, h: 1.75, solid: true },
+    { type: 'barrel', x: 15.8, y: 37.2, w: 0.9, h: 0.9, solid: true },
+    { type: 'crate', x: 8.6, y: 37.4, w: 0.9, h: 0.9, solid: true },
 
     // Lighthouse structure & peninsula rocks
     { type: 'lighthouse', x: 37, y: 5.5, w: 2.5, h: 4, solid: true, id: 'lighthouse_door' },
