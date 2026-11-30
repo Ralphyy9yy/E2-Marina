@@ -2,9 +2,7 @@ export class MobileControls {
   constructor(input, audio) {
     this.input = input;
     this.audio = audio;
-    this.isTouchDevice =
-      window.matchMedia('(hover: none) and (pointer: coarse)').matches ||
-      window.innerWidth <= 820;
+    this.isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
     const dpadBtns = document.querySelectorAll('.dpad-btn');
     dpadBtns.forEach((btn) => {
