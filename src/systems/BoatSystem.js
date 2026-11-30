@@ -12,11 +12,11 @@ const STOPS = [
   },
   {
     name: 'Lost Palm Isle',
-    boatX: 13.8,
-    boatY: 26.5,
-    center: { x: 13.8 * TILE_SIZE, y: 26.5 * TILE_SIZE },
-    boarding: { x: 12.4 * TILE_SIZE, y: 26.5 * TILE_SIZE },
-    landing: { x: 11.5 * TILE_SIZE, y: 26.5 * TILE_SIZE },
+    boatX: 61.8,
+    boatY: 28.5,
+    center: { x: 61.8 * TILE_SIZE, y: 28.5 * TILE_SIZE },
+    boarding: { x: 60.4 * TILE_SIZE, y: 28.5 * TILE_SIZE },
+    landing: { x: 59.5 * TILE_SIZE, y: 28.5 * TILE_SIZE },
     direction: 'left',
   },
 ];

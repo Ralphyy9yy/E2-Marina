@@ -1,6 +1,6 @@
 export const TILE_SIZE = 16;
-export const MAP_WIDTH = 46;
-export const MAP_HEIGHT = 34;
+export const MAP_WIDTH = 68;
+export const MAP_HEIGHT = 40;
 
 export const TILE = {
   DEEP_WATER: 0,
@@ -73,9 +73,9 @@ export function createMarinaMap() {
   roundBlob(35, 5, 42, 13, 3, TILE.GRASS, 0.9, 6);            // lighthouse isle
   roundBlob(36, 6, 41, 12, 1, TILE.STONE, 0.3, 7);
 
-  roundBlob(2, 24, 13, 31, 3, TILE.SAND, 0.8, 9);             // Expanded Lost Palm Isle
-  roundBlob(4, 25, 10, 29, 2, TILE.GRASS, 0.6, 12);           // green heart of the island
-  fillRect(9, 26, 10, 27, TILE.DIRT);                         // footpath to the landing
+  roundBlob(50, 26, 61, 33, 3, TILE.SAND, 0.8, 9);             // distant Lost Palm Isle
+  roundBlob(52, 27, 58, 31, 2, TILE.GRASS, 0.6, 12);           // green heart of the island
+  fillRect(57, 28, 58, 29, TILE.DIRT);                         // footpath to the landing
 
   // 2. Harbor bay carved into the island so docks and boats actually float
   roundBlob(8, 17, 22, 24, 3, TILE.DEEP_WATER, 0.7, 8);
@@ -101,7 +101,7 @@ export function createMarinaMap() {
   fillRect(8, 15, 15, 17, TILE.DOCK);    // fishing pier
     fillRect(8, 17, 13, 23, TILE.DOCK);
     fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
-    fillRect(11, 26, 13, 26, TILE.DOCK);   // Lost Palm Isle east pier
+    fillRect(59, 28, 61, 28, TILE.DOCK);   // Lost Palm Isle east pier
 
   // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
@@ -180,18 +180,16 @@ export function createMarinaMap() {
     { type: 'rock',    x: 34.0, y: 26.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 22.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 27.0, w: 1, h: 0.9, solid: true },
-    { type: 'palm',    x: 5.2, y: 27.4, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm',    x: 9.2, y: 27.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'boathouse', x: 6.2, y: 24.9, w: 3.2, h: 2.8, solid: true },
-    { type: 'palm',    x: 3.1, y: 27.4, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm',    x: 10.1, y: 29.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'shell',   x: 8.2, y: 28.6, w: 0.8, h: 0.8, solid: false },
-    { type: 'rock',    x: 6.0, y: 29.4, w: 1, h: 0.9, solid: true },
-    { type: 'rock',    x: 3.3, y: 30.0, w: 1, h: 0.9, solid: true },
-    { type: 'shell',   x: 4.7, y: 29.5, w: 0.8, h: 0.8, solid: false },
-    { type: 'shell',   x: 11.6, y: 28.0, w: 0.8, h: 0.8, solid: false },
-    { type: 'barrel',  x: 9.4, y: 27.3, w: 0.9, h: 0.9, solid: true },
-    { type: 'crate',   x: 10.0, y: 27.3, w: 0.9, h: 0.9, solid: true },
+    { type: 'palm',    x: 53.2, y: 29.4, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 56.0, y: 32.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'boathouse', x: 52.0, y: 26.9, w: 3.2, h: 2.8, solid: true },
+    { type: 'palm',    x: 51.1, y: 29.4, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 58.1, y: 31.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'shell',   x: 56.2, y: 30.6, w: 0.8, h: 0.8, solid: false },
+    { type: 'rock',    x: 54.0, y: 31.4, w: 1, h: 0.9, solid: true },
+    { type: 'rock',    x: 51.3, y: 32.0, w: 1, h: 0.9, solid: true },
+    { type: 'shell',   x: 52.7, y: 31.5, w: 0.8, h: 0.8, solid: false },
+    { type: 'shell',   x: 59.6, y: 30.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 25.0, y: 25.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 29.0, y: 24.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 38.0, y: 26.0, w: 0.8, h: 0.8, solid: false },
