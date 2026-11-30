@@ -1,6 +1,6 @@
 export const TILE_SIZE = 16;
-export const MAP_WIDTH = 68;
-export const MAP_HEIGHT = 40;
+export const MAP_WIDTH = 78;
+export const MAP_HEIGHT = 44;
 
 export const TILE = {
   DEEP_WATER: 0,
@@ -73,9 +73,13 @@ export function createMarinaMap() {
   roundBlob(35, 5, 42, 13, 3, TILE.GRASS, 0.9, 6);            // lighthouse isle
   roundBlob(36, 6, 41, 12, 1, TILE.STONE, 0.3, 7);
 
-  roundBlob(50, 26, 61, 33, 3, TILE.SAND, 0.8, 9);             // distant Lost Palm Isle
-  roundBlob(52, 27, 58, 31, 2, TILE.GRASS, 0.6, 12);           // green heart of the island
-  fillRect(51, 28, 52, 30, TILE.DIRT);                         // footpath to the landing
+  roundBlob(49, 24, 70, 39, 5, TILE.SAND, 1.05, 9);            // broad Lost Palm Isle
+  roundBlob(52, 25, 67, 37, 4, TILE.GRASS, 0.75, 12);         // village green and palm grove
+  fillRect(50, 28, 53, 29, TILE.DIRT);                         // landing path
+  fillRect(52, 29, 65, 30, TILE.DIRT);                         // village lane
+  fillRect(55, 29, 56, 35, TILE.DIRT);                         // south lane
+  fillRect(62, 29, 63, 35, TILE.DIRT);                         // east lane to signal
+  fillRect(55, 34, 63, 35, TILE.DIRT);                         // lower village loop
 
   // 2. Harbor bay carved into the island so docks and boats actually float
   roundBlob(8, 17, 22, 24, 3, TILE.DEEP_WATER, 0.7, 8);
@@ -101,7 +105,7 @@ export function createMarinaMap() {
   fillRect(8, 15, 15, 17, TILE.DOCK);    // fishing pier
     fillRect(8, 17, 13, 23, TILE.DOCK);
     fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
-    fillRect(48, 28, 50, 28, TILE.DOCK);   // Lost Palm Isle west pier
+    fillRect(47, 28, 50, 28, TILE.DOCK);   // Lost Palm Isle west pier
 
   // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
@@ -180,17 +184,29 @@ export function createMarinaMap() {
     { type: 'rock',    x: 34.0, y: 26.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 22.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 27.0, w: 1, h: 0.9, solid: true },
-    { type: 'palm',    x: 53.2, y: 32.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm',    x: 56.0, y: 32.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'boathouse', x: 54.0, y: 26.9, w: 3.2, h: 2.8, solid: true },
-    { type: 'palm',    x: 57.2, y: 34.0, w: 1.6, h: 1.8, solid: true },
+    // Lost Palm Isle village: homes face the main lane, with a shared green and beach camp.
+    { type: 'cottageThatch', x: 54.0, y: 25.2, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'cottageRed',    x: 60.0, y: 25.5, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'cottageGray',   x: 65.0, y: 29.5, w: 2.9, h: 3.0, solid: true, smoke: true },
+    { type: 'boathouse',     x: 58.0, y: 34.5, w: 3.2, h: 2.8, solid: true },
+    { type: 'palm',    x: 52.5, y: 32.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 57.5, y: 31.8, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 65.0, y: 35.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 68.0, y: 26.0, w: 1.6, h: 1.8, solid: true },
+    { type: 'well',    x: 59.2, y: 30.6, w: 1.6, h: 1.6, solid: true },
+    { type: 'bench',   x: 61.5, y: 32.0, w: 1.4, h: 0.9, solid: true },
+    { type: 'rack',    x: 51.5, y: 31.0, w: 2.0, h: 1.0, solid: true },
+    { type: 'flowerbed', x: 57.0, y: 32.0, w: 1.8, h: 1.0, solid: false, seed: 3 },
+    { type: 'flowerbed', x: 63.8, y: 27.5, w: 1.8, h: 1.0, solid: false, seed: 4 },
+    { type: 'lantern', x: 54.0, y: 34.0, w: 0.9, h: 1.1, solid: true },
+    { type: 'lantern', x: 64.0, y: 33.0, w: 0.9, h: 1.1, solid: true },
+    { type: 'rock', x: 68.0, y: 33.5, w: 1, h: 0.9, solid: true },
     { type: 'shell',   x: 56.2, y: 30.6, w: 0.8, h: 0.8, solid: false },
-    { type: 'rock',    x: 54.0, y: 31.4, w: 1, h: 0.9, solid: true },
-    { type: 'rock',    x: 51.3, y: 32.0, w: 1, h: 0.9, solid: true },
+    { type: 'rock',    x: 53.0, y: 36.5, w: 1, h: 0.9, solid: true },
     { type: 'shell',   x: 52.7, y: 31.5, w: 0.8, h: 0.8, solid: false },
-    { type: 'shell',   x: 59.6, y: 30.0, w: 0.8, h: 0.8, solid: false },
-    { type: 'sign',    x: 50.9, y: 29.1, w: 1, h: 1, solid: true, id: 'island_tide_chart' },
-    { type: 'lantern', x: 59.0, y: 31.0, w: 0.9, h: 1.1, solid: true, id: 'island_signal_lantern' },
+    { type: 'shell',   x: 67.5, y: 37.0, w: 0.8, h: 0.8, solid: false },
+    { type: 'sign',    x: 51.0, y: 29.5, w: 1, h: 1, solid: true, id: 'island_tide_chart' },
+    { type: 'lantern', x: 68.0, y: 31.5, w: 0.9, h: 1.1, solid: true, id: 'island_signal_lantern' },
     { type: 'shell',   x: 25.0, y: 25.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 29.0, y: 24.0, w: 0.8, h: 0.8, solid: false },
     { type: 'shell',   x: 38.0, y: 26.0, w: 0.8, h: 0.8, solid: false },

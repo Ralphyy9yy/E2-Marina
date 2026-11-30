@@ -41,8 +41,30 @@ export class NPCManager {
         id: 'islander',
         name: 'Tala the Castaway',
         role: 'explorer',
-        x: 59.0 * TILE_SIZE,
-        y: 30.0 * TILE_SIZE,
+        x: 56.5 * TILE_SIZE,
+        y: 32.5 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'left',
+        solid: true,
+      },
+      {
+        id: 'island_fisher',
+        name: 'Mako the Net Mender',
+        role: 'fisherman',
+        x: 52.5 * TILE_SIZE,
+        y: 33.5 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'right',
+        solid: true,
+      },
+      {
+        id: 'island_gardener',
+        name: 'Neri the Gardener',
+        role: 'keeper',
+        x: 63.5 * TILE_SIZE,
+        y: 31.0 * TILE_SIZE,
         w: 12,
         h: 10,
         dir: 'left',
@@ -212,6 +234,24 @@ export class NPCManager {
       }
       return {
         lines: ['The tide chart is safe and our island signal shines brightly. You are always welcome here!'],
+      };
+    }
+
+    if (npc.id === 'island_fisher') {
+      return {
+        lines: [
+          'I am Mako. I mend nets here while the village gets ready for the evening catch.',
+          'The little pier is busy at sunrise. Watch the shallows for silver fish!',
+        ],
+      };
+    }
+
+    if (npc.id === 'island_gardener') {
+      return {
+        lines: [
+          'Welcome to our island village! I look after the palms and the flower patch by the well.',
+          'Follow the sandy loop around the homes and you will find a quiet beach on the far side.',
+        ],
       };
     }
 
