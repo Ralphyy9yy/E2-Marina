@@ -259,7 +259,18 @@ export class BoatSystem {
 
     if (this.fishingBoatRiding && this.player) {
       const sprite = this.atlas.characters.player.down[0];
-      ctx.drawImage(sprite, Math.round(this.player.centerX - sprite.width / 2), Math.round(this.player.centerY - sprite.height / 2 - 5));
+      const boatX = Math.round(this.fishingBoatObj.x * TILE_SIZE);
+      const boatY = Math.round(this.fishingBoatObj.y * TILE_SIZE);
+      // Sit the small character on the open deck, clear of the sail and mast.
+      ctx.save();
+      ctx.translate(boatX + 8, boatY + 13);
+      ctx.scale(0.58, 0.58);
+      ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
+      // Tucked legs read as a seated pose instead of feet dangling in the water.
+      ctx.fillStyle = '#302f43';
+      ctx.fillRect(-3, 1, 3, 2);
+      ctx.fillRect(1, 1, 3, 2);
+      ctx.restore();
     }
 
     if (!this.riding) return;
