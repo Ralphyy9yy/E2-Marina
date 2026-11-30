@@ -242,7 +242,7 @@ export class MapRenderer {
 
     list.sort((a, b) => a.sortY - b.sortY);
     for (const item of list) {
-      item.draw();
+      item.draw(ctx);
     }
   }
 
