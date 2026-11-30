@@ -1,26 +1,75 @@
 import { TILE_SIZE } from '../world/mapData.js';
-import { drawHarborLaunch } from '../art/sprites.js';
 
 const STOPS = [
   {
     name: 'E2 Marina',
     boatX: 20.5,
-    boatY: 19.8,
-    center: { x: 20.5 * TILE_SIZE, y: 19.8 * TILE_SIZE },
+    boatY: 20.1,
+    center: { x: 20.5 * TILE_SIZE, y: 20.1 * TILE_SIZE },
     boarding: { x: 20.5 * TILE_SIZE, y: 18.7 * TILE_SIZE },
-    landing: { x: 20.5 * TILE_SIZE, y: 18.5 * TILE_SIZE },
+    landing: { x: 20.5 * TILE_SIZE, y: 18.2 * TILE_SIZE },
     direction: 'up',
   },
   {
     name: 'Lost Palm Isle',
-    boatX: 7.5,
-    boatY: 24.2,
-    center: { x: 7.5 * TILE_SIZE, y: 24.2 * TILE_SIZE },
-    boarding: { x: 7.5 * TILE_SIZE, y: 25.1 * TILE_SIZE },
-    landing: { x: 7.5 * TILE_SIZE, y: 28 * TILE_SIZE },
-    direction: 'up',
+    boatX: 13.8,
+    boatY: 26.5,
+    center: { x: 13.8 * TILE_SIZE, y: 26.5 * TILE_SIZE },
+    boarding: { x: 12.4 * TILE_SIZE, y: 26.5 * TILE_SIZE },
+    landing: { x: 11.5 * TILE_SIZE, y: 26.5 * TILE_SIZE },
+    direction: 'left',
   },
 ];
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function catmullRom(p0, p1, p2, p3, t) {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return {
+    x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+    y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+  };
+}
+
+function sampleSpline(waypoints, samplesPerSeg = 16) {
+  const pts = [];
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const p0 = waypoints[Math.max(0, i - 1)];
+    const p1 = waypoints[i];
+    const p2 = waypoints[i + 1];
+    const p3 = waypoints[Math.min(waypoints.length - 1, i + 2)];
+    for (let s = 0; s < samplesPerSeg; s++) {
+      pts.push(catmullRom(p0, p1, p2, p3, s / samplesPerSeg));
+    }
+  }
+  pts.push({ ...waypoints[waypoints.length - 1] });
+  return pts;
+}
+
+class WakeParticle {
+  constructor(x, y, vx, vy, life, size, color, alpha) {
+    this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+    this.life = life; this.maxLife = life;
+    this.size = size; this.color = color; this.alpha = alpha;
+  }
+  update(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.vy += 4 * dt;
+    this.life -= dt;
+    this.size = Math.max(0.5, this.size * (1 - 0.45 * dt));
+  }
+  get alive() { return this.life > 0; }
+  draw(ctx) {
+    ctx.globalAlpha = Math.max(0, (this.life / this.maxLife) * this.alpha);
+    ctx.fillStyle = this.color;
+    const sz = Math.ceil(this.size);
+    ctx.fillRect(Math.round(this.x), Math.round(this.y), sz, sz);
+  }
+}
 
 export class BoatSystem {
   constructor(map, atlas) {
@@ -29,79 +78,52 @@ export class BoatSystem {
     this.riding = false;
     this.currentStop = 0;
     this.destinationStop = null;
+
     this.distance = 0;
-    this.travelSpeed = 58;
-    this.route = [
+    this.speed = 0;
+    this.maxSpeed = 60;
+    this.accel = 32;
+    this.rampUpDist = 36;
+    this.rampDownDist = 48;
+
+    this.tilt = 0;
+    this.prevAngle = 0;
+    this.wakeParticles = [];
+    this.trailRings = [];
+    this.wakeTimer = 0;
+
+    // Smooth open-water waypoints through the deep harbor channel
+    const waypoints = [
       STOPS[0].center,
-      { x: 18.5 * TILE_SIZE, y: 24 * TILE_SIZE },
-      { x: 14.5 * TILE_SIZE, y: 24.5 * TILE_SIZE },
-      { x: 10.5 * TILE_SIZE, y: 24.5 * TILE_SIZE },
+      { x: 19.2 * TILE_SIZE, y: 22.8 * TILE_SIZE },
+      { x: 16.5 * TILE_SIZE, y: 25.0 * TILE_SIZE },
       STOPS[1].center,
     ];
-    this.routeLength = this.getPathLength(this.route);
-    this.boatObj = map.boats.find((boat) => boat.rideable);
+    this.route = sampleSpline(waypoints, 18);
+    this.routeLength = this._pathLen(this.route);
+    this.boatObj = map.boats.find((b) => b.rideable);
     this.player = null;
     this.onFinish = null;
 
     if (this.boatObj) {
-      this.boatObj.rotation = this.getStopHeading(this.currentStop);
+      this.boatObj.rotation = this._stopHeading(this.currentStop);
     }
   }
 
-  getBoardingPoint() {
-    return STOPS[this.currentStop].boarding;
-  }
-
-  getNextStop() {
-    return STOPS[1 - this.currentStop];
-  }
-
-  getPathLength(points) {
-    let length = 0;
-    for (let i = 1; i < points.length; i++) {
-      length += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
-    }
-    return length;
-  }
-
-  getStopHeading(stopIndex) {
-    const points = stopIndex === 0 ? this.route : [...this.route].reverse();
-    const dx = points[1].x - points[0].x;
-    const dy = points[1].y - points[0].y;
-    return Math.atan2(-dx, dy);
-  }
-
-  getPosition() {
-    const points =
-      this.currentStop === 0 ? this.route : [...this.route].reverse();
-    let remaining = this.distance;
-
-    for (let i = 1; i < points.length; i++) {
-      const from = points[i - 1];
-      const to = points[i];
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const segmentLength = Math.hypot(dx, dy);
-      if (remaining <= segmentLength) {
-        const progress = segmentLength === 0 ? 1 : remaining / segmentLength;
-        return {
-          x: from.x + dx * progress,
-          y: from.y + dy * progress,
-          angle: Math.atan2(-dx, dy),
-        };
-      }
-      remaining -= segmentLength;
-    }
-
-    const last = points[points.length - 1];
-    return { ...last, angle: this.getStopHeading(1 - this.currentStop) };
-  }
+  getBoardingPoint() { return STOPS[this.currentStop].boarding; }
+  getNextStop()      { return STOPS[1 - this.currentStop]; }
 
   startRide(player, onFinish) {
     if (this.riding || !this.boatObj) return;
     this.riding = true;
     this.destinationStop = 1 - this.currentStop;
     this.distance = 0;
+    this.speed = 0;
+    this.tilt = 0;
+    this.prevAngle = this._stopHeading(this.currentStop);
+    this.wakeParticles = [];
+    this.trailRings = [];
+    this.wakeTimer = 0;
     this.player = player;
     this.onFinish = onFinish;
     player.inBoat = true;
@@ -110,18 +132,224 @@ export class BoatSystem {
 
   update(dt) {
     if (!this.riding || !this.player) return;
-    this.distance = Math.min(this.routeLength, this.distance + dt * this.travelSpeed);
-    const pos = this.getPosition();
+
+    const remaining = this.routeLength - this.distance;
+    if (this.distance < this.rampUpDist) {
+      const t = this.distance / this.rampUpDist;
+      this.speed = Math.max(8, this.maxSpeed * easeInOutCubic(t));
+    } else if (remaining < this.rampDownDist) {
+      const t = remaining / this.rampDownDist;
+      this.speed = Math.max(6, this.maxSpeed * easeInOutCubic(t));
+    } else {
+      this.speed = Math.min(this.maxSpeed, this.speed + this.accel * dt);
+    }
+
+    this.distance = Math.min(this.routeLength, this.distance + this.speed * dt);
+    const pos = this._getPosition();
+
+    // Smoothly lean into turns
+    const angleDelta = pos.angle - this.prevAngle;
+    const nd = ((angleDelta + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    const turnRate = nd / Math.max(dt, 0.001);
+    const targetTilt = Math.max(-0.18, Math.min(0.18, turnRate * 0.04));
+    this.tilt += (targetTilt - this.tilt) * Math.min(1, 6 * dt);
+    this.prevAngle = pos.angle;
+
     this.player.x = pos.x - this.player.w / 2;
     this.player.y = pos.y - this.player.h / 2;
     this.boatObj.rotation = pos.angle;
 
-    if (this.distance < this.routeLength) return;
+    if (this.speed > 10) {
+      this.wakeTimer += dt;
+      if (this.wakeTimer >= 0.04) {
+        this.wakeTimer = 0;
+        this._spawnWake(pos);
+      }
+      this._spawnTrail(pos);
+    }
 
+    for (let i = this.wakeParticles.length - 1; i >= 0; i--) {
+      this.wakeParticles[i].update(dt);
+      if (!this.wakeParticles[i].alive) this.wakeParticles.splice(i, 1);
+    }
+    for (let i = this.trailRings.length - 1; i >= 0; i--) {
+      this.trailRings[i].age += dt;
+      if (this.trailRings[i].age > this.trailRings[i].maxAge) {
+        this.trailRings.splice(i, 1);
+      }
+    }
+
+    if (this.distance >= this.routeLength) {
+      this._finishRide();
+    }
+  }
+
+  render(ctx, time) {
+    this._drawTrail(ctx);
+    this._drawWake(ctx);
+
+    if (!this.riding) return;
+
+    const pos = this._getPosition();
+    const boatSprite = this.atlas.props.launch;
+
+    const swell = Math.sin(time * 2.4) * 1.6;
+    const engine = Math.sin(time * 12) * 0.35 * (this.speed / this.maxSpeed);
+    const bob = swell + engine;
+
+    ctx.save();
+    ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
+    ctx.rotate(pos.angle + this.tilt);
+
+    // Underwater hull shadow
+    ctx.fillStyle = 'rgba(8,22,36,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, boatSprite.width * 0.44, boatSprite.height * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bow wave V-spray at front (+Y is bow)
+    if (this.speed > 18) {
+      const intensity = Math.min(1, (this.speed - 18) / 40);
+      ctx.strokeStyle = `rgba(235,252,255,${(0.65 * intensity).toFixed(2)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, boatSprite.height * 0.44);
+      ctx.lineTo(-boatSprite.width * 0.48 * intensity, boatSprite.height * 0.56);
+      ctx.moveTo(0, boatSprite.height * 0.44);
+      ctx.lineTo(boatSprite.width * 0.48 * intensity, boatSprite.height * 0.56);
+      ctx.stroke();
+    }
+
+    // Stern wake ripple (-Y is stern)
+    const wakePh = (time * 0.9) % 1;
+    ctx.strokeStyle = `rgba(168,242,250,${(0.45 * (1 - wakePh)).toFixed(2)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, -boatSprite.height * 0.42, 3 + wakePh * 8, 1.5 + wakePh * 3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.drawImage(boatSprite, -boatSprite.width / 2, -boatSprite.height / 2);
+    ctx.restore();
+
+    // Seated player inside the boat on the middle/aft bench
+    let dir = 'down';
+    if (Math.abs(pos.dx) > Math.abs(pos.dy)) {
+      dir = pos.dx >= 0 ? 'right' : 'left';
+    } else {
+      dir = pos.dy >= 0 ? 'down' : 'up';
+    }
+    const playerSprite = this.atlas.characters.player[dir][0];
+    ctx.save();
+    ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
+    ctx.rotate(pos.angle + this.tilt);
+    ctx.translate(0, -2); // middle bench inside the 20x36 hull
+    ctx.rotate(-(pos.angle + this.tilt));
+    ctx.scale(0.75, 0.75);
+
+    ctx.fillStyle = '#473d4a';
+    ctx.fillRect(-4, 3, 3, 3);
+    ctx.fillRect(1, 3, 3, 3);
+    ctx.fillStyle = '#302f43';
+    ctx.fillRect(-4, 5, 3, 1);
+    ctx.fillRect(1, 5, 3, 1);
+
+    ctx.drawImage(playerSprite, -playerSprite.width / 2, -playerSprite.height / 2 - 4);
+    ctx.restore();
+  }
+
+  _pathLen(pts) {
+    let l = 0;
+    for (let i = 1; i < pts.length; i++) {
+      l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    }
+    return l;
+  }
+
+  _stopHeading(idx) {
+    const pts = idx === 0 ? this.route : [...this.route].reverse();
+    return Math.atan2(-(pts[1].x - pts[0].x), pts[1].y - pts[0].y);
+  }
+
+  _getPosition() {
+    const pts = this.currentStop === 0 ? this.route : [...this.route].reverse();
+    let rem = this.distance;
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i].x - pts[i - 1].x;
+      const dy = pts[i].y - pts[i - 1].y;
+      const seg = Math.hypot(dx, dy);
+      if (rem <= seg) {
+        const t = seg === 0 ? 1 : rem / seg;
+        return {
+          x: pts[i - 1].x + dx * t,
+          y: pts[i - 1].y + dy * t,
+          dx,
+          dy,
+          angle: Math.atan2(-dx, dy),
+        };
+      }
+      rem -= seg;
+    }
+    const last = pts[pts.length - 1];
+    const prev = pts[pts.length - 2];
+    const dx = last.x - prev.x;
+    const dy = last.y - prev.y;
+    return { ...last, dx, dy, angle: this._stopHeading(1 - this.currentStop) };
+  }
+
+  _spawnWake(pos) {
+    // Stern local (0, -16) rotated by pos.angle => (16*sin(a), -16*cos(a))
+    const sx = Math.sin(pos.angle) * 16;
+    const sy = -Math.cos(pos.angle) * 16;
+    const count = Math.min(3, Math.ceil(this.speed / 22));
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * 8;
+      const px = pos.x + sx + Math.cos(pos.angle) * spread;
+      const py = pos.y + sy + Math.sin(pos.angle) * spread;
+      const svx = Math.sin(pos.angle) * (6 + Math.random() * 10) + (Math.random() - 0.5) * 10;
+      const svy = -Math.cos(pos.angle) * (6 + Math.random() * 10) + (Math.random() - 0.5) * 10;
+      const col = Math.random() > 0.45 ? '#ebfcff' : '#a8f2fa';
+      this.wakeParticles.push(
+        new WakeParticle(px, py, svx, svy, 0.45 + Math.random() * 0.4, 1 + Math.random() * 1.2, col, 0.7)
+      );
+    }
+  }
+
+  _spawnTrail(pos) {
+    if (this.trailRings.length > 0) {
+      const last = this.trailRings[this.trailRings.length - 1];
+      if (Math.hypot(pos.x - last.x, pos.y - last.y) < 12) return;
+    }
+    this.trailRings.push({
+      x: pos.x + Math.sin(pos.angle) * 14,
+      y: pos.y - Math.cos(pos.angle) * 14,
+      age: 0,
+      maxAge: 1.6,
+    });
+  }
+
+  _drawWake(ctx) {
+    for (const p of this.wakeParticles) p.draw(ctx);
+    ctx.globalAlpha = 1;
+  }
+
+  _drawTrail(ctx) {
+    for (const r of this.trailRings) {
+      const t = r.age / r.maxAge;
+      const a = (1 - t) * 0.42;
+      ctx.strokeStyle = `rgba(168,242,250,${a.toFixed(2)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(Math.round(r.x), Math.round(r.y), 2.5 + t * 9, 1.5 + t * 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  _finishRide() {
     this.currentStop = this.destinationStop;
     this.destinationStop = null;
     const stop = STOPS[this.currentStop];
     this.riding = false;
+    this.speed = 0;
     this.player.inBoat = false;
     this.player.x = stop.landing.x - this.player.w / 2;
     this.player.y = stop.landing.y - this.player.h / 2;
@@ -129,37 +357,11 @@ export class BoatSystem {
     this.boatObj.x = stop.boatX;
     this.boatObj.y = stop.boatY;
     this.boatObj.hidden = false;
-    this.boatObj.rotation = this.getStopHeading(this.currentStop);
+    this.boatObj.rotation = this._stopHeading(this.currentStop);
 
-    const onFinish = this.onFinish;
+    const cb = this.onFinish;
     this.player = null;
     this.onFinish = null;
-    if (onFinish) onFinish(stop);
-  }
-
-  render(ctx, time) {
-    if (!this.riding) return;
-    const pos = this.getPosition();
-    const boatSprite = this.atlas.props.launch;
-    const bob = drawHarborLaunch(ctx, boatSprite, pos.x, pos.y, time, pos.angle);
-
-    // Keep the passenger upright while anchoring their seat to the hull as the
-    // boat turns. The sprite's pointed bow is opposite its lower image edge.
-    const playerSprite = this.atlas.characters.player.up[0];
-    ctx.save();
-    ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
-    ctx.rotate(pos.angle);
-    ctx.translate(0, -35);
-    ctx.rotate(-pos.angle);
-    ctx.scale(0.72, 0.72);
-    // Tuck the legs forward so the rider reads as seated rather than standing.
-    ctx.fillStyle = '#473d4a';
-    ctx.fillRect(-4, 4, 3, 4);
-    ctx.fillRect(1, 4, 3, 4);
-    ctx.fillStyle = '#302f43';
-    ctx.fillRect(-4, 7, 3, 1);
-    ctx.fillRect(1, 7, 3, 1);
-    ctx.drawImage(playerSprite, -playerSprite.width / 2, -playerSprite.height / 2 - 2);
-    ctx.restore();
+    if (cb) cb(stop);
   }
 }

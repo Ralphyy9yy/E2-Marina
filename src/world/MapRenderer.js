@@ -1,4 +1,5 @@
 import { TILE, TILE_SIZE, isWaterTile, hash2 } from './mapData.js';
+import { drawHarborLaunch } from '../art/sprites.js';
 
 const T = TILE_SIZE;
 const FALLBACK = {
@@ -414,6 +415,15 @@ export class MapRenderer {
 
     for (const b of this.map.boats) {
       if (b.hidden) continue;
+      if (b.rideable && this.atlas.props.launch) {
+        list.push({
+          sortY: Math.round(b.y * T) + 14,
+          draw: () => {
+            drawHarborLaunch(ctx, this.atlas.props.launch, b.x * T, b.y * T, time, b.rotation || 0);
+          },
+        });
+        continue;
+      }
       const bx = Math.round(b.x * T);
       const isTrawler = b.kind === 'trawler';
       const bob = Math.round(Math.sin(time * 1.7 + b.x * 0.8) * 1.2);

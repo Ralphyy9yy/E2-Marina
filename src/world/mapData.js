@@ -97,8 +97,9 @@ export function createMarinaMap() {
   fillRect(22, 17, 24, 19, TILE.DOCK);   // east dock finger
   fillRect(19, 16, 21, 18, TILE.DOCK);   // boat dock
   fillRect(8, 15, 15, 17, TILE.DOCK);    // fishing pier
-  fillRect(8, 17, 13, 23, TILE.DOCK);
-  fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
+    fillRect(8, 17, 13, 23, TILE.DOCK);
+    fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
+    fillRect(11, 26, 12, 26, TILE.DOCK);   // Lost Palm Isle east pier
 
   // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
@@ -193,7 +194,7 @@ export function createMarinaMap() {
   ];
 
   const boats = [
-    { id: 'boat_ride', x: 20.5, y: 19.8, rideable: true, kind: 'boat' },
+    { id: 'boat_ride', x: 20.5, y: 20.1, rideable: true, kind: 'boat' },
     { id: 'boat_fishing', x: 15.5, y: 20.2, rideable: false, kind: 'boat' },
     { id: 'boat_east', x: 31.5, y: 15.0, rideable: false, kind: 'boat' },
     { id: 'trawler_south', x: 15.5, y: 28.0, rideable: false, kind: 'trawler' },

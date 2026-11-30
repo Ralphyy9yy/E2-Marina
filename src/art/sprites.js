@@ -763,40 +763,74 @@ function buildFishSprite(colorMain, colorDark) {
 }
 
 function buildHarborLaunchSprite() {
-  const { c, ctx } = makeCanvas(28, 52);
-  // Pointed wooden harbor launch (bow at bottom, stern at top)
-  for (let y = 4; y < 48; y++) {
-    let halfW = 10;
-    if (y > 32) {
-      halfW = Math.max(2, Math.round(10 * (1 - (y - 32) / 16)));
-    } else if (y < 8) {
-      halfW = Math.max(7, 7 + (y - 4));
+  const { c, ctx } = makeCanvas(20, 36);
+  // Pointed wooden harbor launch (bow at bottom y=33, squared stern at top y=3)
+  for (let y = 3; y < 34; y++) {
+    let halfW = 7;
+    if (y > 22) {
+      halfW = Math.max(1, Math.round(7 * (1 - (y - 22) / 12)));
+    } else if (y < 6) {
+      halfW = Math.max(5, 5 + Math.floor((y - 3) * 0.7));
     }
-    const left = 14 - halfW;
+    const left = 10 - halfW;
     const width = halfW * 2;
     px(ctx, left - 1, y, P.woodOutline, width + 2, 1);
-    px(ctx, left, y, P.woodMid, width, 1);
-    px(ctx, left + 1, y, P.woodLight, Math.max(1, width - 2), 1);
+    const band = y % 5 < 2 ? P.woodLight : y % 5 < 4 ? P.woodMid : P.woodDark;
+    px(ctx, left, y, band, width, 1);
+    px(ctx, left + 1, y, P.woodHighlight, Math.max(1, Math.min(2, width - 2)), 1);
   }
-  // Inner deck & wooden benches
-  px(ctx, 7, 9, P.woodDark, 14, 28);
-  px(ctx, 8, 12, P.woodHighlight, 12, 3);
-  px(ctx, 8, 22, P.woodHighlight, 12, 3);
-  px(ctx, 8, 31, P.woodHighlight, 12, 3);
+  // Gunwale rails
+  for (let y = 4; y < 31; y++) {
+    let halfW = 7;
+    if (y > 22) halfW = Math.max(1, Math.round(7 * (1 - (y - 22) / 12)));
+    else if (y < 6) halfW = Math.max(5, 5 + Math.floor((y - 3) * 0.7));
+    px(ctx, 10 - halfW, y, P.woodOutline, 1, 1);
+    px(ctx, 10 + halfW - 1, y, P.woodOutline, 1, 1);
+  }
+  // Inner deck floor
+  px(ctx, 5, 6, P.woodDark, 10, 19);
+  // Wooden cross-benches (bow, mid, stern)
+  px(ctx, 5, 9, P.woodHighlight, 10, 2);
+  px(ctx, 5, 16, P.woodHighlight, 10, 2);
+  px(ctx, 5, 23, P.woodHighlight, 10, 2);
+  // Stern transom & small outboard/rudder
+  px(ctx, 4, 3, P.woodOutline, 12, 2);
+  px(ctx, 5, 3, P.woodMid, 10, 1);
+  px(ctx, 9, 1, P.rockOutline, 2, 3);
+  px(ctx, 9, 1, P.rockLight, 2, 1);
+  // Bow tip reinforcement
+  px(ctx, 9, 32, P.woodOutline, 2, 2);
+  // Red waterline trim on starboard
+  for (let y = 6; y < 28; y++) {
+    let halfW = 7;
+    if (y > 22) halfW = Math.max(1, Math.round(7 * (1 - (y - 22) / 12)));
+    const right = 10 + halfW;
+    if (right < 19) px(ctx, right, y, P.roofRed, 1, 1);
+  }
   return c;
 }
 
 export function drawHarborLaunch(ctx, sprite, x, y, time, angle = 0) {
-  const bob = Math.sin(time * 3) * 1.5;
+  // Gentle ocean swell bob — two overlapping sine waves for realism
+  const bob = Math.sin(time * 2.4) * 2.0 + Math.sin(time * 4.1 + 0.7) * 0.6;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y + bob));
   ctx.rotate(angle);
-  // Subtle wake ripple
-  ctx.strokeStyle = 'rgba(168, 242, 250, 0.55)';
+
+  // Hull shadow on water
+  ctx.fillStyle = 'rgba(8,22,36,0.20)';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, sprite.width * 0.44, sprite.height * 0.42, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Idle water ring (gentle expanding ripple when docked)
+  const ph = (time * 0.5) % 1;
+  ctx.strokeStyle = `rgba(168,242,250,${(0.4 * (1 - ph)).toFixed(2)})`;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.ellipse(0, 0, sprite.width * 0.52, sprite.height * 0.48, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, sprite.width * (0.4 + ph * 0.15), sprite.height * (0.38 + ph * 0.1), 0, 0, Math.PI * 2);
   ctx.stroke();
+
   ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
   ctx.restore();
   return bob;
