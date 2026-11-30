@@ -871,6 +871,7 @@ async function loadCharacterSheet(path) {
   try {
     await image.decode();
   } catch {
+    console.warn(`Could not load character sprite sheet: ${path}`);
     return null;
   }
   const directions = { down: 0, left: 1, right: 2, up: 3 };
@@ -901,13 +902,17 @@ export async function createSpriteAtlas() {
     }
   }
   const newCharacters = {
+    player: 'player',
     fisherman: 'barnaby',
+    keeper: 'clara',
+    explorer: 'pip',
     islander: 'tala',
     islandFisher: 'mako',
     gardener: 'neri',
   };
   await Promise.all(Object.entries(newCharacters).map(async ([role, filename]) => {
-    const sheet = await loadCharacterSheet(`assets/characters/${filename}.png`);
+    const path = new URL(`../../assets/characters/${filename}.png`, import.meta.url).href;
+    const sheet = await loadCharacterSheet(path);
     if (sheet) characters[role] = sheet;
   }));
 
