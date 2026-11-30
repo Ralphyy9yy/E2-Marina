@@ -899,14 +899,93 @@ async function loadCharacterSheet(path) {
   const frames = {};
   const frameW = 32;
   const frameH = 40;
+  // The generated sheets have generous, uneven transparent margins. Find the
+  // gaps between poses so a grid line cannot clip a hat or a walking foot.
+  const sheet = document.createElement('canvas');
+  sheet.width = image.naturalWidth;
+  sheet.height = image.naturalHeight;
+  const sheetCtx = sheet.getContext('2d', { willReadFrequently: true });
+  sheetCtx.drawImage(image, 0, 0);
+  const pixels = sheetCtx.getImageData(0, 0, sheet.width, sheet.height).data;
+  const occupiedX = new Uint8Array(sheet.width);
+  const occupiedY = new Uint8Array(sheet.height);
+  for (let y = 0; y < sheet.height; y++) {
+    for (let x = 0; x < sheet.width; x++) {
+      if (pixels[(y * sheet.width + x) * 4 + 3] > 128) {
+        occupiedX[x] = 1;
+        occupiedY[y] = 1;
+      }
+    }
+  }
+  const cuts = (occupied, length) => {
+    const result = [0];
+    for (let i = 1; i < 4; i++) {
+      const expected = Math.round(i * length / 4);
+      const radius = Math.round(length / 16);
+      let best = expected;
+      let widest = 0;
+      for (let pos = Math.max(1, expected - radius); pos < Math.min(length - 1, expected + radius);) {
+        if (occupied[pos]) { pos++; continue; }
+        const start = pos;
+        while (pos < length && !occupied[pos]) pos++;
+        const end = pos;
+        if (end - start > widest) {
+          widest = end - start;
+          best = Math.round((start + end) / 2);
+        }
+      }
+      result.push(best);
+    }
+    return [...result, length];
+  };
+  const xCuts = cuts(occupiedX, sheet.width);
+  const yCuts = cuts(occupiedY, sheet.height);
+  const poses = [];
+  let maxWidth = 0;
+  let maxHeight = 0;
+  for (let row = 0; row < 4; row++) {
+    poses[row] = [];
+    for (let column = 0; column < 4; column++) {
+      let minX = xCuts[column + 1];
+      let minY = yCuts[row + 1];
+      let maxX = xCuts[column] - 1;
+      let maxY = yCuts[row] - 1;
+      for (let y = yCuts[row]; y < yCuts[row + 1]; y++) {
+        for (let x = xCuts[column]; x < xCuts[column + 1]; x++) {
+          if (pixels[(y * sheet.width + x) * 4 + 3] <= 128) continue;
+          minX = Math.min(minX, x);
+          minY = Math.min(minY, y);
+          maxX = Math.max(maxX, x);
+          maxY = Math.max(maxY, y);
+        }
+      }
+      if (maxX < minX || maxY < minY) {
+        poses[row][column] = null;
+        continue;
+      }
+      const pose = {
+        x: Math.max(xCuts[column], minX - 1),
+        y: Math.max(yCuts[row], minY - 1),
+        right: Math.min(xCuts[column + 1], maxX + 2),
+        bottom: Math.min(yCuts[row + 1], maxY + 2),
+      };
+      maxWidth = Math.max(maxWidth, pose.right - pose.x);
+      maxHeight = Math.max(maxHeight, pose.bottom - pose.y);
+      poses[row][column] = pose;
+    }
+  }
+  const scale = Math.min((frameW - 2) / maxWidth, (frameH - 2) / maxHeight);
   for (const [direction, row] of Object.entries(directions)) {
     frames[direction] = [0, 1, 2, 3].map((column) => {
-      const sourceX = Math.round(column * image.naturalWidth / 4);
-      const sourceY = Math.round(row * image.naturalHeight / 4);
-      const sourceW = Math.round((column + 1) * image.naturalWidth / 4) - sourceX;
-      const sourceH = Math.round((row + 1) * image.naturalHeight / 4) - sourceY;
       const { c, ctx } = makeCanvas(frameW, frameH);
-      ctx.drawImage(image, sourceX, sourceY, sourceW, sourceH, 0, 0, frameW, frameH);
+      const pose = poses[row][column];
+      if (!pose) return c;
+      const sourceW = pose.right - pose.x;
+      const sourceH = pose.bottom - pose.y;
+      const destW = Math.round(sourceW * scale);
+      const destH = Math.round(sourceH * scale);
+      ctx.drawImage(image, pose.x, pose.y, sourceW, sourceH,
+        Math.round((frameW - destW) / 2), frameH - 1 - destH, destW, destH);
       return c;
     });
   }
