@@ -471,7 +471,7 @@ function buildInteractables() {
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
       label: 'Board & Sail',
-      range: 96,
+      range: 160,
       priority: 100,
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
@@ -632,8 +632,7 @@ function tick(now) {
   );
   contextAction.classList.toggle('hidden', !actionVisible);
   if (actionVisible) {
-    const actionKey = mobileControls.isTouchDevice ? 'A' : 'E';
-    contextAction.textContent = `${actionTarget.label}  [${actionKey}]`;
+    contextAction.textContent = `${actionTarget.label}  [E / A]`;
   }
 
   // Render

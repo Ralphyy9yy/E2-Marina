@@ -214,7 +214,7 @@ body {
 #context-action {
   position: absolute;
   left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  bottom: max(82px, calc(env(safe-area-inset-bottom, 0px) + 72px));
   transform: translateX(-50%);
   z-index: 28;
   max-width: min(88vw, 420px);
