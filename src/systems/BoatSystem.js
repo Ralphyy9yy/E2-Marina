@@ -1,4 +1,5 @@
 import { TILE_SIZE } from '../world/mapData.js';
+import { boatDirectionIndex } from '../art/sprites.js';
 
 const STOPS = [
   {
@@ -329,7 +330,8 @@ export class BoatSystem {
     if (!this.riding) return;
 
     const pos = this._getPosition();
-    const boatSprite = this.atlas.props.launch;
+    const boatAngle = pos.angle + this.tilt;
+    const boatSprite = this.atlas.props.launchDirections[boatDirectionIndex(boatAngle)];
 
     const swell = Math.sin(time * 2.4) * 1.6;
     const engine = Math.sin(time * 12) * 0.35 * (this.speed / this.maxSpeed);
@@ -337,12 +339,12 @@ export class BoatSystem {
 
     ctx.save();
     ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
-    ctx.rotate(pos.angle + this.tilt);
+    ctx.rotate(boatAngle);
 
     // Underwater hull shadow
     ctx.fillStyle = 'rgba(8,22,36,0.22)';
     ctx.beginPath();
-    ctx.ellipse(0, 2, boatSprite.width * 0.44, boatSprite.height * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 2, 20 * 0.44, 36 * 0.42, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Bow wave V-spray at front (+Y is bow)
@@ -351,10 +353,10 @@ export class BoatSystem {
       ctx.strokeStyle = `rgba(235,252,255,${(0.65 * intensity).toFixed(2)})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(0, boatSprite.height * 0.44);
-      ctx.lineTo(-boatSprite.width * 0.48 * intensity, boatSprite.height * 0.56);
-      ctx.moveTo(0, boatSprite.height * 0.44);
-      ctx.lineTo(boatSprite.width * 0.48 * intensity, boatSprite.height * 0.56);
+      ctx.moveTo(0, 36 * 0.44);
+      ctx.lineTo(-20 * 0.48 * intensity, 36 * 0.56);
+      ctx.moveTo(0, 36 * 0.44);
+      ctx.lineTo(20 * 0.48 * intensity, 36 * 0.56);
       ctx.stroke();
     }
 
@@ -363,11 +365,14 @@ export class BoatSystem {
     ctx.strokeStyle = `rgba(168,242,250,${(0.45 * (1 - wakePh)).toFixed(2)})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.ellipse(0, -boatSprite.height * 0.42, 3 + wakePh * 8, 1.5 + wakePh * 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -36 * 0.42, 3 + wakePh * 8, 1.5 + wakePh * 3, 0, 0, Math.PI * 2);
     ctx.stroke();
-
-    ctx.drawImage(boatSprite, -boatSprite.width / 2, -boatSprite.height / 2);
     ctx.restore();
+    ctx.drawImage(
+      boatSprite,
+      Math.round(pos.x - boatSprite.width / 2),
+      Math.round(pos.y + bob - boatSprite.height / 2)
+    );
 
     // Seated player inside the boat on the middle/aft bench
     let dir = 'down';

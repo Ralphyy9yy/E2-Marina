@@ -1,5 +1,5 @@
 import { TILE, TILE_SIZE, isWaterTile, hash2 } from './mapData.js';
-import { drawHarborLaunch } from '../art/sprites.js';
+import { boatDirectionIndex, drawHarborLaunch } from '../art/sprites.js';
 
 const T = TILE_SIZE;
 const FALLBACK = {
@@ -432,11 +432,11 @@ export class MapRenderer {
 
     for (const b of this.map.boats) {
       if (b.hidden) continue;
-      if (b.rideable && this.atlas.props.launch) {
+      if (b.rideable && this.atlas.props.launchDirections) {
         list.push({
           sortY: Math.round(b.y * T) + 14,
           draw: () => {
-            drawHarborLaunch(ctx, this.atlas.props.launch, b.x * T, b.y * T, time, b.rotation || 0);
+            drawHarborLaunch(ctx, this.atlas.props.launchDirections, b.x * T, b.y * T, time, b.rotation || 0);
           },
         });
         continue;
@@ -448,10 +448,11 @@ export class MapRenderer {
       const waterScale = sailScale / 0.75;
       const bob = Math.round(b.bob ?? Math.sin(time * 1.7 + b.x * 0.8) * 1.2);
       const by = Math.round(b.y * T) + bob;
+      const direction = isSailboat ? boatDirectionIndex(b.rotation || 0) : 0;
       const sprite = isTrawler
         ? this.atlas.props.trawler[boatFrame]
         : isSailboat
-          ? this.atlas.props.sailboat[boatFrame]
+          ? this.atlas.props.sailboatDirections[boatFrame][direction]
           : this.atlas.props.boat[boatFrame];
       list.push({
         sortY: Math.round(b.y * T) + 16,
@@ -459,7 +460,7 @@ export class MapRenderer {
           // Hull shadow + wake ring on the water
           ctx.fillStyle = 'rgba(8,22,36,0.28)';
           ctx.beginPath();
-          const boatAngle = isSailboat ? (b.rotation || 0) : 0;
+          const boatAngle = isSailboat ? direction * Math.PI / 4 : 0;
           // Top-down hull and its water contact share the same center and angle.
           const waterlineX = bx;
           const waterlineY = isSailboat ? by : by + Math.floor(sprite.height / 2) - 1;
@@ -475,7 +476,6 @@ export class MapRenderer {
           if (isSailboat) {
             ctx.save();
             ctx.translate(bx, by);
-            ctx.rotate(boatAngle);
             ctx.scale(sailScale, sailScale);
             ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
             ctx.restore();

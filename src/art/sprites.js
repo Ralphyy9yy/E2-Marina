@@ -839,17 +839,39 @@ function buildHarborLaunchSprite() {
   return c;
 }
 
-export function drawHarborLaunch(ctx, sprite, x, y, time, angle = 0) {
+export function boatDirectionIndex(angle = 0) {
+  return ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+}
+
+function buildDirectionalBoatSprites(sprite) {
+  return Array.from({ length: 8 }, (_, direction) => {
+    const angle = direction * Math.PI / 4;
+    const cos = Math.abs(Math.cos(angle));
+    const sin = Math.abs(Math.sin(angle));
+    const width = Math.ceil((sprite.width * cos + sprite.height * sin + 2) / 2) * 2;
+    const height = Math.ceil((sprite.height * cos + sprite.width * sin + 2) / 2) * 2;
+    const { c, ctx } = makeCanvas(width, height);
+    ctx.translate(width / 2, height / 2);
+    ctx.rotate(angle);
+    ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+    return c;
+  });
+}
+
+export function drawHarborLaunch(ctx, sprites, x, y, time, angle = 0) {
   // Gentle ocean swell bob — two overlapping sine waves for realism
   const bob = Math.sin(time * 2.4) * 2.0 + Math.sin(time * 4.1 + 0.7) * 0.6;
+  const sprite = sprites[boatDirectionIndex(angle)];
+  const cx = Math.round(x);
+  const cy = Math.round(y + bob);
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(y + bob));
+  ctx.translate(cx, cy);
   ctx.rotate(angle);
 
   // Hull shadow on water
   ctx.fillStyle = 'rgba(8,22,36,0.20)';
   ctx.beginPath();
-  ctx.ellipse(0, 2, sprite.width * 0.44, sprite.height * 0.42, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 2, 20 * 0.44, 36 * 0.42, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Idle water ring (gentle expanding ripple when docked)
@@ -857,11 +879,10 @@ export function drawHarborLaunch(ctx, sprite, x, y, time, angle = 0) {
   ctx.strokeStyle = `rgba(168,242,250,${(0.4 * (1 - ph)).toFixed(2)})`;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.ellipse(0, 0, sprite.width * (0.4 + ph * 0.15), sprite.height * (0.38 + ph * 0.1), 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 20 * (0.4 + ph * 0.15), 36 * (0.38 + ph * 0.1), 0, 0, Math.PI * 2);
   ctx.stroke();
-
-  ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
   ctx.restore();
+  ctx.drawImage(sprite, cx - sprite.width / 2, cy - sprite.height / 2);
   return bob;
 }
 
@@ -920,6 +941,9 @@ export async function createSpriteAtlas() {
     if (sheet) characters[role] = sheet;
   }));
 
+  const sailboatFrames = [buildSailboatSprite(0), buildSailboatSprite(1)];
+  const launchSprite = buildHarborLaunchSprite();
+
   return {
     tiles: {
       waterDeep: [0, 1, 2, 3].map((f) => buildWaterTile(f, false)),
@@ -949,9 +973,11 @@ export async function createSpriteAtlas() {
       tree: buildTreeSprite(),
       palm: [buildPalmSprite(0), buildPalmSprite(1)],
       boat: [buildBoatSprite(0), buildBoatSprite(1)],
-      sailboat: [buildSailboatSprite(0), buildSailboatSprite(1)],
+      sailboat: sailboatFrames,
+      sailboatDirections: sailboatFrames.map(buildDirectionalBoatSprites),
       shipwreck: [buildShipwreckSprite(0), buildShipwreckSprite(1)],
-      launch: buildHarborLaunchSprite(),
+      launch: launchSprite,
+      launchDirections: buildDirectionalBoatSprites(launchSprite),
       trawler: [buildTrawlerSprite(0), buildTrawlerSprite(1)],
       lighthouse: [buildLighthouseSprite(false), buildLighthouseSprite(true)],
       cottageRed: buildCottageSprite('red'),
