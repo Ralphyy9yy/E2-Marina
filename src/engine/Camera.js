@@ -44,6 +44,9 @@ export class Camera {
       const lerp = 1 - Math.exp(-10 * dt);
       this.x += (desiredX - this.x) * lerp;
       this.y += (desiredY - this.y) * lerp;
+      // Snap to pixel grid so sprite draws never land on sub-pixel positions
+      this.x = Math.round(this.x * this.scale) / this.scale;
+      this.y = Math.round(this.y * this.scale) / this.scale;
     }
   }
 }

@@ -707,8 +707,10 @@ function tick(now) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
+  ctx.imageSmoothingEnabled = false;  // force crisp pixels every frame
   ctx.scale(camera.scale, camera.scale);
   ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  ctx.imageSmoothingEnabled = false;  // reset again after transform (browser quirk)
 
   mapRenderer.renderGround(ctx, camera, elapsed);
 

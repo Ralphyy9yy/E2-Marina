@@ -162,70 +162,164 @@ function buildBridgeTile() {
 }
 
 function buildCharacterSprite(role, dir, step) {
-  const { c, ctx } = makeCanvas(18, 26);
+  // 20×28 canvas: 2px larger each axis gives much sharper pixels at 3× scale
+  const { c, ctx } = makeCanvas(20, 28);
+  ctx.imageSmoothingEnabled = false;
+
   const looks = {
-    player: { coat: '#2874b5', shade: '#174b78', trim: '#f4d08a', hair: '#50301f', hat: '#bd4136', hatLight: '#e86654', skin: '#f5bd93', pants: '#30364b', boots: '#4b2c20' },
-    fisherman: { coat: '#d2a33b', shade: '#896424', trim: '#f7dc82', hair: '#e4e6da', hat: '#94733c', hatLight: '#e1c880', skin: '#d7a47e', pants: '#536076', boots: '#4b3427', beard: true, brim: true },
-    keeper: { coat: '#e2d8c1', shade: '#9a8b72', trim: '#345c78', hair: '#573527', hat: '#285576', hatLight: '#5b9ab8', skin: '#dca77f', pants: '#34516b', boots: '#37313a' },
-    explorer: { coat: '#4d945b', shade: '#2f6541', trim: '#d9b26c', hair: '#e3b94f', skin: '#f0c89a', pants: '#756046', boots: '#543625', backpack: true },
-    islander: { coat: '#cf7056', shade: '#8c433d', trim: '#f2c78d', hair: '#312323', skin: '#bb805f', pants: '#7a6049', boots: '#4f3025' },
-    islandFisher: { coat: '#438f87', shade: '#27625f', trim: '#e8c577', hair: '#262b2b', hat: '#bf9c5b', hatLight: '#f0d795', skin: '#a96f51', pants: '#4e5c57', boots: '#493127', brim: true },
-    gardener: { coat: '#a16caa', shade: '#65466f', trim: '#7db969', hair: '#473424', skin: '#bc815e', pants: '#5b6744', boots: '#4d372d', apron: true },
+    player:      { coat: '#2874b5', shade: '#174b78', trim: '#f4d08a', hair: '#50301f', hat: '#bd4136', hatLight: '#e86654', skin: '#f5bd93', skinShadow: '#d4845a', pants: '#2c3346', boots: '#3a2016' },
+    fisherman:   { coat: '#d2a33b', shade: '#896424', trim: '#f7dc82', hair: '#dfe2d6', hat: '#94733c', hatLight: '#e1c880', skin: '#d7a47e', skinShadow: '#b97d58', pants: '#4c5a6e', boots: '#3e2a1f', beard: true, brim: true },
+    keeper:      { coat: '#e2d8c1', shade: '#9a8b72', trim: '#345c78', hair: '#573527', hat: '#285576', hatLight: '#5b9ab8', skin: '#dca77f', skinShadow: '#bc7e57', pants: '#2e4a62', boots: '#2c2730' },
+    explorer:    { coat: '#4d945b', shade: '#2f6541', trim: '#d9b26c', hair: '#e3b94f', skin: '#f0c89a', skinShadow: '#ce9a6e', pants: '#6b5438', boots: '#3e2616', backpack: true },
+    islander:    { coat: '#cf7056', shade: '#8c433d', trim: '#f2c78d', hair: '#312323', skin: '#bb805f', skinShadow: '#97623e', pants: '#6e5641', boots: '#3e2418' },
+    islandFisher:{ coat: '#438f87', shade: '#27625f', trim: '#e8c577', hair: '#262b2b', hat: '#bf9c5b', hatLight: '#f0d795', skin: '#a96f51', skinShadow: '#8b5438', pants: '#3e5050', boots: '#3a2820', brim: true },
+    gardener:    { coat: '#a16caa', shade: '#65466f', trim: '#7db969', hair: '#473424', skin: '#bc815e', skinShadow: '#98613e', pants: '#4e5e38', boots: '#3c2c20', apron: true },
   };
   const look = looks[role] || looks.explorer;
-  const bounce = step === 1 || step === 2 ? -1 : 0;
-  const stride = step === 1 ? -2 : step === 2 ? 2 : 0;
+
+  const bounce = (step === 1 || step === 2) ? -1 : 0;
   const facingSide = dir === 'left' || dir === 'right';
-  // Shadow stays on the ground while the feet take alternating steps.
-  px(ctx, 4, 23, 'rgba(16,25,32,0.28)', 10, 2);
-  px(ctx, 5 + (facingSide ? stride : 0), 18, look.pants, 4, 5);
-  px(ctx, 10 - (facingSide ? stride : 0), 18, look.pants, 4, 5);
-  px(ctx, 5 + (facingSide ? stride : 0), 22, look.boots, 4, 2);
-  px(ctx, 10 - (facingSide ? stride : 0), 22, look.boots, 4, 2);
-  if (!facingSide) {
-    px(ctx, 5, 22 + (step === 1 ? -1 : 0), look.boots, 4, 2);
-    px(ctx, 10, 22 + (step === 2 ? -1 : 0), look.boots, 4, 2);
-  }
-  // Coat, sleeves and contrasting collar retain readable silhouettes at 1x.
-  px(ctx, 4, 11 + bounce, P.outline, 10, 9);
-  px(ctx, 5, 12 + bounce, look.coat, 8, 6);
-  px(ctx, 5, 17 + bounce, look.shade, 8, 2);
-  px(ctx, 7, 11 + bounce, look.trim, 4, 2);
-  if (look.apron) px(ctx, 8, 14 + bounce, look.trim, 3, 5);
-  if (look.backpack && dir === 'up') px(ctx, 6, 12 + bounce, '#8f6540', 7, 7);
-  const swing = step === 1 ? 1 : step === 2 ? -1 : 0;
-  for (const [x, armY] of [[2, 12 + bounce + swing], [14, 12 + bounce - swing]]) {
-    px(ctx, x, armY, P.outline, 2, 6);
-    px(ctx, x, armY + 1, look.shade, 2, 3);
-    px(ctx, x, armY + 4, look.skin, 2, 2);
-  }
-  // Head shading, hair and direction-specific eyes.
-  px(ctx, 4, 3 + bounce, P.outline, 10, 9);
-  px(ctx, 5, 4 + bounce, look.skin, 8, 7);
-  px(ctx, 5, 10 + bounce, '#9b654d', 8, 1);
-  if (dir === 'up') {
-    px(ctx, 5, 4 + bounce, look.hair, 8, 7);
-    px(ctx, 6, 5 + bounce, '#684631', 2, 4);
-  } else if (dir === 'down') {
-    px(ctx, 5, 4 + bounce, look.hair, 8, 2);
-    px(ctx, 6, 8 + bounce, P.outline, 1, 1);
-    px(ctx, 11, 8 + bounce, P.outline, 1, 1);
-    px(ctx, 8, 10 + bounce, '#8c5046', 2, 1);
+
+  // ── Ground shadow ──
+  px(ctx, 5, 25, 'rgba(10,20,30,0.30)', 10, 2);
+
+  // ── Legs & boots (clear L/R stagger front-view, stride side-view) ──
+  if (facingSide) {
+    const ofs = step === 1 ? -2 : step === 2 ? 2 : 0;
+    // back leg
+    px(ctx, 7 - ofs, 19, look.pants, 4, 5);
+    px(ctx, 7 - ofs, 23, look.boots, 4, 2);
+    // front leg (drawn on top)
+    px(ctx, 7 + ofs, 19, look.pants, 4, 5);
+    px(ctx, 7 + ofs, 24, look.boots, 5, 2);
+    px(ctx, 7 + ofs, 23, look.boots, 4, 1);
   } else {
-    px(ctx, dir === 'left' ? 9 : 5, 4 + bounce, look.hair, 4, 5);
-    px(ctx, dir === 'left' ? 6 : 11, 8 + bounce, P.outline, 1, 1);
+    const leftY  = step === 1 ? -1 : 0;
+    const rightY = step === 2 ? -1 : 0;
+    // left leg
+    px(ctx, 5, 19 + leftY, look.pants, 4, 5);
+    px(ctx, 5, 24 + leftY, look.boots, 5, 2);
+    // right leg
+    px(ctx, 11, 19 + rightY, look.pants, 4, 5);
+    px(ctx, 11, 24 + rightY, look.boots, 5, 2);
+    // trouser stripe detail
+    px(ctx, 6, 20 + leftY, look.shade, 1, 4);
+    px(ctx, 12, 20 + rightY, look.shade, 1, 4);
   }
-  if (look.beard && dir !== 'up') px(ctx, dir === 'left' ? 5 : 7, 10 + bounce, look.hair, 6, 2);
+
+  // ── Torso / coat ──
+  px(ctx, 4, 12 + bounce, P.outline, 12, 8);
+  px(ctx, 5, 13 + bounce, look.coat, 10, 7);
+  px(ctx, 5, 18 + bounce, look.shade, 10, 2);
+  // collar trim
+  px(ctx, 8, 12 + bounce, look.trim, 4, 2);
+  px(ctx, 8, 13 + bounce, look.trim, 4, 1);
+  // button detail (front-facing only)
+  if (dir === 'down') {
+    px(ctx, 9, 15 + bounce, look.trim, 2, 1);
+    px(ctx, 9, 17 + bounce, look.trim, 2, 1);
+  }
+  if (look.apron) {
+    px(ctx, 7, 14 + bounce, look.trim, 6, 6);
+    px(ctx, 7, 14 + bounce, look.coat, 1, 6);
+    px(ctx, 13, 14 + bounce, look.coat, 1, 6);
+  }
+  // backpack (back view)
+  if (look.backpack && dir === 'up') {
+    px(ctx, 5, 13 + bounce, '#7a5530', 10, 7);
+    px(ctx, 6, 14 + bounce, '#a07044', 8, 5);
+  }
+
+  // ── Arms (swing with step) ──
+  const swing = step === 1 ? 1 : step === 2 ? -1 : 0;
+  if (facingSide) {
+    // only show one arm in profile
+    const ax = dir === 'right' ? 15 : 2;
+    px(ctx, ax, 13 + bounce + swing, P.outline, 2, 6);
+    px(ctx, ax, 14 + bounce + swing, look.shade, 2, 3);
+    px(ctx, ax, 17 + bounce + swing, look.skin, 2, 2);
+  } else {
+    for (const [ax, sw] of [[2, swing], [16, -swing]]) {
+      px(ctx, ax, 13 + bounce + sw, P.outline, 2, 7);
+      px(ctx, ax, 14 + bounce + sw, look.shade, 2, 4);
+      px(ctx, ax, 18 + bounce + sw, look.skin, 2, 2);
+      px(ctx, ax, 17 + bounce + sw, look.skinShadow || look.skin, 2, 1);
+    }
+  }
+  // interact pose — stretched arm
+  if (step === 3) {
+    const hx = dir === 'left' ? 1 : dir === 'right' ? 17 : 17;
+    px(ctx, hx, 13 + bounce, look.skin, 2, 3);
+  }
+
+  // ── Head ──
+  px(ctx, 4, 3 + bounce, P.outline, 12, 10);
+  px(ctx, 5, 4 + bounce, look.skin, 10, 8);
+  // chin/jaw shadow
+  px(ctx, 5, 11 + bounce, look.skinShadow || look.skin, 10, 1);
+  // cheek highlight (front view)
+  if (dir === 'down' || dir === 'up') {
+    px(ctx, 5, 5 + bounce, look.skin, 2, 2);
+    px(ctx, 13, 5 + bounce, look.skin, 2, 2);
+  }
+
+  // ── Hair ──
+  if (dir === 'up') {
+    px(ctx, 5, 4 + bounce, look.hair, 10, 8);
+    px(ctx, 6, 5 + bounce, '#50301f', 2, 5);
+    px(ctx, 10, 5 + bounce, '#50301f', 2, 5);
+  } else if (dir === 'down') {
+    px(ctx, 5, 4 + bounce, look.hair, 10, 3);
+    // eyes — 2 px wide each, clear separation
+    px(ctx, 6, 9 + bounce, P.outline, 2, 2);
+    px(ctx, 12, 9 + bounce, P.outline, 2, 2);
+    px(ctx, 7, 9 + bounce, '#ffffff', 1, 1);
+    px(ctx, 13, 9 + bounce, '#ffffff', 1, 1);
+    // mouth
+    px(ctx, 9, 11 + bounce, look.skinShadow || '#c27060', 2, 1);
+  } else if (dir === 'left') {
+    px(ctx, 10, 4 + bounce, look.hair, 5, 7);
+    // visible eye
+    px(ctx, 6, 9 + bounce, P.outline, 2, 2);
+    px(ctx, 7, 9 + bounce, '#ffffff', 1, 1);
+    // nostril + lip
+    px(ctx, 5, 10 + bounce, look.skinShadow || '#b87060', 1, 1);
+    px(ctx, 5, 11 + bounce, '#c08070', 2, 1);
+  } else { // right
+    px(ctx, 5, 4 + bounce, look.hair, 5, 7);
+    px(ctx, 12, 9 + bounce, P.outline, 2, 2);
+    px(ctx, 12, 9 + bounce, '#ffffff', 1, 1);
+    px(ctx, 14, 10 + bounce, look.skinShadow || '#b87060', 1, 1);
+    px(ctx, 13, 11 + bounce, '#c08070', 2, 1);
+  }
+
+  // ── Beard ──
+  if (look.beard && dir !== 'up') {
+    const bx = dir === 'left' ? 5 : dir === 'right' ? 8 : 6;
+    const bw = dir === 'down' ? 8 : 6;
+    px(ctx, bx, 11 + bounce, look.hair, bw, 3);
+    px(ctx, bx + 1, 12 + bounce, '#aaabb0', bw - 2, 1);
+  }
+
+  // ── Hat / cap ──
   if (look.hat) {
-    px(ctx, 4, 1 + bounce, P.outline, 10, 4);
-    px(ctx, 5, 1 + bounce, look.hat, 8, 3);
-    px(ctx, 6, 1 + bounce, look.hatLight, 5, 1);
-    if (look.brim) px(ctx, 2, 4 + bounce, look.hat, 14, 2);
-    else if (dir === 'down') px(ctx, 5, 4 + bounce, look.hat, 8, 1);
-    else if (dir === 'left') px(ctx, 2, 4 + bounce, look.hat, 4, 1);
-    else if (dir === 'right') px(ctx, 12, 4 + bounce, look.hat, 4, 1);
+    px(ctx, 3, 1 + bounce, P.outline, 14, 4);
+    px(ctx, 4, 1 + bounce, look.hat, 12, 3);
+    px(ctx, 5, 1 + bounce, look.hatLight, 7, 1);
+    px(ctx, 5, 2 + bounce, look.hatLight, 3, 1);
+    if (look.brim) {
+      // wide brim fisherman hat
+      px(ctx, 1, 4 + bounce, look.hat, 18, 2);
+      px(ctx, 1, 4 + bounce, P.outline, 18, 1);
+      px(ctx, 2, 5 + bounce, look.shade, 16, 1);
+    } else {
+      // cap brim direction
+      if (dir === 'down')  px(ctx, 4, 4 + bounce, look.hat, 12, 2);
+      if (dir === 'left')  px(ctx, 2, 4 + bounce, look.hat, 5, 2);
+      if (dir === 'right') px(ctx, 13, 4 + bounce, look.hat, 5, 2);
+    }
   }
-  if (step === 3) px(ctx, dir === 'left' ? 1 : 15, 10 + bounce, look.skin, 2, 3);
+
   return c;
 }
 
