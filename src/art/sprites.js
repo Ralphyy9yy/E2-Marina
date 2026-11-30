@@ -991,8 +991,8 @@ async function loadCharacterSheet(path) {
   }
   const directions = { down: 0, left: 1, right: 2, up: 3 };
   const frames = {};
-  const frameW = 32;
-  const frameH = 40;
+  const frameW = 24;
+  const frameH = 32;
   // The generated sheets have generous, uneven transparent margins. Find the
   // gaps between poses so a grid line cannot clip a hat or a walking foot.
   const sheet = document.createElement('canvas');
