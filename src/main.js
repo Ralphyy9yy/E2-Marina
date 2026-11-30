@@ -93,10 +93,23 @@ function resetAdventure() {
 const ui = new GameUI(state, questManager, audio, resetAdventure);
 const contextAction = document.getElementById('context-action');
 contextAction.addEventListener('click', () => {
+  if (boardNearbyFishingBoat()) return;
   if (!interactionManager.currentTarget) return;
   audio.play('ui');
   interactionManager.currentTarget.onInteract();
 });
+
+function boardNearbyFishingBoat() {
+  const boat = boatSystem.fishingBoatObj;
+  if (!boat || boatSystem.fishingBoatRiding || boatSystem.riding) return false;
+  const dx = boat.x * TILE_SIZE - player.centerX;
+  const dy = boat.y * TILE_SIZE - player.centerY;
+  if (Math.hypot(dx, dy) > 210) return false;
+  if (!boatSystem.boardFishingBoat(player)) return false;
+  audio.play('ui');
+  ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Dock: Q', 3200);
+  return true;
+}
 
 function handleResize() {
   canvas.width = window.innerWidth;
@@ -471,7 +484,7 @@ function buildInteractables() {
       y: fishingBoat.y * TILE_SIZE,
       promptY: fishingBoat.y * TILE_SIZE - 18,
       label: 'Board & Sail',
-      range: 160,
+      range: 210,
       priority: 100,
       onInteract: () => {
         if (!boatSystem.boardFishingBoat(player)) return;
@@ -598,8 +611,10 @@ function tick(now) {
       boatSystem.updateFishingBoat(dt, input, elapsed);
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);
-      if (input.consumeAction('interact') && interactionManager.currentTarget) {
-        interactionManager.currentTarget.onInteract();
+      if (input.consumeAction('interact')) {
+        if (!boardNearbyFishingBoat() && interactionManager.currentTarget) {
+          interactionManager.currentTarget.onInteract();
+        }
       }
       if (input.consumeAction('disembark')) {
         if (boatSystem.leaveFishingBoat()) ui.showToast('Back on shore.');
@@ -617,8 +632,10 @@ function tick(now) {
       }
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);
-      if (input.consumeAction('interact') && interactionManager.currentTarget) {
-        interactionManager.currentTarget.onInteract();
+      if (input.consumeAction('interact')) {
+        if (!boardNearbyFishingBoat() && interactionManager.currentTarget) {
+          interactionManager.currentTarget.onInteract();
+        }
       }
     }
 
@@ -627,12 +644,17 @@ function tick(now) {
   }
 
   const actionTarget = interactionManager.currentTarget;
+  const boat = boatSystem.fishingBoatObj;
+  const nearFishingBoat = Boolean(
+    boat && !boatSystem.fishingBoatRiding && !boatSystem.riding &&
+    Math.hypot(boat.x * TILE_SIZE - player.centerX, boat.y * TILE_SIZE - player.centerY) <= 210
+  );
   const actionVisible = Boolean(
-    actionTarget && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
+    (nearFishingBoat || actionTarget) && !dialogue.active && !fishing.isActive() && !boatSystem.riding && !paused
   );
   contextAction.classList.toggle('hidden', !actionVisible);
   if (actionVisible) {
-    contextAction.textContent = `${actionTarget.label}  [E / A]`;
+    contextAction.textContent = nearFishingBoat ? 'BOARD & SAIL  [E / A]' : `${actionTarget.label}  [E / A]`;
   }
 
   // Render
