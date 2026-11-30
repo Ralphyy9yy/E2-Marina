@@ -173,18 +173,19 @@ export class BoatSystem {
     const { dx, dy } = input.getMoveVector();
     const velocity = this.fishingVelocity;
     const upgrades = this.state?.boatUpgrades || {};
-    const acceleration = upgrades.sail ? 3.2 : 2.5;
+    const acceleration = upgrades.sail ? 8 : 6.5;
     if (dx || dy) {
       velocity.x += dx * acceleration * dt;
       velocity.y += dy * acceleration * dt;
       const speed = Math.hypot(velocity.x, velocity.y);
-      const maxSpeed = upgrades.sail ? 4.0 : 3.0;
+      const maxSpeed = upgrades.sail ? 7 : 5.5;
       if (speed > maxSpeed) {
         velocity.x = (velocity.x / speed) * maxSpeed;
         velocity.y = (velocity.y / speed) * maxSpeed;
       }
     } else {
-      const drag = Math.exp(-1.35 * dt);
+      // A sailboat coasts after the player releases the helm, then eases to a stop.
+      const drag = Math.exp(-0.72 * dt);
       velocity.x *= drag;
       velocity.y *= drag;
       if (Math.hypot(velocity.x, velocity.y) < 0.025) {
@@ -203,7 +204,7 @@ export class BoatSystem {
     if (Math.hypot(velocity.x, velocity.y) > 0.06) {
       const target = Math.atan2(velocity.y, velocity.x);
       const delta = ((target - this.fishingBoatObj.rotation + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      this.fishingBoatObj.rotation += Math.max(-2.2 * dt, Math.min(2.2 * dt, delta));
+      this.fishingBoatObj.rotation += Math.max(-1.9 * dt, Math.min(1.9 * dt, delta));
     }
     this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * 1.25;
     this._placeFishingRider();
@@ -224,7 +225,7 @@ export class BoatSystem {
     const angle = this.fishingBoatObj?.rotation || 0;
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const reefHull = Boolean(this.state?.boatUpgrades?.hull);
-    const sideOffset = reefHull ? 1.8 : 1.35;
+    const sideOffset = reefHull ? 1.05 : 1.35;
     const hull = [[0, 0.7], [-sideOffset, 0.7], [sideOffset, 0.7], [0, 0.45], [0, 0.95]];
     return hull.every(([ox, oy]) =>
       this._isWater(x + ox * cos - oy * sin, y + ox * sin + oy * cos)

@@ -458,8 +458,9 @@ export class MapRenderer {
           ctx.fillStyle = 'rgba(8,22,36,0.28)';
           ctx.beginPath();
           const boatAngle = isSailboat ? (b.rotation || 0) : 0;
-          const waterlineX = isSailboat ? bx - Math.sin(boatAngle) * 18 : bx;
-          const waterlineY = isSailboat ? by + Math.cos(boatAngle) * 18 : by + Math.floor(sprite.height / 2) - 1;
+          // The sailboat sprite points east at angle 0, so its wake trails opposite its heading.
+          const waterlineX = isSailboat ? bx - Math.cos(boatAngle) * 18 : bx;
+          const waterlineY = isSailboat ? by - Math.sin(boatAngle) * 18 : by + Math.floor(sprite.height / 2) - 1;
           ctx.ellipse(waterlineX, waterlineY, sprite.width * (isSailboat ? 0.34 : 0.42), 3, boatAngle, 0, Math.PI * 2);
           ctx.fill();
           const ph = (time * 0.6 + b.x) % 1;
