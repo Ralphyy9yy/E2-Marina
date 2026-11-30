@@ -704,7 +704,7 @@ function tick(now) {
   mapRenderer.renderGround(ctx, camera, elapsed);
 
   const extra = [
-    ...npcManager.getRenderables(elapsed),
+    ...npcManager.getRenderables(elapsed, state),
     ...treasureSystem.getRenderables(elapsed),
   ];
   const playerRenderable = player.getRenderable();

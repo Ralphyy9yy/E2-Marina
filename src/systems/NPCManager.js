@@ -27,6 +27,17 @@ export class NPCManager {
         solid: true,
       },
       {
+        id: 'dockmaster',
+        name: 'Captain Rook',
+        role: 'dockmaster',
+        x: 23.3 * TILE_SIZE,
+        y: 17.1 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'left',
+        solid: true,
+      },
+      {
         id: 'explorer',
         name: 'Little Explorer Pip',
         role: 'explorer',
@@ -76,6 +87,17 @@ export class NPCManager {
   getDialogue(npc, state) {
     const count = state.treasures.length;
     const docksideStage = state.docksideQuestStage || 'not_started';
+    if (npc.id === 'dockmaster') {
+      return {
+        lines: [
+          'Welcome to the E2 Island docks! I am Captain Rook. Barnaby at the fishing pier has your first treasure mission.',
+          'The large launch at this pier takes you to Lost Palm Isle. Walk to its boarding point and press E or Space to travel.',
+          'For a boat you can steer yourself, stand beside either small sailboat and press E or Space. Use WASD or arrows to move in any direction.',
+          'Press E or Space while aboard to fish. Press Q to enter the water, then swim to shore or climb back aboard.',
+          'On land, hold Shift to run. Press M for your discovery map and I for your bag.',
+        ],
+      };
+    }
     if (npc.id === 'fisherman') {
       if (state.questStage === 'not_started') {
         return {
@@ -307,7 +329,7 @@ export class NPCManager {
     }
   }
 
-  getRenderables(time) {
+  getRenderables(time, state) {
     return this.npcs.map((npc, idx) => {
       const sprite = this.atlas.characters[npc.role][npc.dir][0];
       const bob = Math.sin(time * 2.5 + idx) > 0.7 ? -1 : 0;
@@ -317,6 +339,20 @@ export class NPCManager {
           const dx = Math.round(npc.x + npc.w / 2 - sprite.width / 2);
           const dy = Math.round(npc.y + npc.h - sprite.height + 2 + bob);
           ctx.drawImage(sprite, dx, dy);
+          if (npc.id === 'fisherman' && state?.questStage === 'not_started') {
+            ctx.save();
+            const mx = Math.round(npc.x + npc.w / 2);
+            const my = dy - 8;
+            ctx.fillStyle = '#2d241c';
+            ctx.fillRect(mx - 5, my - 4, 10, 11);
+            ctx.fillStyle = '#ffd354';
+            ctx.fillRect(mx - 4, my - 3, 8, 9);
+            ctx.fillStyle = '#3b2a1d';
+            ctx.font = 'bold 9px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('!', mx, my + 4);
+            ctx.restore();
+          }
         },
       };
     });

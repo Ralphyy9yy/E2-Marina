@@ -230,16 +230,17 @@ export class BoatSystem {
   }
 
   _boatFitsWater(x, y) {
-    // Check the keel and bow around the actual center of the top-down hull.
+    // A compact footprint matches the small visible hull. Checking every side
+    // independently of heading keeps a boat beside a dock from getting stuck
+    // just because the player pressed a different direction.
     const reefHull = Boolean(this.state?.boatUpgrades?.hull);
-    const sideOffset = reefHull ? 0.35 : 0.5;
-    const bowX = Math.sin(this.fishingHeading) * 0.7;
-    const bowY = -Math.cos(this.fishingHeading) * 0.7;
+    const visualScale = this.fishingBoatObj?.visualScale ?? 0.6;
+    const radius = (visualScale <= 0.5 ? 0.22 : 0.32) * (reefHull ? 0.8 : 1);
     return this._isWater(x, y) &&
-      this._isWater(x + bowX, y + bowY) &&
-      this._isWater(x - bowX * 0.7, y - bowY * 0.7) &&
-      this._isWater(x - bowY * sideOffset, y + bowX * sideOffset) &&
-      this._isWater(x + bowY * sideOffset, y - bowX * sideOffset);
+      this._isWater(x + radius, y) &&
+      this._isWater(x - radius, y) &&
+      this._isWater(x, y + radius) &&
+      this._isWater(x, y - radius);
   }
 
   _placeFishingRider() {

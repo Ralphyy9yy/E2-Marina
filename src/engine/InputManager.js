@@ -74,6 +74,10 @@ export class InputManager {
     return { dx, dy };
   }
 
+  isRunning() {
+    return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+  }
+
   destroy() {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);

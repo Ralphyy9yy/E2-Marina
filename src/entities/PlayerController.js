@@ -65,7 +65,7 @@ export class PlayerController {
       this.dir = dy > 0 ? 'down' : 'up';
     }
 
-    const movementSpeed = this.swimming ? this.speed * 0.55 : this.speed;
+    const movementSpeed = this.swimming ? this.speed * 0.55 : this.speed * (input.isRunning() ? 1.45 : 1);
     const stepX = dx * movementSpeed * dt;
     const stepY = dy * movementSpeed * dt;
 

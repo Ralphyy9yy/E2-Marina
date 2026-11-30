@@ -890,7 +890,7 @@ async function loadCharacterSheet(path) {
 }
 
 export async function createSpriteAtlas() {
-  const roles = ['player', 'fisherman', 'keeper', 'explorer', 'islander', 'islandFisher', 'gardener'];
+  const roles = ['player', 'fisherman', 'keeper', 'explorer', 'islander', 'islandFisher', 'gardener', 'dockmaster'];
   const dirs = ['down', 'up', 'left', 'right'];
   const characters = {};
   for (const role of roles) {
@@ -909,6 +909,7 @@ export async function createSpriteAtlas() {
     islander: 'tala',
     islandFisher: 'mako',
     gardener: 'neri',
+    dockmaster: 'rook',
   };
   await Promise.all(Object.entries(newCharacters).map(async ([role, filename]) => {
     const path = new URL(`../../assets/characters/${filename}.png`, import.meta.url).href;
