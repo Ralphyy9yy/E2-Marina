@@ -660,6 +660,7 @@ function tick(now) {
         else ui.showToast('There is no clear water beside the boat.');
       }
     } else {
+      npcManager.update(dt, collision, player, treasureSystem.getSolidEntities());
       const dynamicEntities = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
       player.update(dt, input, collision, dynamicEntities, () =>
         audio.playStep(getPlayerSurface())

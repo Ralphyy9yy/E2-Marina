@@ -82,6 +82,63 @@ export class NPCManager {
         solid: true,
       },
     ];
+    const wanderRadius = { keeper: 10, explorer: 22, islander: 18, island_gardener: 14 };
+    for (const [index, npc] of this.npcs.entries()) {
+      npc.homeX = npc.x;
+      npc.homeY = npc.y;
+      npc.wanderRadius = wanderRadius[npc.id] || 0;
+      npc.moving = false;
+      npc.animTimer = 0;
+      npc.activityTimer = 1 + index * 0.4;
+      npc.working = false;
+    }
+  }
+
+  update(dt, collision, player, obstacles = []) {
+    for (const npc of this.npcs) {
+      npc.animTimer += dt;
+      npc.activityTimer -= dt;
+
+      if (npc.activityTimer <= 0) {
+        if (npc.moving) {
+          npc.moving = false;
+          npc.working = false;
+          npc.activityTimer = 1.4 + Math.random() * 2.4;
+        } else if (npc.wanderRadius > 0 && Math.random() < 0.65) {
+          const directions = ['down', 'left', 'right', 'up'];
+          npc.dir = directions[Math.floor(Math.random() * directions.length)];
+          npc.moving = true;
+          npc.working = false;
+          npc.activityTimer = 0.35 + Math.random() * 0.65;
+        } else {
+          npc.moving = false;
+          npc.working = !npc.working;
+          npc.activityTimer = 0.8 + Math.random() * 1.5;
+        }
+      }
+
+      if (!npc.moving) continue;
+      const speed = 14;
+      const dx = npc.dir === 'left' ? -speed * dt : npc.dir === 'right' ? speed * dt : 0;
+      const dy = npc.dir === 'up' ? -speed * dt : npc.dir === 'down' ? speed * dt : 0;
+      const nextX = npc.x + dx;
+      const nextY = npc.y + dy;
+      const nearby = [
+        { x: player.x, y: player.y, w: player.w, h: player.h, solid: true },
+        ...obstacles,
+        ...this.npcs.filter((other) => other !== npc),
+      ];
+      if (
+        Math.hypot(nextX - npc.homeX, nextY - npc.homeY) > npc.wanderRadius ||
+        !collision.isRectWalkable(nextX, nextY, npc.w, npc.h, nearby)
+      ) {
+        npc.moving = false;
+        npc.activityTimer = 0.7 + Math.random();
+        continue;
+      }
+      npc.x = nextX;
+      npc.y = nextY;
+    }
   }
 
   getDialogue(npc, state) {
@@ -322,6 +379,9 @@ export class NPCManager {
   }
 
   facePlayer(npc, player) {
+    npc.moving = false;
+    npc.working = false;
+    npc.activityTimer = 2;
     const dx = player.centerX - (npc.x + npc.w / 2);
     const dy = player.centerY - (npc.y + npc.h / 2);
     if (Math.abs(dx) > Math.abs(dy)) {
@@ -332,9 +392,10 @@ export class NPCManager {
   }
 
   getRenderables(time, state) {
-    return this.npcs.map((npc, idx) => {
-      const sprite = this.atlas.characters[npc.role][npc.dir][0];
-      const bob = Math.sin(time * 2.5 + idx) > 0.7 ? -1 : 0;
+    return this.npcs.map((npc) => {
+      const step = npc.moving ? [0, 1, 0, 2][Math.floor(npc.animTimer * 8) % 4] : npc.working ? 3 : 0;
+      const sprite = this.atlas.characters[npc.role][npc.dir][step];
+      const bob = npc.moving && step !== 0 ? -1 : 0;
       return {
         sortY: npc.y + npc.h,
         draw: (ctx) => {
