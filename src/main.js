@@ -262,7 +262,7 @@ function buildInteractables() {
       x: t.x + t.w / 2,
       y: t.y + t.h / 2,
       promptY: t.y - 8,
-      label: collected ? 'Empty' : 'Open',
+      label: collected ? 'Empty' : 'Dig Up',
       disabled: collected,
       range: 22,
       onInteract: () => {
@@ -445,11 +445,8 @@ function tick(now) {
       );
       const newDiscoveries = treasureSystem.discoverNear(player);
       if (newDiscoveries.length > 0) {
-        for (const treasure of newDiscoveries) {
-          mapRenderer.addSparkle(treasure.x + 7, treasure.y + 4, '#fff2a1', 8);
-        }
         saveManager.save(state);
-        ui.showToast('A hidden treasure glimmers nearby.');
+        ui.showToast('The ground looks disturbed nearby. Search with E.');
       }
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);

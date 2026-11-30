@@ -77,7 +77,8 @@ export class TreasureSystem {
       if (this.isDiscovered(treasure.id)) continue;
       const dx = player.centerX - (treasure.x + treasure.w / 2);
       const dy = player.centerY - (treasure.y + treasure.h / 2);
-      if (dx * dx + dy * dy > 48 * 48) continue;
+      // Clues are only uncovered by deliberately searching right beside the spot.
+      if (dx * dx + dy * dy > 16 * 16) continue;
       this.state.discoveredTreasures.push(treasure.id);
       discovered.push(treasure);
     }
@@ -115,11 +116,19 @@ export class TreasureSystem {
         sortY: t.y + t.h,
         draw: (ctx) => {
           if (t.sprite === 'shell' && collected) return;
-          ctx.drawImage(sprite, Math.round(t.x - 1), Math.round(t.y - 2));
-          // Subtle glint on uncollected treasures
-          if (!collected && Math.floor(time * 3 + t.x) % 4 === 0) {
-            ctx.fillStyle = '#fff9c4';
-            ctx.fillRect(Math.round(t.x + 6), Math.round(t.y - 3), 2, 2);
+          if (!collected) {
+            // Before collection, show only a tiny patch of disturbed ground.
+            // The actual chest or shell appears after it has been dug up.
+            ctx.fillStyle = 'rgba(74, 48, 25, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(Math.round(t.x + 7), Math.round(t.y + 9), 4, 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            if (Math.floor(time * 1.5 + t.x) % 7 === 0) {
+              ctx.fillStyle = 'rgba(255, 233, 166, 0.55)';
+              ctx.fillRect(Math.round(t.x + 6), Math.round(t.y + 6), 1, 1);
+            }
+          } else {
+            ctx.drawImage(sprite, Math.round(t.x - 1), Math.round(t.y - 2));
           }
         },
       };
