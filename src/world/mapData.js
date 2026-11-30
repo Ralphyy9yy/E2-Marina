@@ -75,7 +75,7 @@ export function createMarinaMap() {
 
   roundBlob(50, 26, 61, 33, 3, TILE.SAND, 0.8, 9);             // distant Lost Palm Isle
   roundBlob(52, 27, 58, 31, 2, TILE.GRASS, 0.6, 12);           // green heart of the island
-  fillRect(57, 28, 58, 29, TILE.DIRT);                         // footpath to the landing
+  fillRect(51, 28, 52, 30, TILE.DIRT);                         // footpath to the landing
 
   // 2. Harbor bay carved into the island so docks and boats actually float
   roundBlob(8, 17, 22, 24, 3, TILE.DEEP_WATER, 0.7, 8);
@@ -101,7 +101,7 @@ export function createMarinaMap() {
   fillRect(8, 15, 15, 17, TILE.DOCK);    // fishing pier
     fillRect(8, 17, 13, 23, TILE.DOCK);
     fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
-    fillRect(59, 28, 61, 28, TILE.DOCK);   // Lost Palm Isle east pier
+    fillRect(48, 28, 50, 28, TILE.DOCK);   // Lost Palm Isle west pier
 
   // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
@@ -180,10 +180,10 @@ export function createMarinaMap() {
     { type: 'rock',    x: 34.0, y: 26.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 22.0, w: 1, h: 0.9, solid: true },
     { type: 'rock',    x: 37.0, y: 27.0, w: 1, h: 0.9, solid: true },
-    { type: 'palm',    x: 53.2, y: 29.4, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm',    x: 53.2, y: 32.0, w: 1.6, h: 1.8, solid: true },
     { type: 'palm',    x: 56.0, y: 32.0, w: 1.6, h: 1.8, solid: true },
-    { type: 'boathouse', x: 52.0, y: 26.9, w: 3.2, h: 2.8, solid: true },
-    { type: 'palm',    x: 51.1, y: 29.4, w: 1.6, h: 1.8, solid: true },
+    { type: 'boathouse', x: 54.0, y: 26.9, w: 3.2, h: 2.8, solid: true },
+    { type: 'palm',    x: 57.2, y: 34.0, w: 1.6, h: 1.8, solid: true },
     { type: 'palm',    x: 58.1, y: 31.0, w: 1.6, h: 1.8, solid: true },
     { type: 'shell',   x: 56.2, y: 30.6, w: 0.8, h: 0.8, solid: false },
     { type: 'rock',    x: 54.0, y: 31.4, w: 1, h: 0.9, solid: true },

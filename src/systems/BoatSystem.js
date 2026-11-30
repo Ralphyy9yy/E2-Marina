@@ -12,12 +12,12 @@ const STOPS = [
   },
   {
     name: 'Lost Palm Isle',
-    boatX: 61.8,
+    boatX: 46.8,
     boatY: 28.5,
-    center: { x: 61.8 * TILE_SIZE, y: 28.5 * TILE_SIZE },
-    boarding: { x: 60.4 * TILE_SIZE, y: 28.5 * TILE_SIZE },
-    landing: { x: 59.5 * TILE_SIZE, y: 28.5 * TILE_SIZE },
-    direction: 'left',
+    center: { x: 46.8 * TILE_SIZE, y: 28.5 * TILE_SIZE },
+    boarding: { x: 48.2 * TILE_SIZE, y: 28.5 * TILE_SIZE },
+    landing: { x: 49.5 * TILE_SIZE, y: 28.5 * TILE_SIZE },
+    direction: 'right',
   },
 ];
 
@@ -92,11 +92,14 @@ export class BoatSystem {
     this.trailRings = [];
     this.wakeTimer = 0;
 
-    // Smooth open-water waypoints through the deep harbor channel
+    // Keep the voyage south of the southeast beach and the distant isle.
     const waypoints = [
       STOPS[0].center,
-      { x: 19.2 * TILE_SIZE, y: 22.8 * TILE_SIZE },
-      { x: 16.5 * TILE_SIZE, y: 25.0 * TILE_SIZE },
+      { x: 18.5 * TILE_SIZE, y: 25.0 * TILE_SIZE },
+      { x: 21.0 * TILE_SIZE, y: 31.0 * TILE_SIZE },
+      { x: 40.0 * TILE_SIZE, y: 35.0 * TILE_SIZE },
+      { x: 46.5 * TILE_SIZE, y: 35.0 * TILE_SIZE },
+      { x: 46.5 * TILE_SIZE, y: 28.5 * TILE_SIZE },
       STOPS[1].center,
     ];
     this.route = sampleSpline(waypoints, 18);
