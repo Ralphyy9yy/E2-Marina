@@ -108,6 +108,7 @@ export class BoatSystem {
     this.routeLength = this._pathLen(this.route);
     this.boatObj = map.boats.find((b) => b.rideable);
     this.fishingBoatObj = map.boats.find((b) => b.id === 'boat_fishing');
+    this.fishingVelocity = { x: 0, y: 0 };
     this.player = null;
     this.onFinish = null;
 
@@ -140,6 +141,9 @@ export class BoatSystem {
     if (this.riding || this.fishingBoatRiding || !this.fishingBoatObj) return false;
     this.fishingBoatRiding = true;
     this.player = player;
+    this.fishingVelocity.x = 0;
+    this.fishingVelocity.y = 0;
+    this.fishingBoatObj.rotation = 0;
     player.inBoat = true;
     this._placeFishingRider();
     return true;
@@ -152,6 +156,8 @@ export class BoatSystem {
     const stop = this._findNearbyLand(boat.x, boat.y);
     if (!stop) return false;
     this.fishingBoatRiding = false;
+    this.fishingVelocity.x = 0;
+    this.fishingVelocity.y = 0;
     player.inBoat = false;
     player.x = stop.x * TILE_SIZE + (TILE_SIZE - player.w) / 2;
     player.y = stop.y * TILE_SIZE + (TILE_SIZE - player.h) / 2;
@@ -159,15 +165,43 @@ export class BoatSystem {
     return true;
   }
 
-  updateFishingBoat(dt, input) {
+  updateFishingBoat(dt, input, time = 0) {
     if (!this.fishingBoatRiding || !this.player || !this.fishingBoatObj) return;
     const { dx, dy } = input.getMoveVector();
-    const speed = 52 * dt / TILE_SIZE;
-    const nextX = this.fishingBoatObj.x + dx * speed;
-    const nextY = this.fishingBoatObj.y + dy * speed;
+    const velocity = this.fishingVelocity;
+    const acceleration = 2.5;
+    if (dx || dy) {
+      velocity.x += dx * acceleration * dt;
+      velocity.y += dy * acceleration * dt;
+      const speed = Math.hypot(velocity.x, velocity.y);
+      const maxSpeed = 3.0;
+      if (speed > maxSpeed) {
+        velocity.x = (velocity.x / speed) * maxSpeed;
+        velocity.y = (velocity.y / speed) * maxSpeed;
+      }
+    } else {
+      const drag = Math.exp(-1.35 * dt);
+      velocity.x *= drag;
+      velocity.y *= drag;
+      if (Math.hypot(velocity.x, velocity.y) < 0.025) {
+        velocity.x = 0;
+        velocity.y = 0;
+      }
+    }
+
+    const nextX = this.fishingBoatObj.x + velocity.x * dt;
+    const nextY = this.fishingBoatObj.y + velocity.y * dt;
     if (this._boatFitsWater(nextX, this.fishingBoatObj.y)) this.fishingBoatObj.x = nextX;
+    else velocity.x = 0;
     if (this._boatFitsWater(this.fishingBoatObj.x, nextY)) this.fishingBoatObj.y = nextY;
-    if (dx || dy) this.fishingBoatObj.rotation = Math.atan2(-dx, dy);
+    else velocity.y = 0;
+
+    if (Math.hypot(velocity.x, velocity.y) > 0.06) {
+      const target = Math.atan2(velocity.y, velocity.x);
+      const delta = ((target - this.fishingBoatObj.rotation + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      this.fishingBoatObj.rotation += Math.max(-2.2 * dt, Math.min(2.2 * dt, delta));
+    }
+    this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * 1.25;
     this._placeFishingRider();
   }
 
@@ -273,11 +307,13 @@ export class BoatSystem {
 
     if (this.fishingBoatRiding && this.player) {
       const sprite = this.atlas.characters.player.down[0];
-      const boatX = Math.round(this.fishingBoatObj.x * TILE_SIZE);
-      const boatY = Math.round(this.fishingBoatObj.y * TILE_SIZE);
+      const boatX = this.fishingBoatObj.x * TILE_SIZE;
+      const boatY = this.fishingBoatObj.y * TILE_SIZE + (this.fishingBoatObj.bob || 0);
       // Sit the small character on the open deck, clear of the sail and mast.
       ctx.save();
-      ctx.translate(boatX + 8, boatY + 13);
+      ctx.translate(Math.round(boatX), Math.round(boatY));
+      ctx.rotate(this.fishingBoatObj.rotation || 0);
+      ctx.translate(8, 13);
       ctx.scale(0.58, 0.58);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
       // Tucked legs read as a seated pose instead of feet dangling in the water.

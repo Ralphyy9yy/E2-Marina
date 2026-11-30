@@ -490,7 +490,7 @@ function tick(now) {
       boatSystem.update(dt);
       input.consumeAction('interact');
     } else if (boatSystem.fishingBoatRiding) {
-      boatSystem.updateFishingBoat(dt, input);
+      boatSystem.updateFishingBoat(dt, input, elapsed);
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);
       if (input.consumeAction('interact') && interactionManager.currentTarget) {

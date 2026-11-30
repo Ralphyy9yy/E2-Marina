@@ -427,7 +427,7 @@ export class MapRenderer {
       const bx = Math.round(b.x * T);
       const isTrawler = b.kind === 'trawler';
       const isSailboat = b.kind === 'sailboat';
-      const bob = Math.round(Math.sin(time * 1.7 + b.x * 0.8) * 1.2);
+      const bob = Math.round(b.bob ?? Math.sin(time * 1.7 + b.x * 0.8) * 1.2);
       const by = Math.round(b.y * T) + bob;
       const sprite = isTrawler
         ? this.atlas.props.trawler[boatFrame]
@@ -440,15 +440,26 @@ export class MapRenderer {
           // Hull shadow + wake ring on the water
           ctx.fillStyle = 'rgba(8,22,36,0.28)';
           ctx.beginPath();
-          ctx.ellipse(bx, by + Math.floor(sprite.height / 2) - 1, sprite.width * 0.42, 3, 0, 0, Math.PI * 2);
+          const boatAngle = isSailboat ? (b.rotation || 0) : 0;
+          const waterlineX = isSailboat ? bx - Math.sin(boatAngle) * 18 : bx;
+          const waterlineY = isSailboat ? by + Math.cos(boatAngle) * 18 : by + Math.floor(sprite.height / 2) - 1;
+          ctx.ellipse(waterlineX, waterlineY, sprite.width * (isSailboat ? 0.34 : 0.42), 3, boatAngle, 0, Math.PI * 2);
           ctx.fill();
           const ph = (time * 0.6 + b.x) % 1;
           ctx.strokeStyle = `rgba(235,252,255,${(0.5 * (1 - ph)).toFixed(2)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.ellipse(bx, by + Math.floor(sprite.height / 2) - 1, sprite.width * (0.45 + ph * 0.12), 3 + ph * 2, 0, 0, Math.PI * 2);
+          ctx.ellipse(waterlineX, waterlineY, sprite.width * (isSailboat ? 0.36 + ph * 0.04 : 0.45 + ph * 0.12), isSailboat ? 2 + ph : 3 + ph * 2, boatAngle, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.drawImage(sprite, bx - Math.floor(sprite.width / 2), by - Math.floor(sprite.height / 2));
+          if (isSailboat) {
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(boatAngle);
+            ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+            ctx.restore();
+          } else {
+            ctx.drawImage(sprite, bx - Math.floor(sprite.width / 2), by - Math.floor(sprite.height / 2));
+          }
         },
       });
     }
