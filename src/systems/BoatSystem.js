@@ -76,6 +76,7 @@ export class BoatSystem {
     this.map = map;
     this.atlas = atlas;
     this.riding = false;
+    this.fishingBoatRiding = false;
     this.currentStop = 0;
     this.destinationStop = null;
 
@@ -105,6 +106,7 @@ export class BoatSystem {
     this.route = sampleSpline(waypoints, 18);
     this.routeLength = this._pathLen(this.route);
     this.boatObj = map.boats.find((b) => b.rideable);
+    this.fishingBoatObj = map.boats.find((b) => b.id === 'boat_fishing');
     this.player = null;
     this.onFinish = null;
 
@@ -131,6 +133,70 @@ export class BoatSystem {
     this.onFinish = onFinish;
     player.inBoat = true;
     this.boatObj.hidden = true;
+  }
+
+  boardFishingBoat(player) {
+    if (this.riding || this.fishingBoatRiding || !this.fishingBoatObj) return false;
+    this.fishingBoatRiding = true;
+    this.player = player;
+    player.inBoat = true;
+    this._placeFishingRider();
+    return true;
+  }
+
+  leaveFishingBoat() {
+    if (!this.fishingBoatRiding || !this.player) return false;
+    const player = this.player;
+    const boat = this.fishingBoatObj;
+    const stop = this._findNearbyLand(boat.x, boat.y);
+    if (!stop) return false;
+    this.fishingBoatRiding = false;
+    player.inBoat = false;
+    player.x = stop.x * TILE_SIZE + (TILE_SIZE - player.w) / 2;
+    player.y = stop.y * TILE_SIZE + (TILE_SIZE - player.h) / 2;
+    this.player = null;
+    return true;
+  }
+
+  updateFishingBoat(dt, input) {
+    if (!this.fishingBoatRiding || !this.player || !this.fishingBoatObj) return;
+    const { dx, dy } = input.getMoveVector();
+    const speed = 52 * dt / TILE_SIZE;
+    const nextX = this.fishingBoatObj.x + dx * speed;
+    const nextY = this.fishingBoatObj.y + dy * speed;
+    if (this._isWater(nextX, this.fishingBoatObj.y)) this.fishingBoatObj.x = nextX;
+    if (this._isWater(this.fishingBoatObj.x, nextY)) this.fishingBoatObj.y = nextY;
+    if (dx || dy) this.fishingBoatObj.rotation = Math.atan2(-dx, dy);
+    this._placeFishingRider();
+  }
+
+  _isWater(x, y) {
+    const tx = Math.floor(x), ty = Math.floor(y);
+    if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) return false;
+    const tile = this.map.tiles[ty][tx];
+    return tile === 0 || tile === 1;
+  }
+
+  _findNearbyLand(x, y) {
+    for (let radius = 1; radius <= 3; radius++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+          const tx = Math.floor(x) + dx, ty = Math.floor(y) + dy;
+          if (tx < 0 || ty < 0 || tx >= this.map.width || ty >= this.map.height) continue;
+          const tile = this.map.tiles[ty][tx];
+          if (tile === 0 || tile === 1 || tile === 5 || tile === 6) continue;
+          return { x: tx, y: ty };
+        }
+      }
+    }
+    return null;
+  }
+
+  _placeFishingRider() {
+    if (!this.player || !this.fishingBoatObj) return;
+    this.player.x = this.fishingBoatObj.x * TILE_SIZE - this.player.w / 2;
+    this.player.y = this.fishingBoatObj.y * TILE_SIZE - this.player.h / 2;
   }
 
   update(dt) {
@@ -190,6 +256,11 @@ export class BoatSystem {
   render(ctx, time) {
     this._drawTrail(ctx);
     this._drawWake(ctx);
+
+    if (this.fishingBoatRiding && this.player) {
+      const sprite = this.atlas.characters.player.down[0];
+      ctx.drawImage(sprite, Math.round(this.player.centerX - sprite.width / 2), Math.round(this.player.centerY - sprite.height / 2 - 5));
+    }
 
     if (!this.riding) return;
 

@@ -378,6 +378,57 @@ function buildInteractables() {
   }
 
   // Optional Rideable Boat
+  const fishingBoat = boatSystem.fishingBoatObj;
+  if (fishingBoat && !boatSystem.fishingBoatRiding) {
+    list.push({
+      id: 'board_fishing_boat',
+      x: fishingBoat.x * TILE_SIZE,
+      y: fishingBoat.y * TILE_SIZE,
+      promptY: fishingBoat.y * TILE_SIZE - 18,
+      label: 'Board Sailboat',
+      range: 34,
+      onInteract: () => {
+        if (!boatSystem.boardFishingBoat(player)) return;
+        ui.showToast('WASD to sail, E to fish, Q to go ashore', 2600);
+      },
+    });
+  }
+
+  if (boatSystem.fishingBoatRiding) {
+    const fishingBoatSpot = {
+      id: 'sailboat_fishing_spot',
+      x: boatSystem.fishingBoatObj.x,
+      y: boatSystem.fishingBoatObj.y + 1,
+      dir: 'down',
+    };
+    list.push({
+      id: 'fish_from_sailboat',
+      x: player.centerX,
+      y: player.centerY,
+      promptY: player.y - 18,
+      label: 'Fish from Sailboat',
+      range: 36,
+      onInteract: () => {
+        fishing.start(player, fishingBoatSpot, (fish, failMsg) => {
+          if (fish) {
+            const docksideUpdate = questManager.recordDocksideCatch();
+            const journalReward = questManager.claimFishJournalReward();
+            saveManager.save(state);
+            ui.refreshHUD();
+            ui.showToast(`${fish.rarity === 'Rare' ? 'RARE FISH CAUGHT!' : 'CAUGHT:'} ${fish.name} (+${fish.coins}c)`);
+            if (docksideUpdate) ui.showToast(`DOCKSIDE FAVOR: ${docksideUpdate.count}/3 fish`);
+            if (journalReward) {
+              audio.play('quest_complete');
+              ui.showToast('FISH JOURNAL COMPLETE! (+100c)');
+            }
+          } else if (failMsg) {
+            ui.showToast(failMsg, 1800);
+          }
+        });
+      },
+    });
+  }
+
   if (boatSystem.boatObj && !boatSystem.riding) {
     const boardingPoint = boatSystem.getBoardingPoint();
     const destination = boatSystem.getNextStop();
@@ -419,7 +470,7 @@ function tick(now) {
 
   if (input.consumeAction('bag')) {
     if (dialogue.active) dialogue.close();
-    else if (!fishing.isActive() && !boatSystem.riding) ui.toggleInventory();
+    else if (!fishing.isActive() && !boatSystem.riding && !boatSystem.fishingBoatRiding) ui.toggleInventory();
   }
 
   const paused = ui.isModalOpen();
@@ -438,6 +489,17 @@ function tick(now) {
     } else if (boatSystem.riding) {
       boatSystem.update(dt);
       input.consumeAction('interact');
+    } else if (boatSystem.fishingBoatRiding) {
+      boatSystem.updateFishingBoat(dt, input);
+      const interactables = buildInteractables();
+      interactionManager.update(player, interactables);
+      if (input.consumeAction('interact') && interactionManager.currentTarget) {
+        interactionManager.currentTarget.onInteract();
+      }
+      if (input.consumeAction('disembark')) {
+        if (boatSystem.leaveFishingBoat()) ui.showToast('Back on shore.');
+        else ui.showToast('Sail closer to shore to get off.');
+      }
     } else {
       const dynamicEntities = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
       player.update(dt, input, collision, dynamicEntities, () =>

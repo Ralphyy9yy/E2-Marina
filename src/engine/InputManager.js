@@ -13,6 +13,7 @@ export class InputManager {
       }
       if (!this.keys.has(code)) {
         if (code === 'KeyE' || code === 'Space') this.queuedActions.add('interact');
+        if (code === 'KeyQ') this.queuedActions.add('disembark');
         if (code === 'Escape') this.queuedActions.add('pause');
         if (code === 'KeyI') this.queuedActions.add('bag');
       }
