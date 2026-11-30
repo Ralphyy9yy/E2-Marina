@@ -1,0 +1,162 @@
+import { FISH_TYPES } from '../systems/FishingSystem.js';
+import { TREASURE_DEFS } from '../systems/TreasureSystem.js';
+
+export class GameUI {
+  constructor(state, questManager, audio, onResetSave) {
+    this.state = state;
+    this.questManager = questManager;
+    this.audio = audio;
+    this.onResetSave = onResetSave;
+
+    this.coinsEl = document.getElementById('coins-value');
+    this.treasuresEl = document.getElementById('treasures-value');
+    this.fishEl = document.getElementById('fish-value');
+    this.questPillEl = document.getElementById('quest-pill');
+    this.questPillTextEl = document.getElementById('quest-pill-text');
+    this.toastContainer = document.getElementById('toast-container');
+
+    this.controlsHint = document.getElementById('controls-hint');
+    document.getElementById('btn-dismiss-hint').addEventListener('click', () => {
+      this.controlsHint.classList.add('hidden');
+    });
+
+    this.invModal = document.getElementById('inventory-modal');
+    this.pauseModal = document.getElementById('pause-modal');
+
+    document.getElementById('btn-inventory').addEventListener('click', () => this.toggleInventory());
+    document.getElementById('btn-close-inventory').addEventListener('click', () => this.closeModals());
+    document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
+    document.getElementById('btn-close-pause').addEventListener('click', () => this.closeModals());
+    document.getElementById('btn-resume').addEventListener('click', () => this.closeModals());
+
+    const musicInput = document.getElementById('opt-music-vol');
+    const sfxInput = document.getElementById('opt-sfx-vol');
+    musicInput.value = String(this.state.musicVol);
+    sfxInput.value = String(this.state.sfxVol);
+
+    musicInput.addEventListener('input', (e) => {
+      this.state.musicVol = Number(e.target.value);
+      this.audio.setMusicVolume(this.state.musicVol);
+    });
+    sfxInput.addEventListener('input', (e) => {
+      this.state.sfxVol = Number(e.target.value);
+      this.audio.setSfxVolume(this.state.sfxVol);
+    });
+
+    document.getElementById('btn-reset-save').addEventListener('click', () => {
+      this.closeModals();
+      this.onResetSave();
+    });
+
+    this.refreshHUD();
+  }
+
+  isModalOpen() {
+    return (
+      !this.invModal.classList.contains('hidden') ||
+      !this.pauseModal.classList.contains('hidden')
+    );
+  }
+
+  closeModals() {
+    this.invModal.classList.add('hidden');
+    this.pauseModal.classList.add('hidden');
+    this.audio.play('ui');
+  }
+
+  toggleInventory() {
+    const willOpen = this.invModal.classList.contains('hidden');
+    this.pauseModal.classList.add('hidden');
+    if (willOpen) {
+      this.renderInventory();
+      this.invModal.classList.remove('hidden');
+    } else {
+      this.invModal.classList.add('hidden');
+    }
+    this.audio.play('ui');
+  }
+
+  togglePause() {
+    const willOpen = this.pauseModal.classList.contains('hidden');
+    this.invModal.classList.add('hidden');
+    if (willOpen) {
+      this.pauseModal.classList.remove('hidden');
+    } else {
+      this.pauseModal.classList.add('hidden');
+    }
+    this.audio.play('ui');
+  }
+
+  renderInventory() {
+    document.getElementById('inv-quest-desc').textContent =
+      this.questManager.getDetailedDescription();
+    document.getElementById('inv-treasure-count').textContent =
+      `${this.state.treasures.length}/5`;
+
+    const tGrid = document.getElementById('inv-treasures-grid');
+    tGrid.innerHTML = '';
+    for (const t of TREASURE_DEFS) {
+      const found = this.state.treasures.includes(t.id);
+      const card = document.createElement('div');
+      card.className = `item-card ${found ? '' : 'locked'}`;
+      card.innerHTML = `<span class="item-title">${found ? t.name : '???'}</span><span>${
+        found
+          ? 'Found (+' + t.coins + 'c)'
+          : (this.state.treasureClues || []).includes(t.id)
+            ? `Clue: ${t.clue}`
+            : 'No clue recorded. Ask the harbor locals.'
+      }</span>`;
+      tGrid.appendChild(card);
+    }
+
+    const fGrid = document.getElementById('inv-fish-grid');
+    fGrid.innerHTML = '';
+    for (const f of FISH_TYPES) {
+      const count = this.state.fish[f.id] || 0;
+      const card = document.createElement('div');
+      card.className = `item-card ${count > 0 ? '' : 'locked'}`;
+      card.innerHTML = `<span class="item-title">${f.name}</span><span>${f.rarity} &bull; Caught: ${count}</span>`;
+      fGrid.appendChild(card);
+    }
+
+    const speciesFound = Object.values(this.state.fish).filter((count) => count > 0).length;
+    document.getElementById('inv-fish-progress').textContent =
+      `Species discovered: ${speciesFound}/${FISH_TYPES.length}`;
+    const fishReward = document.getElementById('inv-fish-reward');
+    fishReward.className = this.state.fishJournalRewardClaimed
+      ? 'reward-box unlocked'
+      : 'reward-box';
+    fishReward.textContent = this.state.fishJournalRewardClaimed
+      ? 'CLAIMED: Fish journal complete (+100 coins)'
+      : `Discover all ${FISH_TYPES.length} species for 100 coins.`;
+
+    const rewardBox = document.getElementById('inv-reward-box');
+    if (this.state.lighthouseUnlocked) {
+      rewardBox.className = 'reward-box unlocked';
+      rewardBox.textContent =
+        "UNLOCKED: Mariner's Golden Compass (+100 Bonus Coins)";
+    } else {
+      rewardBox.className = 'reward-box';
+      rewardBox.textContent = 'Locked — Find all 5 treasures!';
+    }
+  }
+
+  refreshHUD() {
+    this.coinsEl.textContent = String(this.state.coins);
+    this.treasuresEl.textContent = `${this.state.treasures.length}/5`;
+    const totalFish = Object.values(this.state.fish).reduce((a, b) => a + b, 0);
+    this.fishEl.textContent = String(totalFish);
+    this.questPillEl.classList.remove('hidden');
+    this.questPillTextEl.textContent = this.questManager.getStatusText();
+  }
+
+  showToast(message, durationMs = 2800) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    this.toastContainer.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, durationMs);
+  }
+}

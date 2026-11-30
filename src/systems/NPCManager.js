@@ -1,0 +1,205 @@
+import { TILE_SIZE } from '../world/mapData.js';
+
+export class NPCManager {
+  constructor(atlas) {
+    this.atlas = atlas;
+    this.npcs = [
+      {
+        id: 'fisherman',
+        name: 'Old Fisherman Barnaby',
+        role: 'fisherman',
+        x: 10.5 * TILE_SIZE,
+        y: 18.8 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'down',
+        solid: true,
+      },
+      {
+        id: 'keeper',
+        name: 'Harbor Keeper Clara',
+        role: 'keeper',
+        x: 18.5 * TILE_SIZE,
+        y: 12.2 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'down',
+        solid: true,
+      },
+      {
+        id: 'explorer',
+        name: 'Little Explorer Pip',
+        role: 'explorer',
+        x: 24.5 * TILE_SIZE,
+        y: 26.5 * TILE_SIZE,
+        w: 12,
+        h: 10,
+        dir: 'right',
+        solid: true,
+      },
+    ];
+  }
+
+  getDialogue(npc, state) {
+    const count = state.treasures.length;
+    const docksideStage = state.docksideQuestStage || 'not_started';
+    if (npc.id === 'fisherman') {
+      if (state.questStage === 'not_started') {
+        return {
+          lines: [
+            'Ahoy, traveler! Welcome to our little E2 Marina.',
+            'They say five old treasures were hidden somewhere around these shores.',
+            "I've spent years looking for them, but perhaps you'll have better luck!",
+            'Find all five treasures and return to me—or visit the Lighthouse—for a special reward. Feel free to cast a line at the end of this dock too!',
+            'The old fishing spur has a secret, if you can read the tide marks.',
+            "Come talk to me again after you start the hunt; I could use help preparing a fish supper.",
+          ],
+          onFinish: 'start_quest',
+          clueIds: ['fisherman_secret'],
+        };
+      }
+      if (docksideStage === 'catch_fish') {
+        return {
+          lines: [
+            `You're making progress! Bring me ${Math.max(0, 3 - state.docksideFishCount)} more fish for the dockside supper.`,
+            'Fish from either marked spot at the end of this pier. Once we have enough, I will tell you about my lost keepsake.',
+          ],
+        };
+      }
+      if (docksideStage === 'find_shell') {
+        return {
+          lines: [
+            'That is a fine catch! I left my little keepsake shell on the sandy beach, near the palms.',
+            'Find the shell and bring it to Clara at the main marina; she knows where it belongs.',
+          ],
+          clueIds: ['beach_shell'],
+        };
+      }
+      if (docksideStage === 'return_keeper') {
+        return {
+          lines: [
+            "You found my shell! Clara is waiting for it at the main marina. Thank you for helping an old sailor.",
+          ],
+        };
+      }
+      if (docksideStage === 'completed') {
+        return {
+          lines: [
+            "Clara says the keepsake looks perfect in the harbor museum. Thanks again for bringing us together.",
+            `The old treasure hunt is still on, too—you've found ${count} of 5 so far.`,
+          ],
+        };
+      }
+      if (docksideStage === 'not_started') {
+        return {
+          lines: [
+            `The treasure hunt is coming along (${count}/5). Could you catch 3 fish for our dockside supper?`,
+            'After that, I will ask you to deliver a keepsake to Clara. It is a small favor, but it means a lot to me.',
+          ],
+          onFinish: 'start_dockside_quest',
+        };
+      }
+      if (count < 5) {
+        return {
+          lines: [
+            `You've found ${count} of the 5 hidden treasures so far!`,
+            'Listen for the gulls at the short western spur; its last board holds a secret. The beach and beacon each hide a riddle too.',
+            'And if you want to relax, step up to the edge of the fishing dock and press Interact to fish!',
+          ],
+          clueIds: ['fisherman_secret'],
+        };
+      }
+      if (!state.lighthouseUnlocked) {
+        return {
+          lines: [
+            'By the sea! You actually found all five treasures!',
+            'Here is the Lighthouse Master Key. Head to the Lighthouse door on the northeast peninsula—or take your reward right now!',
+          ],
+          onFinish: 'unlock_lighthouse',
+        };
+      }
+      return {
+        lines: [
+          'The Mariner\'s Golden Compass suits you well, young adventurer!',
+          'The waters are calm today—feel free to catch a few more rare fish whenever you like.',
+        ],
+      };
+    }
+
+    if (npc.id === 'keeper') {
+      if (docksideStage === 'return_keeper') {
+        return {
+          lines: [
+            "Barnaby's shell! He has been looking for it all week. Please thank him for me—and take these coins for the help.",
+          ],
+          onFinish: 'complete_dockside_quest',
+        };
+      }
+      if (docksideStage === 'catch_fish' || docksideStage === 'find_shell') {
+        return {
+          lines: [
+            "Barnaby mentioned a dockside favor. He will tell you what he needs when you speak with him.",
+          ],
+        };
+      }
+      if (count < 5) {
+        return {
+          lines: [
+            'Welcome to the Main Marina! Everything here is shipshape.',
+            "At the southern pier, count three posts from the bend; the tide laps beneath the last one. The beacon's shadow hides another secret at its landward foot.",
+            'You can also take our moored boat for a quick harbor loop!',
+          ],
+          clueIds: ['dock_chest', 'lighthouse_treasure'],
+        };
+      }
+      return {
+        lines: [
+          'Word travels fast around the harbor—congratulations on finding all five treasures!',
+          'The lighthouse beacon shines brighter than ever today.',
+        ],
+      };
+    }
+
+    // Little Explorer
+    if (!state.treasures.includes('hidden_cove')) {
+      return {
+        lines: [
+          'Hi! I love collecting seashells along the beach!',
+          'I found a strange narrow path behind those rocks to the east! I wonder where it leads?',
+        ],
+        clueIds: ['hidden_cove'],
+      };
+    }
+    return {
+      lines: [
+        'Whoa, you actually explored the Hidden Cove behind the rocks!',
+        'You\'re a real treasure hunter!',
+      ],
+    };
+  }
+
+  facePlayer(npc, player) {
+    const dx = player.centerX - (npc.x + npc.w / 2);
+    const dy = player.centerY - (npc.y + npc.h / 2);
+    if (Math.abs(dx) > Math.abs(dy)) {
+      npc.dir = dx >= 0 ? 'right' : 'left';
+    } else {
+      npc.dir = dy >= 0 ? 'down' : 'up';
+    }
+  }
+
+  getRenderables(time) {
+    return this.npcs.map((npc, idx) => {
+      const sprite = this.atlas.characters[npc.role][npc.dir][0];
+      const bob = Math.sin(time * 2.5 + idx) > 0.7 ? -1 : 0;
+      return {
+        sortY: npc.y + npc.h,
+        draw: (ctx) => {
+          const dx = Math.round(npc.x + npc.w / 2 - sprite.width / 2);
+          const dy = Math.round(npc.y + npc.h - sprite.height + 2 + bob);
+          ctx.drawImage(sprite, dx, dy);
+        },
+      };
+    });
+  }
+}

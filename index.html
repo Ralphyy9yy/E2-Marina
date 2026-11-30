@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>E2 Marina: The Lost Treasure</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" aria-live="polite">
+      <div class="hud-left">
+        <div class="hud-badge" id="hud-coins" title="Coins">
+          <span class="hud-icon icon-coin"></span>
+          <span id="coins-value">0</span>
+        </div>
+        <div class="hud-badge" id="hud-treasures" title="Treasures Found">
+          <span class="hud-icon icon-chest"></span>
+          <span id="treasures-value">0/5</span>
+        </div>
+        <div class="hud-badge" id="hud-fish" title="Fish Caught">
+          <span class="hud-icon icon-fish"></span>
+          <span id="fish-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="quest-pill hidden" id="quest-pill">
+          <span class="quest-dot"></span>
+          <span id="quest-pill-text">Talk to the Old Fisherman</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="pixel-btn small" id="btn-inventory" title="Inventory (I)">BAG</button>
+        <button class="pixel-btn small" id="btn-pause" title="Pause (Esc)">MENU</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" aria-live="assertive"></div>
+
+    <!-- Controls Hint Banner -->
+    <div id="controls-hint" class="pixel-panel">
+      <span><strong>Move:</strong> WASD / Arrows</span>
+      <span><strong>Interact / Fish:</strong> E or Space</span>
+      <span><strong>Bag:</strong> I</span>
+      <span><strong>Menu:</strong> Esc</span>
+      <button class="pixel-btn tiny" id="btn-dismiss-hint">OK</button>
+    </div>
+
+    <!-- Dialogue Box -->
+    <div id="dialogue-box" class="pixel-panel hidden" role="dialog" aria-modal="false">
+      <div class="dialogue-portrait-wrap">
+        <canvas id="dialogue-portrait" width="48" height="48"></canvas>
+      </div>
+      <div class="dialogue-content">
+        <div class="dialogue-header">
+          <span id="dialogue-name">NPC</span>
+          <span id="dialogue-page">1/1</span>
+        </div>
+        <p id="dialogue-text"></p>
+        <div class="dialogue-footer">
+          <span class="dialogue-hint">Press E / Space / Tap to continue</span>
+          <div class="dialogue-actions">
+            <button class="pixel-btn tiny" id="btn-dialogue-close">CLOSE</button>
+            <button class="pixel-btn tiny primary" id="btn-dialogue-next">NEXT &#9654;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Modal -->
+    <div id="inventory-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="pixel-panel modal-card">
+        <div class="modal-header">
+          <h2>EXPLORER BAG</h2>
+          <button class="pixel-btn tiny" id="btn-close-inventory">X</button>
+        </div>
+        <div class="modal-section">
+          <h3>ADVENTURE JOURNAL</h3>
+          <p id="inv-quest-desc" class="muted-text"></p>
+        </div>
+        <div class="modal-section">
+          <h3>TREASURES (<span id="inv-treasure-count">0/5</span>)</h3>
+          <div id="inv-treasures-grid" class="item-grid"></div>
+        </div>
+        <div class="modal-section">
+          <h3>FISH COLLECTION</h3>
+          <p id="inv-fish-progress" class="muted-text"></p>
+          <div id="inv-fish-grid" class="item-grid"></div>
+        </div>
+        <div class="modal-section">
+          <h3>FISH JOURNAL REWARD</h3>
+          <div id="inv-fish-reward" class="reward-box"></div>
+        </div>
+        <div class="modal-section" id="inv-reward-section">
+          <h3>LIGHTHOUSE REWARD</h3>
+          <div id="inv-reward-box" class="reward-box">Locked — Find all 5 treasures!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause / Settings Modal -->
+    <div id="pause-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="pixel-panel modal-card">
+        <div class="modal-header">
+          <h2>E2 MARINA</h2>
+          <button class="pixel-btn tiny" id="btn-close-pause">X</button>
+        </div>
+        <div class="pause-menu-buttons">
+          <button class="pixel-btn primary" id="btn-resume">RESUME ADVENTURE</button>
+          <div class="setting-row">
+            <label for="opt-music-vol">MUSIC</label>
+            <input type="range" id="opt-music-vol" min="0" max="100" value="45" />
+          </div>
+          <div class="setting-row">
+            <label for="opt-sfx-vol">SFX</label>
+            <input type="range" id="opt-sfx-vol" min="0" max="100" value="70" />
+          </div>
+          <div class="controls-legend">
+            <div><strong>Desktop:</strong> WASD/Arrows to move, E/Space to interact &amp; fish, I for bag, Esc for menu.</div>
+            <div><strong>Mobile:</strong> Use D-Pad to move, A to interact/fish, B to open bag or close menus.</div>
+          </div>
+          <button class="pixel-btn danger" id="btn-reset-save">NEW ADVENTURE (RESET SAVE)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="mobile-controls" aria-label="Touch Controls">
+      <div id="dpad" class="dpad">
+        <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">&#9650;</button>
+        <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">&#9664;</button>
+        <div class="dpad-center"></div>
+        <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">&#9654;</button>
+        <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">&#9660;</button>
+      </div>
+      <div class="action-buttons">
+        <button id="btn-mobile-b" class="action-btn btn-b" aria-label="Bag or Cancel">B</button>
+        <button id="btn-mobile-a" class="action-btn btn-a" aria-label="Interact or Fish">A</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+Third-party assets used by E2 Marina
+
+Pixel UI Pack
+https://kenney.nl/assets/pixel-ui-pack
+Used for interface panels, buttons, and mobile controls.
+CC0 1.0. Original license: pixel-ui/License.txt
+
+Pirate Pack
+https://kenney.nl/assets/pirate-pack
+Used for the three dinghy sprites and the sailing ship.
+CC0 1.0. Original license: pirate/License.txt
+
+Both packs were created by Kenney. Attribution is appreciated but not required.
