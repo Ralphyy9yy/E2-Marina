@@ -301,6 +301,20 @@ export class MapRenderer {
       ctx.fillStyle = '#b9814a'; ctx.fillRect(px + 1, oy, 3, 1); ctx.fillRect(px + 12, oy, 3, 1);
       return true;
     }
+    if (p.type === 'messageBottle') {
+      const bob = Math.round(Math.sin(time * 3 + px) * 1.5);
+      ctx.fillStyle = 'rgba(14,34,42,0.35)';
+      ctx.fillRect(px + 3, base - 3, 9, 2);
+      ctx.fillStyle = '#2a6d67';
+      ctx.fillRect(px + 5, base - 12 + bob, 5, 9);
+      ctx.fillStyle = '#9be2c6';
+      ctx.fillRect(px + 6, base - 11 + bob, 2, 6);
+      ctx.fillStyle = '#ead4a5';
+      ctx.fillRect(px + 6, base - 15 + bob, 3, 3);
+      ctx.fillStyle = '#fff2a8';
+      ctx.fillRect(px + 10, base - 14 + bob, 2, 2);
+      return true;
+    }
     if (p.type === 'well') {
       const ox = px, oy = base - 26;
       ctx.fillStyle = '#6b4423'; ctx.fillRect(ox + 2, oy + 4, 2, 14); ctx.fillRect(ox + 21, oy + 4, 2, 14);

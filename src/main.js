@@ -136,6 +136,37 @@ function buildInteractables() {
   const wreckStage = questManager.getShipwreckStage();
   if (wreck) wreck.hidden = !['find_wreck', 'return_mako', 'completed'].includes(wreckStage);
 
+  const bottleNotes = {
+    bottle_cove: { coins: 20, note: 'A sailor wrote: “The cove is calm at sunset. I left a few coins for the next explorer.”' },
+    bottle_south_beach: { coins: 25, note: 'A child wrote: “The best shells are where the palms lean toward the sea. Happy exploring!”' },
+    bottle_palm_isle: { coins: 30, note: 'A fisher wrote: “Follow the eastern shore home by the lantern light. The sea always leaves a way back.”' },
+  };
+  for (const prop of map.props.filter((p) => p.type === 'messageBottle')) {
+    const found = (state.islandFinds || []).includes(prop.id);
+    list.push({
+      id: prop.id,
+      x: (prop.x + prop.w / 2) * TILE_SIZE,
+      y: (prop.y + prop.h / 2) * TILE_SIZE,
+      promptY: prop.y * TILE_SIZE - 8,
+      label: found ? 'Bottle found' : 'Read Bottle',
+      disabled: found,
+      range: 24,
+      onInteract: () => {
+        if (found) return;
+        state.islandFinds ||= [];
+        state.islandFinds.push(prop.id);
+        const entry = bottleNotes[prop.id];
+        state.coins += entry.coins;
+        saveManager.save(state);
+        ui.refreshHUD();
+        audio.play('coin');
+        mapRenderer.addSparkle(prop.x * TILE_SIZE + 8, prop.y * TILE_SIZE + 5, '#ffe066', 12);
+        ui.showToast(`SEA NOTE FOUND! +${entry.coins}c`);
+        dialogue.open('Message in a Bottle', 'washed ashore', [entry.note]);
+      },
+    });
+  }
+
   // NPCs
   for (const npc of npcManager.npcs) {
     list.push({
