@@ -11,9 +11,9 @@ export class Camera {
   }
 
   resize(screenW, screenH) {
-    // Two screen pixels per game pixel shows more of the island while keeping
-    // pixel art sharp at an integer scale.
-    this.scale = 2;
+    // Keep small screens wide enough for touch controls; desktop sits halfway
+    // between the former 2x and 3x views.
+    this.scale = screenW < 800 ? 2 : 2.5;
     this.viewW = Math.ceil(screenW / this.scale);
     this.viewH = Math.ceil(screenH / this.scale);
   }
