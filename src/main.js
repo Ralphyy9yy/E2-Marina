@@ -134,7 +134,9 @@ function buildInteractables() {
   const list = [];
   const wreck = map.props.find((p) => p.id === 'south_shipwreck');
   const wreckStage = questManager.getShipwreckStage();
-  if (wreck) wreck.hidden = !['find_wreck', 'return_mako', 'completed'].includes(wreckStage);
+  // Keep the landmark visible so players can recognize the destination before
+  // or after accepting Mako's quest; only the quest stage enables searching it.
+  if (wreck) wreck.hidden = false;
 
   const bottleNotes = {
     bottle_cove: { coins: 20, note: 'A sailor wrote: “The cove is calm at sunset. I left a few coins for the next explorer.”' },
@@ -513,7 +515,7 @@ function buildInteractables() {
         y: (wreck.y + wreck.h / 2) * TILE_SIZE,
         promptY: wreck.y * TILE_SIZE - 16,
         label: 'Search Wreck',
-        range: 52,
+        range: 72,
         onInteract: () => {
           if (!questManager.findShipwreckLog()) return;
           audio.play('treasure');

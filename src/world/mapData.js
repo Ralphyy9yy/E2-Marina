@@ -226,7 +226,6 @@ export function createMarinaMap() {
     { id: 'boat_ride', x: 20.5, y: 20.1, rideable: true, kind: 'boat' },
     { id: 'boat_fishing', x: 15.5, y: 20.2, rideable: false, kind: 'sailboat' },
     { id: 'boat_east', x: 31.5, y: 15.0, rideable: false, kind: 'boat' },
-    { id: 'trawler_south', x: 15.5, y: 28.0, rideable: false, kind: 'trawler' },
   ];
 
   const fishingSpots = [
