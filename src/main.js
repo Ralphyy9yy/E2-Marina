@@ -13,6 +13,7 @@ import { QuestManager } from './systems/QuestManager.js';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
 import { GameUI } from './ui/GameUI.js';
+import { DiscoveryMap } from './ui/DiscoveryMap.js';
 import { MobileControls } from './ui/MobileControls.js';
 import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js';
 import { MapRenderer } from './world/MapRenderer.js';
@@ -91,6 +92,7 @@ function resetAdventure() {
 }
 
 const ui = new GameUI(state, questManager, audio, resetAdventure);
+const discoveryMap = new DiscoveryMap(map, () => state, () => player, (save) => saveManager.save(save));
 const contextAction = document.getElementById('context-action');
 function isNearFishingBoat(boat) {
   if (!boat || boatSystem.fishingBoatRiding || boatSystem.riding) return false;
@@ -616,15 +618,21 @@ function tick(now) {
   // Handle global menu / bag / dialogue actions
   if (input.consumeAction('pause')) {
     if (dialogue.active) dialogue.close();
+    else if (discoveryMap.isOpen) discoveryMap.close();
     else ui.togglePause();
+  }
+
+  if (input.consumeAction('map')) {
+    if (!dialogue.active && !fishing.isActive() && !ui.isModalOpen()) discoveryMap.toggle();
   }
 
   if (input.consumeAction('bag')) {
     if (dialogue.active) dialogue.close();
+    else if (discoveryMap.isOpen) discoveryMap.close();
     else if (!fishing.isActive() && !boatSystem.riding && !boatSystem.fishingBoatRiding) ui.toggleInventory();
   }
 
-  const paused = ui.isModalOpen();
+  const paused = ui.isModalOpen() || discoveryMap.isOpen;
 
   if (!paused) {
     if (dialogue.active) {
@@ -670,6 +678,7 @@ function tick(now) {
 
     mapRenderer.update(dt);
     camera.follow(player.centerX, player.centerY, dt);
+    discoveryMap.discover(player);
   }
 
   const actionTarget = interactionManager.currentTarget;

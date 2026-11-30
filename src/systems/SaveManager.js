@@ -19,6 +19,7 @@ export function createDefaultSave() {
     islandQuestStage: 'not_started',
     shipwreckQuestStage: 'not_started',
     islandFinds: [],
+    chartDiscoveries: [],
     boatUpgrades: { sail: false, hull: false, net: false },
     fishJournalRewardClaimed: false,
     lighthouseUnlocked: false,
@@ -45,6 +46,7 @@ export class SaveManager {
           ? parsed.treasureClues
           : [],
         islandFinds: Array.isArray(parsed.islandFinds) ? parsed.islandFinds : [],
+        chartDiscoveries: Array.isArray(parsed.chartDiscoveries) ? parsed.chartDiscoveries : [],
         fish: { ...def.fish, ...(parsed.fish || {}) },
         boatUpgrades: { ...def.boatUpgrades, ...(parsed.boatUpgrades || {}) },
         docksideFishCount: Number.isFinite(parsed.docksideFishCount)

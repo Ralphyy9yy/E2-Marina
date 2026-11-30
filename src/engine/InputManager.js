@@ -16,6 +16,7 @@ export class InputManager {
         if (code === 'KeyQ') this.queuedActions.add('disembark');
         if (code === 'Escape') this.queuedActions.add('pause');
         if (code === 'KeyI') this.queuedActions.add('bag');
+        if (code === 'KeyM') this.queuedActions.add('map');
       }
       this.keys.add(code);
     };

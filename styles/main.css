@@ -362,6 +362,28 @@ body {
   gap: 12px;
 }
 
+.map-card {
+  width: min(94vw, 700px);
+  max-height: 86dvh;
+  padding: 14px;
+}
+
+#discovery-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  image-rendering: pixelated;
+  background: #102b41;
+  border: 4px solid #59331b;
+}
+
+#map-legend {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 #inventory-modal .modal-card {
   width: min(92vw, 430px);
   gap: 8px;

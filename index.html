@@ -36,6 +36,7 @@
       </div>
 
       <div class="hud-right">
+        <button class="pixel-btn small" id="btn-map" title="Discovery map (M)">MAP</button>
         <button class="pixel-btn small" id="btn-inventory" title="Inventory (I)">BAG</button>
         <button class="pixel-btn small" id="btn-pause" title="Pause (Esc)">MENU</button>
       </div>
@@ -50,6 +51,7 @@
       <span><strong>Move:</strong> WASD / Arrows</span>
       <span><strong>Interact / Fish:</strong> E or Space</span>
       <span><strong>Bag:</strong> I</span>
+      <span><strong>Map:</strong> M</span>
       <span><strong>Menu:</strong> Esc</span>
       <button class="pixel-btn tiny" id="btn-dismiss-hint">OK</button>
     </div>
@@ -72,6 +74,18 @@
             <button class="pixel-btn tiny primary" id="btn-dialogue-next">NEXT &#9654;</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Discovery Map -->
+    <div id="map-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Discovery map">
+      <div class="pixel-panel map-card">
+        <div class="modal-header">
+          <h2>DISCOVERY MAP</h2>
+          <button class="pixel-btn tiny" id="btn-close-map" aria-label="Close map">X</button>
+        </div>
+        <canvas id="discovery-map" width="624" height="352" aria-label="Map of explored islands and sea"></canvas>
+        <p id="map-legend">Explore to reveal islands and docks.</p>
       </div>
     </div>
 
