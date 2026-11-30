@@ -189,25 +189,14 @@ export class BoatSystem {
     const velocity = this.fishingVelocity;
     const upgrades = this.state?.boatUpgrades || {};
     if (dx || dy) {
-      const targetHeading = Math.atan2(dy, dx) + Math.PI / 2;
-      const delta = ((targetHeading - this.fishingHeading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const turn = Math.min(1.9 * dt, Math.abs(delta)) * Math.sign(delta);
-      this.fishingHeading += turn;
+      // Steering follows the pressed direction immediately. There is no turn
+      // delay, forward-only throttle, or residual drift after releasing a key.
+      this.fishingHeading = Math.atan2(dx, -dy);
     }
     this.fishingBoatObj.rotation = this.fishingHeading;
-    const forwardX = Math.sin(this.fishingHeading);
-    const forwardY = -Math.cos(this.fishingHeading);
-    const alignment = dx || dy ? Math.max(0, dx * forwardX + dy * forwardY) : 0;
-    const maxSpeed = upgrades.sail ? 7.2 : 5.8;
-    const desiredSpeed = alignment * maxSpeed;
-    const currentSpeed = velocity.x * forwardX + velocity.y * forwardY;
-    const nextSpeed = currentSpeed + Math.max(-3.2 * dt, Math.min(5.5 * dt, desiredSpeed - currentSpeed));
-    // Resistance removes sideways sliding while allowing a short, gentle coast.
-    const sidewaysX = velocity.x - currentSpeed * forwardX;
-    const sidewaysY = velocity.y - currentSpeed * forwardY;
-    const lateralDrag = Math.exp(-5 * dt);
-    velocity.x = nextSpeed * forwardX + sidewaysX * lateralDrag;
-    velocity.y = nextSpeed * forwardY + sidewaysY * lateralDrag;
+    const speed = upgrades.sail ? 6 : 4.8;
+    velocity.x = dx * speed;
+    velocity.y = dy * speed;
 
     const nextX = this.fishingBoatObj.x + velocity.x * dt;
     const nextY = this.fishingBoatObj.y + velocity.y * dt;
