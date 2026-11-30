@@ -182,7 +182,7 @@ export class BoatSystem {
     // The sailboat is wider and taller than its center point; keep its hull
     // clear of shore so it cannot appear to beach or cut across the island.
     return [
-      [0, 0], [-1.15, -0.65], [1.15, -0.65], [-1.15, 0.65], [1.15, 0.65],
+      [0, 0], [-1.55, -0.55], [1.55, -0.55], [-1.55, 0.55], [1.55, 0.55],
     ].every(([ox, oy]) => this._isWater(x + ox, y + oy));
   }
 
