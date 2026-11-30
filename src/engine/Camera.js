@@ -7,13 +7,13 @@ export class Camera {
     this.y = 0;
     this.viewW = 320;
     this.viewH = 240;
-    this.scale = 3;
+    this.scale = 2;
   }
 
   resize(screenW, screenH) {
-    // Choose a clean integer pixel scale so 16x16 tiles look crisp on desktop & mobile
-    const targetScale = screenW < 640 ? 2 : screenW < 1200 ? 3 : 3;
-    this.scale = targetScale;
+    // Two screen pixels per game pixel shows more of the island while keeping
+    // pixel art sharp at an integer scale.
+    this.scale = 2;
     this.viewW = Math.ceil(screenW / this.scale);
     this.viewH = Math.ceil(screenH / this.scale);
   }
