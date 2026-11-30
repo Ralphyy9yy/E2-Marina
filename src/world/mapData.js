@@ -68,15 +68,15 @@ export function createMarinaMap() {
 
   // A separate palm-covered islet sits beyond the southwest channel.
   const isletBeachRows = [
-    [27, 8, 11], [28, 6, 13], [29, 4, 15], [30, 2, 16],
-    [31, 1, 16], [32, 0, 16], [33, 0, 16], [34, 0, 16],
-    [35, 0, 16], [36, 1, 16], [37, 2, 15], [38, 3, 14],
-    [39, 4, 13], [40, 6, 11], [41, 8, 9],
+    [27, 10, 13], [28, 8, 16], [29, 6, 18], [30, 4, 19],
+    [31, 3, 20], [32, 2, 20], [33, 2, 20], [34, 2, 19],
+    [35, 2, 19], [36, 3, 18], [37, 4, 17], [38, 5, 16],
+    [39, 7, 15], [40, 9, 13],
   ];
   const isletGrassRows = [
-    [29, 8, 11], [30, 6, 13], [31, 4, 14], [32, 3, 14],
-    [33, 2, 14], [34, 2, 14], [35, 2, 14], [36, 3, 14],
-    [37, 4, 13], [38, 6, 11], [39, 8, 10],
+    [29, 11, 13], [30, 8, 16], [31, 6, 18], [32, 5, 18],
+    [33, 4, 18], [34, 4, 18], [35, 4, 17], [36, 5, 16],
+    [37, 7, 15], [38, 9, 13],
   ];
   for (const [y, left, right] of isletBeachRows) {
     fillRect(left, y, right, y, TILE.SAND);
@@ -84,6 +84,10 @@ export function createMarinaMap() {
   for (const [y, left, right] of isletGrassRows) {
     fillRect(left, y, right, y, TILE.GRASS);
   }
+  // A worn sandy trail leads from the north beach toward the old shrine.
+  fillRect(9, 29, 10, 31, TILE.DIRT);
+  fillRect(8, 31, 10, 32, TILE.DIRT);
+  fillRect(7, 32, 9, 32, TILE.DIRT);
 
   // 2. Hidden Cove (South-East secret alcove + narrow rocky path)
   fillRect(33, 23, 36, 25, TILE.SAND);
@@ -215,19 +219,25 @@ export function createMarinaMap() {
     { type: 'shell', x: 38, y: 26, w: 0.8, h: 0.8, solid: false },
 
     // Lost Palm Isle
-    { type: 'palm', x: 2, y: 31, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 12, y: 30.5, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 3, y: 36, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 12, y: 36, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 7, y: 30, w: 1.6, h: 1.8, solid: true },
-    { type: 'palm', x: 7.5, y: 37, w: 1.6, h: 1.8, solid: true },
-    { type: 'rock', x: 1, y: 34, w: 1, h: 0.9, solid: true },
-    { type: 'rock', x: 14, y: 34, w: 1, h: 0.9, solid: true },
-    { type: 'rock', x: 5, y: 38, w: 1, h: 0.9, solid: true },
-    { type: 'rock', x: 11, y: 29, w: 1, h: 0.9, solid: true },
-    { type: 'shell', x: 4, y: 29, w: 0.8, h: 0.8, solid: false },
-    { type: 'shell', x: 13, y: 32, w: 0.8, h: 0.8, solid: false },
-    { type: 'shell', x: 4, y: 39, w: 0.8, h: 0.8, solid: false },
+    { type: 'palm', x: 4, y: 30.5, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 15.5, y: 30, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 3.5, y: 35, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 15, y: 35, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 12, y: 29.5, w: 1.6, h: 1.8, solid: true },
+    { type: 'palm', x: 10.5, y: 37, w: 1.6, h: 1.8, solid: true },
+    { type: 'rock', x: 2.5, y: 33, w: 1, h: 0.9, solid: true },
+    { type: 'rock', x: 19, y: 33.5, w: 1, h: 0.9, solid: true },
+    { type: 'rock', x: 6, y: 38, w: 1, h: 0.9, solid: true },
+    { type: 'rock', x: 17, y: 37, w: 1, h: 0.9, solid: true },
+    { type: 'rock', x: 17.5, y: 29, w: 1, h: 0.9, solid: true },
+    { type: 'shell', x: 6, y: 28.5, w: 0.8, h: 0.8, solid: false },
+    { type: 'shell', x: 18, y: 31, w: 0.8, h: 0.8, solid: false },
+    { type: 'shell', x: 4, y: 37, w: 0.8, h: 0.8, solid: false },
+    { type: 'shell', x: 14, y: 38, w: 0.8, h: 0.8, solid: false },
+    { type: 'tropicalBush', x: 7, y: 30.5, w: 1.5, h: 1.1, solid: true },
+    { type: 'tropicalBush', x: 14, y: 32.5, w: 1.5, h: 1.1, solid: true },
+    { type: 'tropicalBush', x: 4.5, y: 34, w: 1.5, h: 1.1, solid: true },
+    { type: 'tropicalBush', x: 12.5, y: 36, w: 1.5, h: 1.1, solid: true },
     { type: 'shrine', x: 5.5, y: 33, w: 4, h: 3, solid: true },
 
     // Lighthouse structure & peninsula rocks

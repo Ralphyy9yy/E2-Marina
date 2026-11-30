@@ -639,6 +639,24 @@ function buildPalmSprite(sway = 0) {
   return c;
 }
 
+function buildTropicalBushSprite() {
+  const { c, ctx } = makeCanvas(24, 18);
+  px(ctx, 3, 15, 'rgba(0,0,0,0.24)', 18, 2);
+  px(ctx, 4, 8, P.outline, 16, 8);
+  px(ctx, 2, 10, P.outline, 20, 5);
+  px(ctx, 4, 9, P.grassDark, 16, 6);
+  px(ctx, 6, 6, P.grassDark, 12, 7);
+  px(ctx, 8, 4, P.grassDark, 8, 7);
+  px(ctx, 5, 8, P.grassMid, 5, 4);
+  px(ctx, 12, 6, P.grassMid, 6, 5);
+  px(ctx, 7, 6, P.grassLight, 3, 2);
+  px(ctx, 14, 8, P.grassLight, 3, 2);
+  px(ctx, 10, 10, P.grassLight, 2, 2);
+  px(ctx, 8, 9, P.goldLight, 1, 1);
+  px(ctx, 16, 11, P.roofRedLight, 1, 1);
+  return c;
+}
+
 function buildLighthouseSprite(beaconOn = true) {
   const { c, ctx } = makeCanvas(40, 68);
   // Base shadow
@@ -789,6 +807,7 @@ export async function createSpriteAtlas() {
       bench: buildBenchSprite(),
       tree: buildTreeSprite(),
       palm: [buildPalmSprite(0), buildPalmSprite(1)],
+      tropicalBush: buildTropicalBushSprite(),
       boat: boatSprites,
       lighthouse: [buildLighthouseSprite(false), buildLighthouseSprite(true)],
       house: buildHarborHouseSprite(),
