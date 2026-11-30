@@ -424,11 +424,11 @@ export class BoatSystem {
     ctx.save();
     ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
     ctx.rotate(pos.angle + this.tilt);
-    ctx.translate(0, -3 * boatScale); // aft bench, relative to the turning hull
+    ctx.translate(0, -boatScale); // aft bench, relative to the turning hull
     ctx.rotate(-(pos.angle + this.tilt));
-    ctx.scale(0.5, 0.5);
+    ctx.scale(0.65, 0.65);
     // The lower legs are behind the gunwale while seated.
-    const visibleHeight = playerSprite.height - 9;
+    const visibleHeight = playerSprite.height - 4;
     ctx.drawImage(playerSprite, 0, 0, playerSprite.width, visibleHeight,
       -playerSprite.width / 2, -visibleHeight + 5, playerSprite.width, visibleHeight);
     ctx.restore();

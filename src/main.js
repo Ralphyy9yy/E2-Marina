@@ -4,7 +4,7 @@ import { Camera } from './engine/Camera.js';
 import { CollisionManager } from './engine/CollisionManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { PlayerController } from './entities/PlayerController.js';
-import { BoatSystem } from './systems/BoatSystem.js?v=larger-launch-1';
+import { BoatSystem } from './systems/BoatSystem.js?v=larger-rider-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js';
 import { InteractionManager } from './systems/InteractionManager.js';
