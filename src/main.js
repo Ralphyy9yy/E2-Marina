@@ -661,7 +661,15 @@ function tick(now) {
       }
     } else {
       npcManager.update(dt, collision, player, treasureSystem.getSolidEntities());
-      const dynamicEntities = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
+      // Give character art breathing room; their visible sprites extend well beyond foot hitboxes.
+      const npcColliders = npcManager.npcs.map((npc) => ({
+        x: npc.x - 6,
+        y: npc.y - 10,
+        w: npc.w + 12,
+        h: npc.h + 20,
+        solid: true,
+      }));
+      const dynamicEntities = [...npcColliders, ...treasureSystem.getSolidEntities()];
       player.update(dt, input, collision, dynamicEntities, () =>
         audio.playStep(getPlayerSurface())
       );

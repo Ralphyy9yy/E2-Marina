@@ -90,7 +90,6 @@ export class NPCManager {
       npc.moving = false;
       npc.animTimer = 0;
       npc.activityTimer = 1 + index * 0.4;
-      npc.working = false;
     }
   }
 
@@ -102,17 +101,18 @@ export class NPCManager {
       if (npc.activityTimer <= 0) {
         if (npc.moving) {
           npc.moving = false;
-          npc.working = false;
           npc.activityTimer = 1.4 + Math.random() * 2.4;
         } else if (npc.wanderRadius > 0 && Math.random() < 0.65) {
           const directions = ['down', 'left', 'right', 'up'];
           npc.dir = directions[Math.floor(Math.random() * directions.length)];
           npc.moving = true;
-          npc.working = false;
           npc.activityTimer = 0.35 + Math.random() * 0.65;
         } else {
           npc.moving = false;
-          npc.working = !npc.working;
+          const glance = npc.id === 'fisherman' || npc.id === 'island_fisher'
+            ? ['down', 'left', 'right']
+            : ['down', 'left', 'right', 'up'];
+          npc.dir = glance[Math.floor(Math.random() * glance.length)];
           npc.activityTimer = 0.8 + Math.random() * 1.5;
         }
       }
@@ -124,7 +124,7 @@ export class NPCManager {
       const nextX = npc.x + dx;
       const nextY = npc.y + dy;
       const nearby = [
-        { x: player.x, y: player.y, w: player.w, h: player.h, solid: true },
+        { x: player.x - 6, y: player.y - 10, w: player.w + 12, h: player.h + 20, solid: true },
         ...obstacles,
         ...this.npcs.filter((other) => other !== npc),
       ];
@@ -380,7 +380,6 @@ export class NPCManager {
 
   facePlayer(npc, player) {
     npc.moving = false;
-    npc.working = false;
     npc.activityTimer = 2;
     const dx = player.centerX - (npc.x + npc.w / 2);
     const dy = player.centerY - (npc.y + npc.h / 2);
@@ -393,7 +392,7 @@ export class NPCManager {
 
   getRenderables(time, state) {
     return this.npcs.map((npc) => {
-      const step = npc.moving ? [0, 1, 0, 2][Math.floor(npc.animTimer * 8) % 4] : npc.working ? 3 : 0;
+      const step = npc.moving ? [0, 1, 0, 2][Math.floor(npc.animTimer * 8) % 4] : 0;
       const sprite = this.atlas.characters[npc.role][npc.dir][step];
       const bob = npc.moving && step !== 0 ? -1 : 0;
       return {
