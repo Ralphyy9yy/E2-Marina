@@ -47,7 +47,7 @@ export class DialogueSystem {
     ctx.clearRect(0, 0, 48, 48);
     const sprite = this.atlas.characters[role]?.down?.[0];
     if (sprite) {
-      ctx.drawImage(sprite, 8, 4, 32, 44);
+      ctx.drawImage(sprite, Math.floor((48 - sprite.width) / 2), 48 - sprite.height);
     }
   }
 

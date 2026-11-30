@@ -318,7 +318,7 @@ export class BoatSystem {
       ctx.rotate(this.fishingBoatObj.rotation || 0);
       ctx.translate(-4 * riderScale, 9 * riderScale);
       ctx.rotate(-(this.fishingBoatObj.rotation || 0));
-      ctx.scale(0.48 * riderScale, 0.48 * riderScale);
+      ctx.scale(0.36 * riderScale, 0.36 * riderScale);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 2);
       ctx.fillStyle = '#302f43';
       ctx.fillRect(-3, 1, 3, 2);
@@ -382,7 +382,7 @@ export class BoatSystem {
     ctx.rotate(pos.angle + this.tilt);
     ctx.translate(0, -2); // middle bench inside the 20x36 hull
     ctx.rotate(-(pos.angle + this.tilt));
-    ctx.scale(0.75, 0.75);
+    ctx.scale(0.56, 0.56);
 
     ctx.fillStyle = '#473d4a';
     ctx.fillRect(-4, 3, 3, 3);

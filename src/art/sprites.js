@@ -876,13 +876,16 @@ async function loadCharacterSheet(path) {
   }
   const directions = { down: 0, left: 1, right: 2, up: 3 };
   const frames = {};
-  const sourceW = image.naturalWidth / 4;
-  const sourceH = image.naturalHeight / 4;
+  const frameW = 32;
+  const frameH = 40;
   for (const [direction, row] of Object.entries(directions)) {
     frames[direction] = [0, 1, 2, 3].map((column) => {
-      const { c, ctx } = makeCanvas(24, 30);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(image, column * sourceW, row * sourceH, sourceW, sourceH, 0, 0, 24, 30);
+      const sourceX = Math.round(column * image.naturalWidth / 4);
+      const sourceY = Math.round(row * image.naturalHeight / 4);
+      const sourceW = Math.round((column + 1) * image.naturalWidth / 4) - sourceX;
+      const sourceH = Math.round((row + 1) * image.naturalHeight / 4) - sourceY;
+      const { c, ctx } = makeCanvas(frameW, frameH);
+      ctx.drawImage(image, sourceX, sourceY, sourceW, sourceH, 0, 0, frameW, frameH);
       return c;
     });
   }
