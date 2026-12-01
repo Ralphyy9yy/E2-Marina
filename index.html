@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>E2 World 2D | E2 Marina</title>
-  <link rel="stylesheet" href="styles/main.css?v=centered-modals-1" />
+  <link rel="stylesheet" href="styles/main.css?v=treasure-progress-1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -18,10 +18,10 @@
           <span class="hud-icon icon-coin"></span>
           <span id="coins-value">0</span>
         </div>
-        <div class="hud-badge" id="hud-treasures" title="Treasures Found">
+        <button class="hud-badge hud-treasure-button" id="hud-treasures" type="button" title="Show missing treasures" aria-label="Show missing treasures">
           <span class="hud-icon icon-chest"></span>
           <span id="treasures-value">0/5</span>
-        </div>
+        </button>
         <div class="hud-badge" id="hud-fish" title="Fish Caught">
           <span class="hud-icon icon-fish"></span>
           <span id="fish-value">0</span>
@@ -93,6 +93,18 @@
         </div>
         <canvas id="discovery-map" width="624" height="352" aria-label="Map of explored islands and sea"></canvas>
         <p id="map-legend">Explore to reveal islands and docks.</p>
+      </div>
+    </div>
+
+    <!-- Treasure Progress -->
+    <div id="treasure-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Missing treasures">
+      <div class="pixel-panel modal-card">
+        <div class="modal-header">
+          <h2>TREASURE PROGRESS</h2>
+          <button class="pixel-btn tiny" id="btn-close-treasures" aria-label="Close treasure progress">X</button>
+        </div>
+        <p id="treasure-progress-text" class="muted-text"></p>
+        <ul id="missing-treasures" class="missing-treasures"></ul>
       </div>
     </div>
 
@@ -168,6 +180,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=sailboat-stern-spray-1"></script>
+  <script type="module" src="src/main.js?v=shore-and-treasures-1"></script>
 </body>
 </html>

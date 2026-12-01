@@ -73,10 +73,11 @@ class WakeParticle {
 }
 
 export class BoatSystem {
-  constructor(map, atlas, collision, state) {
+  constructor(map, atlas, collision, state, getLandingObstacles = () => []) {
     this.map = map;
     this.atlas = atlas;
     this.collision = collision;
+    this.getLandingObstacles = getLandingObstacles;
     this.state = state;
     this.riding = false;
     this.fishingBoatRiding = false;
@@ -159,17 +160,35 @@ export class BoatSystem {
     return { ...stop, name, index: stopIndex, landing, center: { x: bx, y: by } };
   }
 
-  _findShoreLanding(bx, by, reach) {
-    if (!this.player) return null;
+  _findShoreLanding(bx, by, reach, player = this.player) {
+    if (!player) return null;
     const tileX = Math.floor(bx / TILE_SIZE);
     const tileY = Math.floor(by / TILE_SIZE);
     const candidates = [];
     const tileReach = Math.ceil(reach / TILE_SIZE);
+    const obstacles = this.getLandingObstacles();
     const walkable = (x, y) => this.collision.isRectWalkable(
-      (x + 0.5) * TILE_SIZE - this.player.w / 2,
-      (y + 0.5) * TILE_SIZE - this.player.h / 2,
-      this.player.w, this.player.h
+      (x + 0.5) * TILE_SIZE - player.w / 2,
+      (y + 0.5) * TILE_SIZE - player.h / 2,
+      player.w, player.h, obstacles
     );
+    const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    const hasRoom = (x, y) => {
+      const queue = [[x, y]];
+      const seen = new Set([`${x},${y}`]);
+      for (let i = 0; i < queue.length && queue.length < 8; i++) {
+        for (const [dx, dy] of directions) {
+          const nx = queue[i][0] + dx;
+          const ny = queue[i][1] + dy;
+          const key = `${nx},${ny}`;
+          if (seen.has(key) || !walkable(nx, ny)) continue;
+          seen.add(key);
+          queue.push([nx, ny]);
+          if (queue.length >= 8) return true;
+        }
+      }
+      return false;
+    };
     for (let y = tileY - tileReach; y <= tileY + tileReach; y++) {
       for (let x = tileX - tileReach; x <= tileX + tileReach; x++) {
         if (x < 0 || y < 0 || x >= this.map.width || y >= this.map.height ||
@@ -182,7 +201,6 @@ export class BoatSystem {
       }
     }
     candidates.sort((a, b) => a.distance - b.distance);
-    const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
     for (const shore of candidates) {
       const awayX = (shore.x + 0.5) * TILE_SIZE - bx;
       const awayY = (shore.y + 0.5) * TILE_SIZE - by;
@@ -192,7 +210,9 @@ export class BoatSystem {
       const otherDirections = directions.filter((direction) => !inward.includes(direction));
       for (const [dx, dy] of [...inward, ...otherDirections]) {
         if (!walkable(shore.x + dx, shore.y + dy)) continue;
-        const steps = walkable(shore.x + dx * 2, shore.y + dy * 2) ? 2 : 1;
+        const canStepTwice = walkable(shore.x + dx * 2, shore.y + dy * 2);
+        const steps = canStepTwice && hasRoom(shore.x + dx * 2, shore.y + dy * 2) ? 2 : 1;
+        if (!hasRoom(shore.x + dx * steps, shore.y + dy * steps)) continue;
         return {
           x: (shore.x + dx * steps + 0.5) * TILE_SIZE,
           y: (shore.y + dy * steps + 0.5) * TILE_SIZE,
@@ -276,6 +296,20 @@ export class BoatSystem {
       this.fishingBoatObj.y * TILE_SIZE,
       48
     );
+  }
+
+  getSwimmingLanding(player) {
+    if (!player.swimming) return null;
+    return this._findShoreLanding(player.centerX, player.centerY, 28, player);
+  }
+
+  landSwimmer(player) {
+    const landing = this.getSwimmingLanding(player);
+    if (!landing) return false;
+    player.x = landing.x - player.w / 2;
+    player.y = landing.y - player.h / 2;
+    player.swimming = false;
+    return true;
   }
 
   dockFishingBoat() {

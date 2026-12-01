@@ -21,8 +21,11 @@ export class GameUI {
     });
 
     this.invModal = document.getElementById('inventory-modal');
+    this.treasureModal = document.getElementById('treasure-modal');
     this.pauseModal = document.getElementById('pause-modal');
 
+    document.getElementById('hud-treasures').addEventListener('click', () => this.toggleTreasureProgress());
+    document.getElementById('btn-close-treasures').addEventListener('click', () => this.closeModals());
     document.getElementById('btn-inventory').addEventListener('click', () => this.toggleInventory());
     document.getElementById('btn-close-inventory').addEventListener('click', () => this.closeModals());
     document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
@@ -54,18 +57,21 @@ export class GameUI {
   isModalOpen() {
     return (
       !this.invModal.classList.contains('hidden') ||
+      !this.treasureModal.classList.contains('hidden') ||
       !this.pauseModal.classList.contains('hidden')
     );
   }
 
   closeModals() {
     this.invModal.classList.add('hidden');
+    this.treasureModal.classList.add('hidden');
     this.pauseModal.classList.add('hidden');
     this.audio.play('ui');
   }
 
   toggleInventory() {
     const willOpen = this.invModal.classList.contains('hidden');
+    this.treasureModal.classList.add('hidden');
     this.pauseModal.classList.add('hidden');
     if (willOpen) {
       this.renderInventory();
@@ -79,12 +85,44 @@ export class GameUI {
   togglePause() {
     const willOpen = this.pauseModal.classList.contains('hidden');
     this.invModal.classList.add('hidden');
+    this.treasureModal.classList.add('hidden');
     if (willOpen) {
       this.pauseModal.classList.remove('hidden');
     } else {
       this.pauseModal.classList.add('hidden');
     }
     this.audio.play('ui');
+  }
+
+  toggleTreasureProgress() {
+    const willOpen = this.treasureModal.classList.contains('hidden');
+    this.invModal.classList.add('hidden');
+    this.pauseModal.classList.add('hidden');
+    if (willOpen) {
+      this.renderTreasureProgress();
+      this.treasureModal.classList.remove('hidden');
+    } else {
+      this.treasureModal.classList.add('hidden');
+    }
+    this.audio.play('ui');
+  }
+
+  renderTreasureProgress() {
+    const missing = TREASURE_DEFS.filter((treasure) => !this.state.treasures.includes(treasure.id));
+    document.getElementById('treasure-progress-text').textContent = missing.length
+      ? `${missing.length} treasure${missing.length === 1 ? '' : 's'} still missing. Search these places:`
+      : 'All five treasures found! Visit the lighthouse for your reward.';
+    const list = document.getElementById('missing-treasures');
+    list.replaceChildren();
+    for (const treasure of missing) {
+      const item = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = treasure.name;
+      const clue = document.createElement('p');
+      clue.textContent = treasure.clue;
+      item.append(name, clue);
+      list.appendChild(item);
+    }
   }
 
   renderInventory() {
@@ -143,6 +181,10 @@ export class GameUI {
   refreshHUD() {
     this.coinsEl.textContent = String(this.state.coins);
     this.treasuresEl.textContent = `${this.state.treasures.length}/5`;
+    document.getElementById('hud-treasures').setAttribute(
+      'aria-label', `Treasures found: ${this.state.treasures.length} of 5. Show missing treasures.`
+    );
+    if (!this.treasureModal.classList.contains('hidden')) this.renderTreasureProgress();
     const totalFish = Object.values(this.state.fish).reduce((a, b) => a + b, 0);
     this.fishEl.textContent = String(totalFish);
     this.questPillEl.classList.remove('hidden');

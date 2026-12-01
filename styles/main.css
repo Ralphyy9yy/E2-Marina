@@ -176,6 +176,18 @@ body {
   font-size: 13px;
 }
 
+.hud-treasure-button {
+  color: var(--ui-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.hud-treasure-button:hover,
+.hud-treasure-button:focus-visible {
+  filter: brightness(1.08);
+  outline: 2px solid var(--ui-gold);
+}
+
 .hud-icon {
   display: inline-block;
   width: 12px;
@@ -452,6 +464,26 @@ body {
   font-size: 12px;
   color: var(--ui-muted);
   line-height: 1.4;
+}
+
+.missing-treasures {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.missing-treasures li {
+  padding: 8px;
+  background: #efe0c0;
+  border: 2px solid var(--ui-bg-dark);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.missing-treasures p {
+  margin: 4px 0 0;
 }
 
 .item-grid {

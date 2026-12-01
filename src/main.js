@@ -4,7 +4,7 @@ import { Camera } from './engine/Camera.js?v=zoom-2-5';
 import { CollisionManager } from './engine/CollisionManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { PlayerController } from './entities/PlayerController.js';
-import { BoatSystem } from './systems/BoatSystem.js?v=sailboat-stern-spray-1';
+import { BoatSystem } from './systems/BoatSystem.js?v=shore-and-treasures-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js?v=fishing-and-landing-1';
 import { InteractionManager } from './systems/InteractionManager.js';
@@ -12,7 +12,7 @@ import { NPCManager } from './systems/NPCManager.js?v=large-palm-isle-1';
 import { QuestManager } from './systems/QuestManager.js';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
-import { GameUI } from './ui/GameUI.js';
+import { GameUI } from './ui/GameUI.js?v=treasure-progress-1';
 import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
 import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=large-palm-isle-1';
@@ -40,7 +40,18 @@ const npcManager = new NPCManager(atlas);
 const dialogue = new DialogueSystem(atlas, audio);
 const interactionManager = new InteractionManager();
 let fishing = new FishingSystem(state, audio, mapRenderer);
-const boatSystem = new BoatSystem(map, atlas, collision, state);
+const boatSystem = new BoatSystem(map, atlas, collision, state, getPlayerObstacles);
+
+function getPlayerObstacles() {
+  const npcColliders = npcManager.npcs.map((npc) => ({
+    x: npc.x - 6,
+    y: npc.y - 10,
+    w: npc.w + 12,
+    h: npc.h + 20,
+    solid: true,
+  }));
+  return [...npcColliders, ...treasureSystem.getSolidEntities()];
+}
 
 function createPlayerAtSafeSpawn() {
   const occupied = [...npcManager.npcs, ...treasureSystem.getSolidEntities()];
@@ -153,12 +164,18 @@ function handleBoatAction() {
   }
   return false;
 }
+function trySwimAshore() {
+  if (!player.swimming || !boatSystem.landSwimmer(player)) return false;
+  ui.showToast('Back on shore.');
+  return true;
+}
 contextAction.addEventListener('click', () => {
   if (fishing.isActive()) {
     fishing.handleAction();
     return;
   }
   if (handleBoatAction()) return;
+  if (trySwimAshore()) return;
   if (boardNearbyFishingBoat()) return;
   if (!interactionManager.currentTarget) return;
   audio.play('ui');
@@ -636,6 +653,7 @@ function tick(now) {
   if (input.consumeAction('pause')) {
     if (dialogue.active) dialogue.close();
     else if (discoveryMap.isOpen) discoveryMap.close();
+    else if (ui.isModalOpen()) ui.closeModals();
     else ui.togglePause();
   }
 
@@ -676,16 +694,7 @@ function tick(now) {
       }
     } else {
       npcManager.update(dt, collision, player, treasureSystem.getSolidEntities());
-      // Give character art breathing room; their visible sprites extend well beyond foot hitboxes.
-      const npcColliders = npcManager.npcs.map((npc) => ({
-        x: npc.x - 6,
-        y: npc.y - 10,
-        w: npc.w + 12,
-        h: npc.h + 20,
-        solid: true,
-      }));
-      const dynamicEntities = [...npcColliders, ...treasureSystem.getSolidEntities()];
-      player.update(dt, input, collision, dynamicEntities, () =>
+      player.update(dt, input, collision, getPlayerObstacles(), () =>
         audio.playStep(getPlayerSurface())
       );
       const newDiscoveries = player.swimming ? [] : treasureSystem.discoverNear(player);
@@ -695,8 +704,10 @@ function tick(now) {
       }
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);
-      if (input.consumeAction('interact') && interactionManager.currentTarget) {
-        interactionManager.currentTarget.onInteract();
+      if (input.consumeAction('interact')) {
+        if (!trySwimAshore() && interactionManager.currentTarget) {
+          interactionManager.currentTarget.onInteract();
+        }
       }
     }
 
@@ -709,10 +720,11 @@ function tick(now) {
   const nearFishingBoat = Boolean(nearbyFishingBoat());
   const nearbyLanding = boatSystem.getNearbyStop();
   const nearbyFishingLanding = boatSystem.getNearbyFishingLanding();
+  const swimmingLanding = boatSystem.getSwimmingLanding(player);
   const targetInRange = Boolean(!boatSystem.riding && actionTarget &&
     Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
   const actionVisible = Boolean(
-    (fishing.isActive() || boatSystem.riding || nearFishingBoat || targetInRange || nearbyLanding || nearbyFishingLanding) &&
+    (fishing.isActive() || boatSystem.riding || nearFishingBoat || targetInRange || nearbyLanding || nearbyFishingLanding || swimmingLanding) &&
     !dialogue.active && !paused
   );
   contextAction.classList.toggle('hidden', !actionVisible);
@@ -720,6 +732,7 @@ function tick(now) {
   if (actionVisible) {
     contextAction.textContent = fishing.phase === 'waiting' ? 'WAIT FOR A BITE…' :
       fishing.phase === 'bite' ? 'BITE! REEL IN  [E / A]' :
+      swimmingLanding ? 'GO ASHORE  [E / A]' :
       nearbyFishingLanding ? 'GO ASHORE  [E / A]' :
       nearbyLanding ? `DOCK AT ${nearbyLanding.name.toUpperCase()}  [E / A]` :
       boatSystem.riding ? 'FISH FROM BOAT  [E / A]' :
