@@ -711,44 +711,47 @@ function buildPalmSprite(sway = 0) {
 
 function buildSailboatSprite(frame = 0) {
   const { c, ctx } = makeCanvas(44, 56);
-  // Pointed bow, rounded sides and broad square stern in the map's top-down view.
-  for (let y = 2; y <= 51; y++) {
-    const half = y < 13 ? Math.round(2 + (y - 2) * 1.45)
-      : y < 38 ? 18 : Math.round(18 - (y - 38) * 0.35);
+  // Layered hull: pointed bow, open cockpit, warm planks, and a dark rim.
+  for (let y = 2; y <= 50; y++) {
+    const half = y < 14 ? Math.round(2 + (y - 2) * 1.25)
+      : y < 39 ? 17 : Math.max(11, Math.round(17 - (y - 39) * 0.55));
     const left = 22 - half;
-    px(ctx, left, y, '#25170f', half * 2 + 1);
-    px(ctx, left + 2, y, '#8e542c', half * 2 - 3);
-    if (half > 7) px(ctx, left + 4, y, '#bd8043', half * 2 - 7);
+    px(ctx, left - 1, y, '#21150f', half * 2 + 3);
+    px(ctx, left, y, '#69401f', half * 2 + 1);
+    px(ctx, left + 2, y, y % 6 < 3 ? '#a96b36' : '#b67b40', half * 2 - 3);
+    if (half > 8) {
+      px(ctx, left + 1, y, '#e6ac64', 2);
+      px(ctx, 22 + half - 2, y, '#4a2b19', 2);
+    }
   }
-  // Gunwale highlights follow the curve; dark interior reveals the open cockpit.
-  for (let y = 13; y <= 46; y++) {
-    const half = y < 38 ? 18 : Math.round(18 - (y - 38) * 0.35);
-    const left = 22 - half;
-    px(ctx, left + 2, y, '#dfa45c', 2);
-    px(ctx, 22 + half - 3, y, '#5f351d', 2);
+  // A continuous rail and a deep cockpit make the passenger feel seated inside.
+  px(ctx, 11, 19, '#24170f', 22, 27);
+  px(ctx, 13, 21, '#54351e', 18, 23);
+  for (const y of [24, 29, 35, 41]) {
+    px(ctx, 13, y, '#754826', 18);
+    px(ctx, 13, y + 1, '#3e2819', 18);
   }
-  px(ctx, 11, 20, '#3b2619', 22, 27);
-  px(ctx, 13, 22, '#734727', 18, 22);
-  for (const y of [26, 32, 39]) px(ctx, 13, y, '#5b351e', 18);
-  px(ctx, 9, 19, '#db9851', 26, 3);
-  px(ctx, 10, 42, '#c78a49', 24, 3);
-  px(ctx, 13, 48, '#e0a45d', 18, 2);
-  // Mast, boom and curved cream sail, viewed from above.
-  px(ctx, 21, 10, '#291a12', 3, 25);
-  px(ctx, 22, 11, '#e3b36c', 1, 22);
-  for (let y = 11; y < 34; y++) {
-    const width = Math.max(1, Math.round(12 * Math.sin((y - 10) / 24 * Math.PI)));
-    px(ctx, 24, y, '#bda982', width);
-    px(ctx, 24, y, '#f7ecd2', Math.max(1, width - 2));
-    px(ctx, 25, y, '#fff8e7', 2);
+  px(ctx, 9, 17, '#e9ad60', 26, 3);
+  px(ctx, 10, 18, '#70401f', 24);
+  px(ctx, 10, 43, '#d6964e', 24, 3);
+  px(ctx, 12, 47, '#efbd70', 20, 2);
+  px(ctx, 16, 50, '#5b351d', 12, 2);
+  // Raised mast, shaded cream sail, boom, and red pennant.
+  px(ctx, 20, 7, '#24170f', 4, 29);
+  px(ctx, 21, 8, '#d39a51', 1, 26);
+  for (let y = 10; y < 34; y++) {
+    const width = Math.max(1, Math.round(13 * Math.sin((y - 9) / 26 * Math.PI)));
+    const ripple = frame && y > 20 ? 1 : 0;
+    px(ctx, 24, y, '#a6906b', width + ripple);
+    px(ctx, 24, y, '#f1e2ba', Math.max(1, width - 1 + ripple));
+    px(ctx, 25, y, '#fff8df', Math.max(1, width - 4));
   }
-  px(ctx, 23, 33, '#5b351e', 13, 2);
-  px(ctx, 21, 7, P.roofRed, 6, 2);
-  px(ctx, 21, 9, '#f4cf75', 2, 2);
-  // A tiny stern rudder and changing glint give the hull a readable orientation.
-  px(ctx, 20, 51, '#3b2619', 4, 4);
-  px(ctx, 21, 52, '#b6783f', 2, 3);
-  if (frame) px(ctx, 28, 19, '#fffdf0', 2, 5);
+  px(ctx, 22, 33, '#342015', 16, 2);
+  px(ctx, 24, 34, '#ad7440', 11);
+  px(ctx, 20, 5, '#24170f', 10, 2);
+  px(ctx, 22, 5, P.roofRed, frame ? 8 : 6, 2);
+  px(ctx, 21, 51, '#352015', 3, 4);
+  px(ctx, 22, 52, '#b37b3f', 1, 2);
   return c;
 }
 
@@ -887,7 +890,7 @@ function buildFishSprite(colorMain, colorDark) {
 
 function buildHarborLaunchSprite() {
   const { c, ctx } = makeCanvas(20, 36);
-  // Pointed wooden harbor launch (bow at bottom y=33, squared stern at top y=3)
+  // Pointed wooden launch with visible gunwales and a recessed passenger deck.
   for (let y = 3; y < 34; y++) {
     let halfW = 7;
     if (y > 22) {
@@ -898,32 +901,35 @@ function buildHarborLaunchSprite() {
     const left = 10 - halfW;
     const width = halfW * 2;
     px(ctx, left - 1, y, P.woodOutline, width + 2, 1);
-    const band = y % 5 < 2 ? P.woodLight : y % 5 < 4 ? P.woodMid : P.woodDark;
-    px(ctx, left, y, band, width, 1);
-    px(ctx, left + 1, y, P.woodHighlight, Math.max(1, Math.min(2, width - 2)), 1);
+    px(ctx, left, y, '#754621', width, 1);
+    px(ctx, left + 1, y, y % 5 < 2 ? '#bd8042' : '#a76a34', Math.max(1, width - 2));
   }
-  // Gunwale rails
+  // Dark cockpit planks and three bright cross benches.
+  px(ctx, 5, 6, '#322318', 10, 19);
+  for (const y of [8, 13, 18, 23]) {
+    px(ctx, 6, y, '#754a29', 8);
+    px(ctx, 6, y + 1, '#4b301f', 8);
+  }
+  for (const y of [9, 16, 23]) {
+    px(ctx, 5, y, '#d69a51', 10);
+    px(ctx, 5, y + 1, '#704121', 10);
+  }
+  // Gunwale rails sit above the deck, even in diagonal views.
   for (let y = 4; y < 31; y++) {
     let halfW = 7;
     if (y > 22) halfW = Math.max(1, Math.round(7 * (1 - (y - 22) / 12)));
     else if (y < 6) halfW = Math.max(5, 5 + Math.floor((y - 3) * 0.7));
-    px(ctx, 10 - halfW, y, P.woodOutline, 1, 1);
-    px(ctx, 10 + halfW - 1, y, P.woodOutline, 1, 1);
+    px(ctx, 10 - halfW, y, '#e3a45c');
+    px(ctx, 10 + halfW - 1, y, '#4b2a19');
   }
-  // Inner deck floor
-  px(ctx, 5, 6, P.woodDark, 10, 19);
-  // Wooden cross-benches (bow, mid, stern)
-  px(ctx, 5, 9, P.woodHighlight, 10, 2);
-  px(ctx, 5, 16, P.woodHighlight, 10, 2);
-  px(ctx, 5, 23, P.woodHighlight, 10, 2);
-  // Stern transom & small outboard/rudder
+  // Stern transom, small rudder, and a brass bow fitting.
   px(ctx, 4, 3, P.woodOutline, 12, 2);
-  px(ctx, 5, 3, P.woodMid, 10, 1);
+  px(ctx, 5, 3, '#e2a45b', 10, 1);
   px(ctx, 9, 1, P.rockOutline, 2, 3);
   px(ctx, 9, 1, P.rockLight, 2, 1);
-  // Bow tip reinforcement
   px(ctx, 9, 32, P.woodOutline, 2, 2);
-  // Red waterline trim on starboard
+  px(ctx, 9, 31, '#e8c277', 2);
+  // A narrow painted stripe identifies the starboard rail.
   for (let y = 6; y < 28; y++) {
     let halfW = 7;
     if (y > 22) halfW = Math.max(1, Math.round(7 * (1 - (y - 22) / 12)));

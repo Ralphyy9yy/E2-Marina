@@ -1,4 +1,4 @@
-import { createSpriteAtlas } from './art/sprites.js?v=boat-rider-sprites-1';
+import { createSpriteAtlas } from './art/sprites.js?v=boat-art-1';
 import { AudioManager } from './audio/AudioManager.js';
 import { Camera } from './engine/Camera.js?v=zoom-2-5';
 import { CollisionManager } from './engine/CollisionManager.js';
