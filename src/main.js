@@ -15,7 +15,7 @@ import { TreasureSystem } from './systems/TreasureSystem.js';
 import { GameUI } from './ui/GameUI.js?v=treasure-progress-1';
 import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
-import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=large-palm-isle-1';
+import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=walkable-island-bridge-1';
 import { MapRenderer } from './world/MapRenderer.js';
 
 const canvas = document.getElementById('game-canvas');

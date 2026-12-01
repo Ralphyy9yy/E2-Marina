@@ -111,6 +111,10 @@ export function createMarinaMap() {
     fillRect(5, 20, 8, 22, TILE.DOCK);     // side pier
     fillRect(47, 28, 50, 28, TILE.DOCK);   // Lost Palm Isle west pier
 
+  // Walkway from the cove's sandy tip to the island's existing west pier.
+  fillRect(40, 27, 49, 27, TILE.BRIDGE);
+  fillRect(40, 28, 46, 28, TILE.BRIDGE);
+
   // 6. Shallow halo
   const copy = tiles.map((r) => [...r]);
   for (let y = 1; y < MAP_HEIGHT - 1; y++) {
