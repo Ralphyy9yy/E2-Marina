@@ -3,7 +3,7 @@ import { TILE, TILE_SIZE, isWaterTile, hash2 } from '../world/mapData.js';
 const REGIONS = [
   { id: 'marina', name: 'E2 Marina', x: 17, y: 12, radius: 22 },
   { id: 'lighthouse', name: 'Lighthouse Isle', x: 39, y: 9, radius: 8 },
-  { id: 'palm', name: 'Lost Palm Isle', x: 59, y: 32, radius: 16 },
+  { id: 'palm', name: 'Lost Palm Isle', x: 67, y: 34, radius: 22 },
 ];
 const DOCKS = [
   { id: 'marina_dock', name: 'Main Dock', x: 20, y: 18 },

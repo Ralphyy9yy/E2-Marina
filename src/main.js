@@ -8,14 +8,14 @@ import { BoatSystem } from './systems/BoatSystem.js?v=fishing-and-landing-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js?v=fishing-and-landing-1';
 import { InteractionManager } from './systems/InteractionManager.js';
-import { NPCManager } from './systems/NPCManager.js?v=single-boat-action-1';
+import { NPCManager } from './systems/NPCManager.js?v=large-palm-isle-1';
 import { QuestManager } from './systems/QuestManager.js';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
 import { GameUI } from './ui/GameUI.js';
-import { DiscoveryMap } from './ui/DiscoveryMap.js';
+import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
-import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js';
+import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=large-palm-isle-1';
 import { MapRenderer } from './world/MapRenderer.js';
 
 const canvas = document.getElementById('game-canvas');
