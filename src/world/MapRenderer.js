@@ -224,15 +224,32 @@ export class MapRenderer {
           }
         }
 
-        // Dock & bridge: plank seams, pilings, water shadow
+        // The bridge rail follows the outside of the full deck, not each tile.
+        if (t === TILE.BRIDGE) {
+          if (tileAt(x, y - 1) !== TILE.BRIDGE) {
+            ctx.fillStyle = '#29170d'; ctx.fillRect(px, py, T, 2);
+            ctx.fillStyle = '#c48b50'; ctx.fillRect(px, py + 2, T, 1);
+          } else {
+            ctx.fillStyle = '#59331b'; ctx.fillRect(px, py, T, 1);
+            ctx.fillStyle = '#c48b50'; ctx.fillRect(px, py + 1, T, 1);
+          }
+          if (tileAt(x, y + 1) !== TILE.BRIDGE) {
+            ctx.fillStyle = '#59331b'; ctx.fillRect(px, py + T - 3, T, 1);
+            ctx.fillStyle = '#29170d'; ctx.fillRect(px, py + T - 2, T, 2);
+          }
+        }
+
+        // Dock plank seams and the water shadow under both wooden surfaces.
         if (t === TILE.DOCK || t === TILE.BRIDGE) {
-          ctx.fillStyle = 'rgba(41,23,13,0.35)';
-          ctx.fillRect(px, py + 7, T, 1);
-          ctx.fillRect(px, py + 15, T, 1);
+          if (t === TILE.DOCK) {
+            ctx.fillStyle = 'rgba(41,23,13,0.35)';
+            ctx.fillRect(px, py + 7, T, 1);
+            ctx.fillRect(px, py + 15, T, 1);
+          }
           if (isWaterTile(tileAt(x, y + 1))) {
             ctx.fillStyle = 'rgba(8,22,36,0.42)';
             ctx.fillRect(px, py + T, T, 4);
-            if (x % 2 === 0) {
+            if (x % (t === TILE.BRIDGE ? 3 : 2) === 0) {
               ctx.fillStyle = '#29170d'; ctx.fillRect(px + 2, py + T - 1, 4, 5);
               ctx.fillStyle = '#59331b'; ctx.fillRect(px + 3, py + T, 2, 3);
               ctx.fillStyle = 'rgba(235,252,255,0.6)'; ctx.fillRect(px + 1, py + T + 4, 6, 1);

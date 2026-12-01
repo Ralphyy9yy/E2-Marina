@@ -1,4 +1,4 @@
-import { createSpriteAtlas } from './art/sprites.js?v=wreck-art-1';
+import { createSpriteAtlas } from './art/sprites.js?v=seamless-bridge-1';
 import { AudioManager } from './audio/AudioManager.js';
 import { Camera } from './engine/Camera.js?v=zoom-2-5';
 import { CollisionManager } from './engine/CollisionManager.js';
@@ -15,8 +15,8 @@ import { TreasureSystem } from './systems/TreasureSystem.js';
 import { GameUI } from './ui/GameUI.js?v=lighthouse-lookout-1';
 import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
-import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=walkable-island-bridge-1';
-import { MapRenderer } from './world/MapRenderer.js';
+import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=seamless-bridge-1';
+import { MapRenderer } from './world/MapRenderer.js?v=seamless-bridge-1';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');

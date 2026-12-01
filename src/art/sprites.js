@@ -149,15 +149,8 @@ function buildBridgeTile() {
     px(ctx, x, 0, P.woodOutline, 1, 16);
     px(ctx, x + 1, 0, P.woodLight, 1, 16);
     px(ctx, x + 3, 0, P.woodDark, 1, 16);
+    px(ctx, x + 2, 5 + (x % 3), P.woodLight, 1, 2);
   }
-  px(ctx, 0, 0, P.woodOutline, 16, 2);
-  px(ctx, 0, 1, P.woodHighlight, 16, 1);
-  px(ctx, 0, 14, P.woodDark, 16, 1);
-  px(ctx, 0, 15, P.woodOutline, 16, 1);
-  px(ctx, 1, 0, P.woodOutline, 3, 3);
-  px(ctx, 2, 0, P.woodHighlight, 1, 2);
-  px(ctx, 1, 13, P.woodOutline, 3, 3);
-  px(ctx, 2, 13, P.woodHighlight, 1, 2);
   return c;
 }
 
