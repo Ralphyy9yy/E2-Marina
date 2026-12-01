@@ -163,9 +163,13 @@ export class BoatSystem {
     if (!this.player) return null;
     const tileX = Math.floor(bx / TILE_SIZE);
     const tileY = Math.floor(by / TILE_SIZE);
-    let landing = null;
-    let bestDistance = reach;
+    const candidates = [];
     const tileReach = Math.ceil(reach / TILE_SIZE);
+    const walkable = (x, y) => this.collision.isRectWalkable(
+      (x + 0.5) * TILE_SIZE - this.player.w / 2,
+      (y + 0.5) * TILE_SIZE - this.player.h / 2,
+      this.player.w, this.player.h
+    );
     for (let y = tileY - tileReach; y <= tileY + tileReach; y++) {
       for (let x = tileX - tileReach; x <= tileX + tileReach; x++) {
         if (x < 0 || y < 0 || x >= this.map.width || y >= this.map.height ||
@@ -173,14 +177,29 @@ export class BoatSystem {
         const px = (x + 0.5) * TILE_SIZE;
         const py = (y + 0.5) * TILE_SIZE;
         const distance = Math.hypot(px - bx, py - by);
-        if (distance >= bestDistance ||
-            !this.collision.isRectWalkable(px - this.player.w / 2,
-              py - this.player.h / 2, this.player.w, this.player.h)) continue;
-        bestDistance = distance;
-        landing = { x: px, y: py };
+        if (distance > reach || !walkable(x, y)) continue;
+        candidates.push({ x, y, distance });
       }
     }
-    return landing;
+    candidates.sort((a, b) => a.distance - b.distance);
+    const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    for (const shore of candidates) {
+      const awayX = (shore.x + 0.5) * TILE_SIZE - bx;
+      const awayY = (shore.y + 0.5) * TILE_SIZE - by;
+      const inward = directions
+        .filter(([dx, dy]) => dx * awayX + dy * awayY > 0)
+        .sort((a, b) => (b[0] - a[0]) * awayX + (b[1] - a[1]) * awayY);
+      const otherDirections = directions.filter((direction) => !inward.includes(direction));
+      for (const [dx, dy] of [...inward, ...otherDirections]) {
+        if (!walkable(shore.x + dx, shore.y + dy)) continue;
+        const steps = walkable(shore.x + dx * 2, shore.y + dy * 2) ? 2 : 1;
+        return {
+          x: (shore.x + dx * steps + 0.5) * TILE_SIZE,
+          y: (shore.y + dy * steps + 0.5) * TILE_SIZE,
+        };
+      }
+    }
+    return null;
   }
 
   dock() {
