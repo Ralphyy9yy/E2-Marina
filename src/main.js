@@ -12,7 +12,7 @@ import { NPCManager } from './systems/NPCManager.js?v=large-palm-isle-1';
 import { QuestManager } from './systems/QuestManager.js?v=mission-journal-1';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
-import { GameUI } from './ui/GameUI.js?v=mission-journal-1';
+import { GameUI } from './ui/GameUI.js?v=lookout-panorama-1';
 import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
 import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=seamless-bridge-1';

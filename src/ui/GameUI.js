@@ -1,5 +1,6 @@
 import { FISH_TYPES } from '../systems/FishingSystem.js';
 import { TREASURE_DEFS } from '../systems/TreasureSystem.js';
+import { drawLookoutScene } from './LookoutRenderer.js?v=lookout-panorama-1';
 
 const LOOKOUT_VIEWS = [
   { name: 'NORTH · OPEN SEA', description: 'Beyond the beacon, the open sea stretches to the horizon.' },
@@ -118,59 +119,10 @@ export class GameUI {
 
   drawLookout() {
     const canvas = document.getElementById('lookout-canvas');
-    const ctx = canvas.getContext('2d');
     const view = LOOKOUT_VIEWS[this.lookoutDirection];
-    const rect = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
     document.getElementById('lookout-direction').textContent = view.name;
     document.getElementById('lookout-description').textContent = view.description;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    rect('#5ab6dc', 0, 0, 160, 57);
-    rect('#87d5e9', 0, 18, 160, 17);
-    rect('#ffe4a0', 123, 9, 9, 9);
-    for (const x of [10, 61, 103]) {
-      rect('#f4f7e7', x, 15 + (x % 3) * 2, 20, 3);
-      rect('#f4f7e7', x + 4, 12 + (x % 3) * 2, 12, 3);
-    }
-    rect('#1a6289', 0, 51, 160, 29);
-    rect('#287ca0', 0, 54, 160, 6);
-    if (this.lookoutDirection === 0) {
-      rect('#336f6b', 67, 49, 27, 4);
-      rect('#508d65', 72, 47, 16, 3);
-    } else {
-      const east = this.lookoutDirection === 1;
-      const south = this.lookoutDirection === 2;
-      rect('#d4b97d', 8, east ? 48 : 46, east ? 145 : 120, 14);
-      rect('#5a9c58', 12, east ? 45 : 43, east ? 136 : 115, 11);
-      const trunks = east ? [31, 65, 111, 132] : south ? [18, 93] : [26, 76, 116];
-      for (const x of trunks) {
-        rect('#755032', x, 37, 2, 12);
-        rect('#32804d', x - 5, 33, 12, 5);
-        rect('#61aa52', x - 3, 31, 8, 4);
-      }
-      if (south) {
-        rect('#845635', 26, 56, 55, 3);
-        rect('#513b2c', 35, 59, 3, 8);
-        rect('#513b2c', 72, 59, 3, 8);
-        rect('#eee5c1', 118, 57, 8, 7);
-        rect('#af7541', 113, 64, 18, 3);
-      } else if (!east) {
-        for (const x of [42, 91]) {
-          rect('#efe2c5', x, 41, 15, 11);
-          rect('#a65b45', x - 2, 37, 19, 5);
-          rect('#453529', x + 6, 47, 4, 5);
-        }
-      } else {
-        rect('#eed7ae', 76, 43, 12, 10);
-        rect('#a45e43', 74, 40, 16, 4);
-        rect('#eed7ae', 99, 43, 12, 10);
-        rect('#a45e43', 97, 40, 16, 4);
-      }
-    }
-    for (let y = 61; y < 80; y += 6) {
-      for (let x = (y * 7) % 23; x < 160; x += 23) rect('#82c6d3', x, y, 8, 1);
-    }
-    rect('#3e3028', 0, 76, 160, 4);
-    rect('#e8cd91', 0, 76, 160, 1);
+    drawLookoutScene(canvas.getContext('2d'), this.lookoutDirection);
   }
 
   drawCompass() {
