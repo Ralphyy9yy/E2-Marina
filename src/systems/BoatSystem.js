@@ -149,12 +149,25 @@ export class BoatSystem {
     if (!this.riding || !this.boatObj || !this.player) return null;
     const bx = this.boatObj.x * TILE_SIZE;
     const by = this.boatObj.y * TILE_SIZE;
-    const tileX = Math.floor(this.boatObj.x);
-    const tileY = Math.floor(this.boatObj.y);
+    const landing = this._findShoreLanding(bx, by, 52);
+    if (!landing) return null;
+    const stopIndex = Math.hypot(bx - STOPS[0].center.x, by - STOPS[0].center.y) <=
+      Math.hypot(bx - STOPS[1].center.x, by - STOPS[1].center.y) ? 0 : 1;
+    const stop = STOPS[stopIndex];
+    const name = Math.hypot(bx - stop.center.x, by - stop.center.y) < 6 * TILE_SIZE
+      ? stop.name : 'Shore';
+    return { ...stop, name, index: stopIndex, landing, center: { x: bx, y: by } };
+  }
+
+  _findShoreLanding(bx, by, reach) {
+    if (!this.player) return null;
+    const tileX = Math.floor(bx / TILE_SIZE);
+    const tileY = Math.floor(by / TILE_SIZE);
     let landing = null;
-    let bestDistance = 38;
-    for (let y = tileY - 3; y <= tileY + 3; y++) {
-      for (let x = tileX - 3; x <= tileX + 3; x++) {
+    let bestDistance = reach;
+    const tileReach = Math.ceil(reach / TILE_SIZE);
+    for (let y = tileY - tileReach; y <= tileY + tileReach; y++) {
+      for (let x = tileX - tileReach; x <= tileX + tileReach; x++) {
         if (x < 0 || y < 0 || x >= this.map.width || y >= this.map.height ||
             isWaterTile(this.map.tiles[y][x])) continue;
         const px = (x + 0.5) * TILE_SIZE;
@@ -167,16 +180,13 @@ export class BoatSystem {
         landing = { x: px, y: py };
       }
     }
-    if (!landing) return null;
-    const stopIndex = Math.hypot(bx - STOPS[0].center.x, by - STOPS[0].center.y) <=
-      Math.hypot(bx - STOPS[1].center.x, by - STOPS[1].center.y) ? 0 : 1;
-    return { ...STOPS[stopIndex], index: stopIndex, landing, center: { x: bx, y: by } };
+    return landing;
   }
 
   dock() {
     const stop = this.getNearbyStop();
     if (!stop) return false;
-    this._finishRide(stop.index, stop.landing);
+    this._finishRide(stop.index, stop.landing, stop.name);
     return true;
   }
 
@@ -230,6 +240,30 @@ export class BoatSystem {
     player.swimming = true;
     player.x = landing.x * TILE_SIZE - player.w / 2;
     player.y = landing.y * TILE_SIZE - player.h / 2;
+    this.player = null;
+    return true;
+  }
+
+  getNearbyFishingLanding() {
+    if (!this.fishingBoatRiding || !this.fishingBoatObj || !this.player) return null;
+    return this._findShoreLanding(
+      this.fishingBoatObj.x * TILE_SIZE,
+      this.fishingBoatObj.y * TILE_SIZE,
+      48
+    );
+  }
+
+  dockFishingBoat() {
+    const landing = this.getNearbyFishingLanding();
+    if (!landing) return false;
+    this.fishingBoatRiding = false;
+    this.fishingVelocity.x = 0;
+    this.fishingVelocity.y = 0;
+    this.fishingBoatObj.speed = 0;
+    this.player.inBoat = false;
+    this.player.swimming = false;
+    this.player.x = landing.x - this.player.w / 2;
+    this.player.y = landing.y - this.player.h / 2;
     this.player = null;
     return true;
   }
@@ -515,7 +549,7 @@ export class BoatSystem {
     }
   }
 
-  _finishRide(stopIndex, landing = STOPS[stopIndex].landing) {
+  _finishRide(stopIndex, landing = STOPS[stopIndex].landing, name = STOPS[stopIndex].name) {
     this.currentStop = stopIndex;
     this.destinationStop = null;
     const stop = STOPS[this.currentStop];
@@ -531,6 +565,6 @@ export class BoatSystem {
     const cb = this.onFinish;
     this.player = null;
     this.onFinish = null;
-    if (cb) cb(stop);
+    if (cb) cb({ ...stop, name });
   }
 }

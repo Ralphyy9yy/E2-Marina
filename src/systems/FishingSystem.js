@@ -42,14 +42,13 @@ export class FishingSystem {
     this.bobberY = player.centerY + offsetY;
 
     this.phase = 'waiting';
-    this.timer = 1.4 + Math.random() * 2.1;
+    this.timer = 0.9 + Math.random() * 1.1;
     this.audio.play('cast');
   }
 
   handleAction() {
     if (this.phase === 'waiting') {
-      // Pulled too early
-      this.finish(null, 'Pulled too early!');
+      // An early press must not waste the cast. Wait for the visible bite cue.
       return true;
     }
     if (this.phase === 'bite') {
@@ -91,10 +90,8 @@ export class FishingSystem {
     this.timer -= dt;
     if (this.phase === 'waiting' && this.timer <= 0) {
       this.phase = 'bite';
-      this.timer = 1.35; // generous reaction window
+      this.timer = 0;
       this.audio.play('bite');
-    } else if (this.phase === 'bite' && this.timer <= 0) {
-      this.finish(null, 'The fish got away!');
     }
   }
 

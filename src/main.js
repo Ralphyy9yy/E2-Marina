@@ -4,9 +4,9 @@ import { Camera } from './engine/Camera.js?v=zoom-2-5';
 import { CollisionManager } from './engine/CollisionManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { PlayerController } from './entities/PlayerController.js';
-import { BoatSystem } from './systems/BoatSystem.js?v=boat-rider-sprites-1';
+import { BoatSystem } from './systems/BoatSystem.js?v=fishing-and-landing-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
-import { FishingSystem } from './systems/FishingSystem.js';
+import { FishingSystem } from './systems/FishingSystem.js?v=fishing-and-landing-1';
 import { InteractionManager } from './systems/InteractionManager.js';
 import { NPCManager } from './systems/NPCManager.js';
 import { QuestManager } from './systems/QuestManager.js';
@@ -115,12 +115,40 @@ function nearbyFishingBoat() {
 function boardNearbyFishingBoat(boat = nearbyFishingBoat()) {
   if (!isNearFishingBoat(boat) || !boatSystem.boardFishingBoat(player, boat)) return false;
   audio.play('ui');
-  ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Jump into water: Q', 3200);
+  ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Go ashore: E near land · Swim: Q', 4000);
   return true;
 }
+function startBoatFishing() {
+  fishing.start(player, { dir: 'down' }, (fish, failMsg) => {
+    if (fish) {
+      const docksideUpdate = questManager.recordDocksideCatch();
+      const journalReward = questManager.claimFishJournalReward();
+      saveManager.save(state);
+      ui.refreshHUD();
+      ui.showToast(`${fish.rarity === 'Rare' ? 'RARE FISH CAUGHT!' : 'CAUGHT:'} ${fish.name} (+${fish.coins}c)`);
+      if (docksideUpdate) ui.showToast(`DOCKSIDE FAVOR: ${docksideUpdate.count}/3 fish`);
+      if (journalReward) {
+        audio.play('quest_complete');
+        ui.showToast('FISH JOURNAL COMPLETE! (+100c)');
+      }
+    } else if (failMsg) {
+      ui.showToast(failMsg, 1800);
+    }
+  });
+}
 contextAction.addEventListener('click', () => {
+  if (fishing.isActive()) {
+    fishing.handleAction();
+    return;
+  }
   if (boatSystem.riding) {
-    if (!boatSystem.dock()) ui.showToast('Move closer to a dock or shore to get off.', 1800);
+    if (boatSystem.getNearbyStop()) boatSystem.dock();
+    else startBoatFishing();
+    return;
+  }
+  if (boatSystem.fishingBoatRiding && boatSystem.getNearbyFishingLanding()) {
+    boatSystem.dockFishingBoat();
+    ui.showToast('Back on shore.');
     return;
   }
   if (boardNearbyFishingBoat()) return;
@@ -533,12 +561,6 @@ function buildInteractables() {
   }
 
   if (boatSystem.fishingBoatRiding) {
-    const fishingBoatSpot = {
-      id: 'sailboat_fishing_spot',
-      x: boatSystem.fishingBoatObj.x,
-      y: boatSystem.fishingBoatObj.y + 1,
-      dir: 'down',
-    };
     list.push({
       id: 'fish_from_sailboat',
       x: player.centerX,
@@ -546,24 +568,7 @@ function buildInteractables() {
       promptY: player.y - 18,
       label: 'Fish from Sailboat',
       range: 36,
-      onInteract: () => {
-        fishing.start(player, fishingBoatSpot, (fish, failMsg) => {
-          if (fish) {
-            const docksideUpdate = questManager.recordDocksideCatch();
-            const journalReward = questManager.claimFishJournalReward();
-            saveManager.save(state);
-            ui.refreshHUD();
-            ui.showToast(`${fish.rarity === 'Rare' ? 'RARE FISH CAUGHT!' : 'CAUGHT:'} ${fish.name} (+${fish.coins}c)`);
-            if (docksideUpdate) ui.showToast(`DOCKSIDE FAVOR: ${docksideUpdate.count}/3 fish`);
-            if (journalReward) {
-              audio.play('quest_complete');
-              ui.showToast('FISH JOURNAL COMPLETE! (+100c)');
-            }
-          } else if (failMsg) {
-            ui.showToast(failMsg, 1800);
-          }
-        });
-      },
+      onInteract: startBoatFishing,
     });
 
     if (wreck && wreckStage === 'find_wreck') {
@@ -601,7 +606,7 @@ function buildInteractables() {
           ui.showToast(`Arrived at ${stop.name}.`, 2000);
         })) {
           audio.play('boat_horn');
-          ui.showToast('Steer with WASD / Arrows. Press E near a dock to get off.', 3200);
+          ui.showToast('Steer with WASD / Arrows. E fishes offshore or gets off near land.', 3600);
         }
       },
     });
@@ -651,15 +656,21 @@ function tick(now) {
       }
     } else if (boatSystem.riding) {
       boatSystem.update(dt, input);
-      if (input.consumeAction('interact') && !boatSystem.dock()) {
-        ui.showToast('Move closer to a dock or shore to get off.', 1800);
+      if (input.consumeAction('interact')) {
+        if (boatSystem.getNearbyStop()) boatSystem.dock();
+        else startBoatFishing();
       }
     } else if (boatSystem.fishingBoatRiding) {
       boatSystem.updateFishingBoat(dt, input, elapsed);
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);
-      if (input.consumeAction('interact') && interactionManager.currentTarget) {
-        interactionManager.currentTarget.onInteract();
+      if (input.consumeAction('interact')) {
+        if (boatSystem.getNearbyFishingLanding()) {
+          boatSystem.dockFishingBoat();
+          ui.showToast('Back on shore.');
+        } else if (interactionManager.currentTarget) {
+          interactionManager.currentTarget.onInteract();
+        }
       }
       if (input.consumeAction('disembark')) {
         if (boatSystem.leaveFishingBoat()) ui.showToast('In the water! Swim with WASD / Arrows. Press E near the boat to climb back aboard.');
@@ -699,14 +710,21 @@ function tick(now) {
   const actionTarget = interactionManager.currentTarget;
   const nearFishingBoat = Boolean(nearbyFishingBoat());
   const nearbyLanding = boatSystem.getNearbyStop();
+  const nearbyFishingLanding = boatSystem.getNearbyFishingLanding();
   const targetInRange = Boolean(!boatSystem.riding && actionTarget &&
     Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
   const actionVisible = Boolean(
-    (nearFishingBoat || targetInRange || nearbyLanding) && !dialogue.active && !fishing.isActive() && !paused
+    (fishing.isActive() || boatSystem.riding || nearFishingBoat || targetInRange || nearbyLanding || nearbyFishingLanding) &&
+    !dialogue.active && !paused
   );
   contextAction.classList.toggle('hidden', !actionVisible);
+  contextAction.disabled = fishing.phase === 'waiting';
   if (actionVisible) {
-    contextAction.textContent = nearbyLanding ? `DOCK AT ${nearbyLanding.name.toUpperCase()}  [E / A]` :
+    contextAction.textContent = fishing.phase === 'waiting' ? 'WAIT FOR A BITE…' :
+      fishing.phase === 'bite' ? 'BITE! REEL IN  [E / A]' :
+      nearbyFishingLanding ? 'GO ASHORE  [E / A]' :
+      nearbyLanding ? `DOCK AT ${nearbyLanding.name.toUpperCase()}  [E / A]` :
+      boatSystem.riding ? 'FISH FROM BOAT  [E / A]' :
       nearFishingBoat ? 'BOARD & SAIL  [E / A]' : `${actionTarget.label}  [E / A]`;
   }
 
