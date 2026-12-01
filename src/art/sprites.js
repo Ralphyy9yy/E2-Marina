@@ -1100,6 +1100,39 @@ async function loadCharacterSheet(path) {
   return frames;
 }
 
+function buildBoatRiderSprite(standing, direction) {
+  const { c, ctx } = makeCanvas(standing.width, standing.height);
+  const unit = standing.width / 32;
+  const x = (value) => Math.round(value * unit);
+  const y = (value) => Math.round(value * standing.height / 40);
+  const upper = y(33);
+  const seatDrop = y(3);
+
+  // Keep the exact hat, face, coat, and arms from the walking sheet. Replace
+  // the straight lower legs with a compact seated pose inside the hull.
+  ctx.drawImage(standing, 0, 0, standing.width, upper,
+    0, seatDrop, standing.width, upper);
+  const legY = y(34);
+  const bootY = y(37);
+  ctx.fillStyle = '#161625';
+  if (direction === 'left' || direction === 'right') {
+    const legX = direction === 'right' ? x(13) : x(8);
+    ctx.fillRect(legX, legY, x(11), y(5));
+    ctx.fillStyle = '#33304b';
+    ctx.fillRect(legX + x(1), legY + y(1), x(9), y(2));
+    ctx.fillStyle = '#523629';
+    ctx.fillRect(direction === 'right' ? x(20) : x(6), bootY, x(6), y(3));
+  } else {
+    ctx.fillRect(x(9), legY, x(14), y(5));
+    ctx.fillStyle = '#33304b';
+    ctx.fillRect(x(10), legY + y(1), x(12), y(2));
+    ctx.fillStyle = '#523629';
+    ctx.fillRect(x(8), bootY, x(7), y(3));
+    ctx.fillRect(x(18), bootY, x(7), y(3));
+  }
+  return c;
+}
+
 export async function createSpriteAtlas() {
   const roles = ['player', 'fisherman', 'keeper', 'explorer', 'islander', 'islandFisher', 'gardener', 'dockmaster'];
   const dirs = ['down', 'up', 'left', 'right'];
@@ -1127,6 +1160,9 @@ export async function createSpriteAtlas() {
     const sheet = await loadCharacterSheet(path);
     if (sheet) characters[role] = sheet;
   }));
+  characters.player.boat = Object.fromEntries(dirs.map((dir) => [
+    dir, buildBoatRiderSprite(characters.player[dir][0], dir),
+  ]));
 
   const sailboatFrames = [buildSailboatSprite(0), buildSailboatSprite(1)];
   const launchSprite = buildHarborLaunchSprite();

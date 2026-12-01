@@ -352,7 +352,7 @@ export class BoatSystem {
       const direction = Math.abs(facingX) > Math.abs(facingY)
         ? (facingX > 0 ? 'right' : 'left')
         : (facingY > 0 ? 'down' : 'up');
-      const sprite = this.atlas.characters.player[direction][0];
+      const sprite = this.atlas.characters.player.boat[direction];
       const boatX = this.fishingBoatObj.x * TILE_SIZE;
       const boatY = this.fishingBoatObj.y * TILE_SIZE + (this.fishingBoatObj.bob || 0);
       const riderScale = (this.fishingBoatObj.visualScale ?? 0.75) / 0.75;
@@ -362,7 +362,6 @@ export class BoatSystem {
       ctx.rotate(heading);
       ctx.translate(-3 * riderScale, 12 * riderScale);
       ctx.rotate(-heading);
-      ctx.scale(0.9, 0.9);
       ctx.drawImage(sprite, -sprite.width / 2, -sprite.height + 8);
       ctx.restore();
     }
@@ -422,17 +421,13 @@ export class BoatSystem {
     } else {
       dir = pos.dy >= 0 ? 'down' : 'up';
     }
-    const playerSprite = this.atlas.characters.player[dir][0];
+    const playerSprite = this.atlas.characters.player.boat[dir];
     ctx.save();
     ctx.translate(Math.round(pos.x), Math.round(pos.y + bob));
     ctx.rotate(pos.angle + this.tilt);
     ctx.translate(0, 3 * boatScale); // center bench, relative to the turning hull
     ctx.rotate(-(pos.angle + this.tilt));
-    ctx.scale(0.95, 0.95);
-    // The lower legs are behind the gunwale while seated.
-    const visibleHeight = playerSprite.height - 2;
-    ctx.drawImage(playerSprite, 0, 0, playerSprite.width, visibleHeight,
-      -playerSprite.width / 2, -visibleHeight + 5, playerSprite.width, visibleHeight);
+    ctx.drawImage(playerSprite, -playerSprite.width / 2, -playerSprite.height + 5);
     ctx.restore();
   }
 

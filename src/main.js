@@ -1,10 +1,10 @@
-import { createSpriteAtlas } from './art/sprites.js';
+import { createSpriteAtlas } from './art/sprites.js?v=boat-rider-sprites-1';
 import { AudioManager } from './audio/AudioManager.js';
 import { Camera } from './engine/Camera.js?v=zoom-2-5';
 import { CollisionManager } from './engine/CollisionManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { PlayerController } from './entities/PlayerController.js';
-import { BoatSystem } from './systems/BoatSystem.js?v=full-size-boats-1';
+import { BoatSystem } from './systems/BoatSystem.js?v=boat-rider-sprites-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js';
 import { InteractionManager } from './systems/InteractionManager.js';
