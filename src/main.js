@@ -12,7 +12,7 @@ import { NPCManager } from './systems/NPCManager.js?v=large-palm-isle-1';
 import { QuestManager } from './systems/QuestManager.js';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
-import { GameUI } from './ui/GameUI.js?v=treasure-progress-1';
+import { GameUI } from './ui/GameUI.js?v=treasure-discovery-modal-1';
 import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
 import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=walkable-island-bridge-1';
@@ -102,7 +102,7 @@ function resetAdventure() {
   ui.showToast('NEW ADVENTURE STARTED!');
 }
 
-const ui = new GameUI(state, questManager, audio, resetAdventure);
+const ui = new GameUI(state, questManager, audio, resetAdventure, atlas);
 const discoveryMap = new DiscoveryMap(map, () => state, () => player, (save) => saveManager.save(save));
 const contextAction = document.getElementById('context-action');
 function isNearFishingBoat(boat) {
@@ -469,17 +469,12 @@ function buildInteractables() {
         questManager.syncTreasureCount();
         saveManager.save(state);
         ui.refreshHUD();
-        ui.showToast(`TREASURE FOUND: ${found.name} (+${found.coins}c)`);
-        if (questManager.recordDocksideShell(found.id)) {
+        const foundBarnabyKeepsake = questManager.recordDocksideShell(found.id);
+        if (foundBarnabyKeepsake) {
           saveManager.save(state);
           ui.refreshHUD();
-          ui.showToast("FOUND BARNABY'S KEEPSAKE! Take it to Clara.");
         }
-        if (state.treasures.length === 5 && !state.lighthouseUnlocked) {
-          setTimeout(() => {
-            ui.showToast('All 5 found! Visit Fisherman or Lighthouse!');
-          }, 1500);
-        }
+        ui.showTreasureFound(found, foundBarnabyKeepsake);
       },
     });
   }
@@ -674,6 +669,8 @@ function tick(now) {
   }
 
   const paused = ui.isModalOpen() || discoveryMap.isOpen;
+
+  if (ui.isTreasureFoundOpen() && input.consumeAction('interact')) ui.closeModals();
 
   if (!paused) {
     if (dialogue.active) {

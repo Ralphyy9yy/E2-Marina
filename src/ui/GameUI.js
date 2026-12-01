@@ -2,11 +2,12 @@ import { FISH_TYPES } from '../systems/FishingSystem.js';
 import { TREASURE_DEFS } from '../systems/TreasureSystem.js';
 
 export class GameUI {
-  constructor(state, questManager, audio, onResetSave) {
+  constructor(state, questManager, audio, onResetSave, atlas) {
     this.state = state;
     this.questManager = questManager;
     this.audio = audio;
     this.onResetSave = onResetSave;
+    this.atlas = atlas;
 
     this.coinsEl = document.getElementById('coins-value');
     this.treasuresEl = document.getElementById('treasures-value');
@@ -22,10 +23,13 @@ export class GameUI {
 
     this.invModal = document.getElementById('inventory-modal');
     this.treasureModal = document.getElementById('treasure-modal');
+    this.treasureFoundModal = document.getElementById('treasure-found-modal');
     this.pauseModal = document.getElementById('pause-modal');
 
     document.getElementById('hud-treasures').addEventListener('click', () => this.toggleTreasureProgress());
     document.getElementById('btn-close-treasures').addEventListener('click', () => this.closeModals());
+    document.getElementById('btn-close-treasure-found').addEventListener('click', () => this.closeModals());
+    document.getElementById('btn-continue-treasure').addEventListener('click', () => this.closeModals());
     document.getElementById('btn-inventory').addEventListener('click', () => this.toggleInventory());
     document.getElementById('btn-close-inventory').addEventListener('click', () => this.closeModals());
     document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
@@ -58,6 +62,7 @@ export class GameUI {
     return (
       !this.invModal.classList.contains('hidden') ||
       !this.treasureModal.classList.contains('hidden') ||
+      !this.treasureFoundModal.classList.contains('hidden') ||
       !this.pauseModal.classList.contains('hidden')
     );
   }
@@ -65,13 +70,43 @@ export class GameUI {
   closeModals() {
     this.invModal.classList.add('hidden');
     this.treasureModal.classList.add('hidden');
+    this.treasureFoundModal.classList.add('hidden');
     this.pauseModal.classList.add('hidden');
     this.audio.play('ui');
+  }
+
+  isTreasureFoundOpen() {
+    return !this.treasureFoundModal.classList.contains('hidden');
+  }
+
+  showTreasureFound(treasure, foundBarnabyKeepsake = false) {
+    this.invModal.classList.add('hidden');
+    this.treasureModal.classList.add('hidden');
+    this.pauseModal.classList.add('hidden');
+    document.getElementById('treasure-found-name').textContent = treasure.name;
+    document.getElementById('treasure-found-reward').textContent = `+${treasure.coins} coins`;
+    document.getElementById('treasure-found-progress').textContent =
+      `${this.state.treasures.length} of ${TREASURE_DEFS.length} treasures found`;
+    document.getElementById('treasure-found-next').textContent =
+      this.state.treasures.length === TREASURE_DEFS.length
+        ? 'All treasures found! Visit the fisherman or lighthouse.'
+        : foundBarnabyKeepsake
+          ? "Barnaby's keepsake found! Take it to Clara."
+          : 'Keep exploring to find the rest.';
+    const canvas = document.getElementById('treasure-found-icon');
+    const ctx = canvas.getContext('2d');
+    const sprite = treasure.sprite === 'shell' ? this.atlas.props.shell : this.atlas.props.chestOpened;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sprite, 0, 0, canvas.width, canvas.height);
+    this.treasureFoundModal.classList.remove('hidden');
+    document.getElementById('treasure-found-heading').focus();
   }
 
   toggleInventory() {
     const willOpen = this.invModal.classList.contains('hidden');
     this.treasureModal.classList.add('hidden');
+    this.treasureFoundModal.classList.add('hidden');
     this.pauseModal.classList.add('hidden');
     if (willOpen) {
       this.renderInventory();
@@ -86,6 +121,7 @@ export class GameUI {
     const willOpen = this.pauseModal.classList.contains('hidden');
     this.invModal.classList.add('hidden');
     this.treasureModal.classList.add('hidden');
+    this.treasureFoundModal.classList.add('hidden');
     if (willOpen) {
       this.pauseModal.classList.remove('hidden');
     } else {
@@ -97,6 +133,7 @@ export class GameUI {
   toggleTreasureProgress() {
     const willOpen = this.treasureModal.classList.contains('hidden');
     this.invModal.classList.add('hidden');
+    this.treasureFoundModal.classList.add('hidden');
     this.pauseModal.classList.add('hidden');
     if (willOpen) {
       this.renderTreasureProgress();

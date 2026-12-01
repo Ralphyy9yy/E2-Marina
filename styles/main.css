@@ -401,6 +401,39 @@ body {
   gap: 12px;
 }
 
+.treasure-found-card {
+  width: min(100%, 390px);
+  text-align: center;
+}
+
+.treasure-found-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px;
+  background: #f6ead2;
+  border: 2px solid var(--ui-bg-dark);
+}
+
+#treasure-found-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+#treasure-found-name {
+  display: block;
+  font-size: 14px;
+}
+
+#treasure-found-reward {
+  margin: 6px 0 0;
+  color: #855416;
+  font-weight: 700;
+}
+
 .map-card {
   width: min(100%, 700px);
   max-height: min(86dvh, calc(100% - 28px));

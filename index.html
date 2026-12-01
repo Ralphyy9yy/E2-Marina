@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>E2 World 2D | E2 Marina</title>
-  <link rel="stylesheet" href="styles/main.css?v=treasure-progress-1" />
+  <link rel="stylesheet" href="styles/main.css?v=treasure-discovery-modal-1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -97,6 +97,25 @@
     </div>
 
     <!-- Treasure Progress -->
+    <div id="treasure-found-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="treasure-found-heading">
+      <div class="pixel-panel modal-card treasure-found-card">
+        <div class="modal-header">
+          <h2 id="treasure-found-heading" tabindex="-1">TREASURE FOUND!</h2>
+          <button class="pixel-btn tiny" id="btn-close-treasure-found" aria-label="Close treasure discovery">X</button>
+        </div>
+        <div class="treasure-found-result">
+          <canvas id="treasure-found-icon" width="48" height="48" aria-hidden="true"></canvas>
+          <div>
+            <strong id="treasure-found-name"></strong>
+            <p id="treasure-found-reward"></p>
+          </div>
+        </div>
+        <p id="treasure-found-progress" class="muted-text"></p>
+        <p id="treasure-found-next" class="muted-text"></p>
+        <button class="pixel-btn primary" id="btn-continue-treasure">CONTINUE</button>
+      </div>
+    </div>
+
     <div id="treasure-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Missing treasures">
       <div class="pixel-panel modal-card">
         <div class="modal-header">
@@ -180,6 +199,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=walkable-island-bridge-1"></script>
+  <script type="module" src="src/main.js?v=treasure-discovery-modal-1"></script>
 </body>
 </html>
