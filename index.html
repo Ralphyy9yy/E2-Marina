@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>E2 World 2D | E2 Marina</title>
-  <link rel="stylesheet" href="styles/main.css?v=treasure-discovery-modal-1" />
+  <link rel="stylesheet" href="styles/main.css?v=lighthouse-lookout-1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -152,8 +152,30 @@
         </div>
         <div class="modal-section" id="inv-reward-section">
           <h3>🧭 LIGHTHOUSE</h3>
+          <div id="inv-compass-item" class="compass-item hidden">
+            <canvas id="inv-compass-icon" width="32" height="32" aria-hidden="true"></canvas>
+            <strong>Mariner's Golden Compass</strong>
+          </div>
           <div id="inv-reward-box" class="reward-box">Locked — Find all 5 treasures!</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Lighthouse Lookout -->
+    <div id="lookout-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lookout-heading">
+      <div class="pixel-panel modal-card lookout-card">
+        <div class="modal-header">
+          <h2 id="lookout-heading" tabindex="-1">LIGHTHOUSE LOOKOUT</h2>
+          <button class="pixel-btn tiny" id="btn-close-lookout" aria-label="Leave lighthouse lookout">X</button>
+        </div>
+        <canvas id="lookout-canvas" width="160" height="80" aria-label="View from the lighthouse"></canvas>
+        <strong id="lookout-direction"></strong>
+        <p id="lookout-description" class="muted-text"></p>
+        <div class="lookout-actions">
+          <button class="pixel-btn tiny" id="btn-look-left">&#9664; LOOK LEFT</button>
+          <button class="pixel-btn tiny" id="btn-look-right">LOOK RIGHT &#9654;</button>
+        </div>
+        <button class="pixel-btn primary" id="btn-leave-lookout">GO BACK DOWN [E]</button>
       </div>
     </div>
 
@@ -199,6 +221,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=treasure-discovery-modal-1"></script>
+  <script type="module" src="src/main.js?v=lighthouse-lookout-1"></script>
 </body>
 </html>

@@ -406,6 +406,43 @@ body {
   text-align: center;
 }
 
+.compass-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  background: #fff4cf;
+  border: 2px solid var(--ui-bg-dark);
+  font-size: 12px;
+}
+
+#inv-compass-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.lookout-card {
+  width: min(100%, 550px);
+  text-align: center;
+}
+
+#lookout-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid var(--ui-border);
+  image-rendering: pixelated;
+}
+
+.lookout-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .treasure-found-result {
   display: flex;
   align-items: center;

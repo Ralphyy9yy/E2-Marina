@@ -12,7 +12,7 @@ import { NPCManager } from './systems/NPCManager.js?v=large-palm-isle-1';
 import { QuestManager } from './systems/QuestManager.js';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
-import { GameUI } from './ui/GameUI.js?v=treasure-discovery-modal-1';
+import { GameUI } from './ui/GameUI.js?v=lighthouse-lookout-1';
 import { DiscoveryMap } from './ui/DiscoveryMap.js?v=large-palm-isle-1';
 import { MobileControls } from './ui/MobileControls.js';
 import { createMarinaMap, TILE_SIZE, TILE } from './world/mapData.js?v=walkable-island-bridge-1';
@@ -241,7 +241,7 @@ function unlockLighthouseReward() {
     mapRenderer.addSparkle(player.centerX, player.centerY - 8, '#ffe066', 18);
     saveManager.save(state);
     ui.refreshHUD();
-    ui.showToast("QUEST COMPLETE! Mariner's Golden Compass (+100c)");
+    ui.showToast('GOLDEN COMPASS FOUND (+100c)! Climb the lighthouse to look out.');
   }
 }
 
@@ -546,13 +546,13 @@ function buildInteractables() {
       x: (lh.x + lh.w / 2) * TILE_SIZE,
       y: (lh.y + lh.h - 0.3) * TILE_SIZE,
       promptY: (lh.y + lh.h - 1.2) * TILE_SIZE,
-      label: 'Lighthouse',
+      label: state.lighthouseUnlocked ? 'Climb Lighthouse' : 'Lighthouse',
       range: 24,
       onInteract: () => {
         if (state.lighthouseUnlocked) {
           dialogue.open('Lighthouse Keeper Log', 'keeper', [
-            'The Lighthouse Beacon shines over E2 Marina. The Mariner\'s Golden Compass is yours!',
-          ]);
+            'With the Golden Compass in your bag, you climb the spiral stairs to the lookout.',
+          ], () => ui.openLookout());
         } else if (state.treasures.length >= 5) {
           dialogue.open('Lighthouse Door', 'keeper', [
             'All five treasures resonate with the Lighthouse lock! Inside sits the legendary Mariner\'s Golden Compass!',
@@ -670,7 +670,7 @@ function tick(now) {
 
   const paused = ui.isModalOpen() || discoveryMap.isOpen;
 
-  if (ui.isTreasureFoundOpen() && input.consumeAction('interact')) ui.closeModals();
+  if ((ui.isTreasureFoundOpen() || ui.isLookoutOpen()) && input.consumeAction('interact')) ui.closeModals();
 
   if (!paused) {
     if (dialogue.active) {
