@@ -148,9 +148,9 @@ export class NPCManager {
       return {
         lines: [
           'Welcome to the E2 Island docks! I am Captain Rook. Barnaby at the fishing pier has your first treasure mission.',
-          'The large launch at this pier takes you to Lost Palm Isle. Walk to its boarding point and press E or Space to travel.',
-          'For a boat you can steer yourself, stand beside either small sailboat and press E or Space. Use WASD or arrows to move in any direction.',
-          'Press E or Space while aboard to fish. Press Q to enter the water, then swim to shore or climb back aboard.',
+          'Board the large launch at this pier with E or Space, then steer it toward Lost Palm Isle.',
+          'You can also board either small sailboat with E or Space. Steer any boat with WASD or the arrow keys.',
+          'Press E or Space while aboard to fish. Near a dock or shore, the same button lets you walk ashore.',
           'On land, hold Shift to run. Press M for your discovery map and I for your bag.',
         ],
       };
@@ -164,7 +164,7 @@ export class NPCManager {
             "I've spent years looking for them, but perhaps you'll have better luck!",
             'Find all five treasures and return to me—or visit the Lighthouse—for a special reward. Feel free to cast a line at the end of this dock too!',
             'Press E or Space beside a small sailboat to board. Steer with WASD or the arrows, then press E or Space to fish while aboard.',
-            'Press Q to swim from the boat. The large launch at the main dock can take you to Lost Palm Isle.',
+            'Near a dock or shore, press E or Space to step off the boat. You can steer the large launch toward Lost Palm Isle.',
             'The old fishing spur has a secret, if you can read the tide marks.',
             "Come talk to me again after you start the hunt; I could use help preparing a fish supper.",
           ],

@@ -8,7 +8,7 @@ import { BoatSystem } from './systems/BoatSystem.js?v=fishing-and-landing-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js?v=fishing-and-landing-1';
 import { InteractionManager } from './systems/InteractionManager.js';
-import { NPCManager } from './systems/NPCManager.js';
+import { NPCManager } from './systems/NPCManager.js?v=single-boat-action-1';
 import { QuestManager } from './systems/QuestManager.js';
 import { SaveManager } from './systems/SaveManager.js';
 import { TreasureSystem } from './systems/TreasureSystem.js';
@@ -115,7 +115,7 @@ function nearbyFishingBoat() {
 function boardNearbyFishingBoat(boat = nearbyFishingBoat()) {
   if (!isNearFishingBoat(boat) || !boatSystem.boardFishingBoat(player, boat)) return false;
   audio.play('ui');
-  ui.showToast('Aboard! Steer: WASD / Arrows · Fish: E · Go ashore: E near land · Swim: Q', 4000);
+  ui.showToast('Aboard! Steer with WASD / Arrows. Press E to fish or go ashore near land.', 4000);
   return true;
 }
 function startBoatFishing() {
@@ -136,21 +136,29 @@ function startBoatFishing() {
     }
   });
 }
+function handleBoatAction() {
+  if (boatSystem.riding) {
+    if (!boatSystem.dock()) startBoatFishing();
+    return true;
+  }
+  if (boatSystem.fishingBoatRiding) {
+    if (boatSystem.dockFishingBoat()) {
+      ui.showToast('Back on shore.');
+    } else if (interactionManager.currentTarget?.id === 'search_shipwreck') {
+      interactionManager.currentTarget.onInteract();
+    } else {
+      startBoatFishing();
+    }
+    return true;
+  }
+  return false;
+}
 contextAction.addEventListener('click', () => {
   if (fishing.isActive()) {
     fishing.handleAction();
     return;
   }
-  if (boatSystem.riding) {
-    if (boatSystem.getNearbyStop()) boatSystem.dock();
-    else startBoatFishing();
-    return;
-  }
-  if (boatSystem.fishingBoatRiding && boatSystem.getNearbyFishingLanding()) {
-    boatSystem.dockFishingBoat();
-    ui.showToast('Back on shore.');
-    return;
-  }
+  if (handleBoatAction()) return;
   if (boardNearbyFishingBoat()) return;
   if (!interactionManager.currentTarget) return;
   audio.play('ui');
@@ -656,22 +664,12 @@ function tick(now) {
       }
     } else if (boatSystem.riding) {
       boatSystem.update(dt, input);
-      if (input.consumeAction('interact')) {
-        if (boatSystem.getNearbyStop()) boatSystem.dock();
-        else startBoatFishing();
-      }
+      if (input.consumeAction('interact')) handleBoatAction();
     } else if (boatSystem.fishingBoatRiding) {
       boatSystem.updateFishingBoat(dt, input, elapsed);
       const interactables = buildInteractables();
       interactionManager.update(player, interactables);
-      if (input.consumeAction('interact')) {
-        if (boatSystem.getNearbyFishingLanding()) {
-          boatSystem.dockFishingBoat();
-          ui.showToast('Back on shore.');
-        } else if (interactionManager.currentTarget) {
-          interactionManager.currentTarget.onInteract();
-        }
-      }
+      if (input.consumeAction('interact')) handleBoatAction();
       if (input.consumeAction('disembark')) {
         if (boatSystem.leaveFishingBoat()) ui.showToast('In the water! Swim with WASD / Arrows. Press E near the boat to climb back aboard.');
         else ui.showToast('There is no clear water beside the boat.');
