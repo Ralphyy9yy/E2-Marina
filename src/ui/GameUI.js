@@ -260,10 +260,30 @@ export class GameUI {
   }
 
   renderTreasureProgress() {
+    const missionList = document.getElementById('active-missions');
+    missionList.replaceChildren();
+    const missions = this.questManager.getActiveMissions();
+    if (missions.length === 0) {
+      const item = document.createElement('li');
+      item.textContent = 'All current missions complete. Explore the islands for more discoveries.';
+      missionList.appendChild(item);
+    }
+    for (const mission of missions) {
+      const item = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = mission.title;
+      const objective = document.createElement('p');
+      objective.textContent = mission.objective;
+      item.append(title, objective);
+      missionList.appendChild(item);
+    }
+
     const missing = TREASURE_DEFS.filter((treasure) => !this.state.treasures.includes(treasure.id));
     document.getElementById('treasure-progress-text').textContent = missing.length
-      ? `${missing.length} treasure${missing.length === 1 ? '' : 's'} still missing. Search these places:`
-      : 'All five treasures found! Visit the lighthouse for your reward.';
+      ? `${this.state.treasures.length}/${TREASURE_DEFS.length} found. ${missing.length} treasure${missing.length === 1 ? '' : 's'} still missing:`
+      : this.state.lighthouseUnlocked
+        ? '5/5 found. The Golden Compass is in your bag.'
+        : '5/5 found. Visit the lighthouse or Old Fisherman to claim the Golden Compass.';
     const list = document.getElementById('missing-treasures');
     list.replaceChildren();
     for (const treasure of missing) {
@@ -337,7 +357,7 @@ export class GameUI {
     this.coinsEl.textContent = String(this.state.coins);
     this.treasuresEl.textContent = `${this.state.treasures.length}/5`;
     document.getElementById('hud-treasures').setAttribute(
-      'aria-label', `Treasures found: ${this.state.treasures.length} of 5. Show missing treasures.`
+      'aria-label', `Treasures found: ${this.state.treasures.length} of 5. Show missions and treasures.`
     );
     if (!this.treasureModal.classList.contains('hidden')) this.renderTreasureProgress();
     const totalFish = Object.values(this.state.fish).reduce((a, b) => a + b, 0);

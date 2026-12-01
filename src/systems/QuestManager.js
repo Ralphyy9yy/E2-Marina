@@ -183,6 +183,42 @@ export class QuestManager {
     }
   }
 
+  getActiveMissions() {
+    const missions = [];
+    const islandObjectives = {
+      find_chart: 'Find the Tide Chart beside the landing path on Lost Palm Isle.',
+      report_chart: 'Take the recovered Tide Chart back to Tala.',
+      light_signal: 'Light the signal lantern on the east side of Lost Palm Isle.',
+      report_signal: 'Return to Tala now that the island signal is lit.',
+    };
+    const islandObjective = islandObjectives[this.getIslandStage()];
+    if (islandObjective) missions.push({ title: 'Tala · Lost Palm Isle', objective: islandObjective });
+
+    const wreckObjectives = {
+      find_wreck: 'Sail south of the main beach and search the half-sunken wreck for the captain’s log.',
+      return_mako: 'Bring the captain’s log back to Mako on Lost Palm Isle.',
+    };
+    const wreckObjective = wreckObjectives[this.getShipwreckStage()];
+    if (wreckObjective) missions.push({ title: 'Mako · Shipwreck', objective: wreckObjective });
+
+    const docksideObjectives = {
+      catch_fish: `Catch fish from the fishing pier for Barnaby (${this.state.docksideFishCount || 0}/3).`,
+      find_shell: 'Find Barnaby’s keepsake shell on the sandy beach.',
+      return_keeper: 'Bring Barnaby’s shell to Clara at the main marina.',
+    };
+    const docksideObjective = docksideObjectives[this.getDocksideStage()];
+    if (docksideObjective) missions.push({ title: 'Barnaby · Dockside Favor', objective: docksideObjective });
+
+    if (this.state.questStage === 'not_started') {
+      missions.push({ title: 'The Lost Treasure', objective: 'Talk to the Old Fisherman on the south-west fishing dock.' });
+    } else if (this.state.questStage === 'active') {
+      missions.push({ title: 'The Lost Treasure', objective: `Find all five treasures (${this.state.treasures.length}/5 found).` });
+    } else if (this.state.questStage === 'all_found' && !this.state.lighthouseUnlocked) {
+      missions.push({ title: 'The Lost Treasure', objective: 'Visit the lighthouse or Old Fisherman to claim the Golden Compass.' });
+    }
+    return missions;
+  }
+
   getDetailedDescription() {
     const islandStage = this.getIslandStage();
     if (islandStage === 'find_chart') {

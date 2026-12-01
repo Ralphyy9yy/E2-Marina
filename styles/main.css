@@ -544,6 +544,37 @@ body {
   gap: 8px;
 }
 
+.progress-section {
+  display: grid;
+  gap: 8px;
+}
+
+.progress-section h3 {
+  margin: 0;
+  color: #164f78;
+  font-size: 13px;
+}
+
+.progress-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.progress-list li {
+  padding: 8px;
+  background: #fff4cf;
+  border: 2px solid var(--ui-bg-dark);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.progress-list p {
+  margin: 4px 0 0;
+}
+
 .missing-treasures li {
   padding: 8px;
   background: #efe0c0;

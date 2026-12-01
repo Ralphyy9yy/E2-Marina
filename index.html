@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>E2 World 2D | E2 Marina</title>
-  <link rel="stylesheet" href="styles/main.css?v=lighthouse-lookout-1" />
+  <link rel="stylesheet" href="styles/main.css?v=mission-journal-1" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -18,7 +18,7 @@
           <span class="hud-icon icon-coin"></span>
           <span id="coins-value">0</span>
         </div>
-        <button class="hud-badge hud-treasure-button" id="hud-treasures" type="button" title="Show missing treasures" aria-label="Show missing treasures">
+        <button class="hud-badge hud-treasure-button" id="hud-treasures" type="button" title="Show missions and treasures" aria-label="Show missions and treasures">
           <span class="hud-icon icon-chest"></span>
           <span id="treasures-value">0/5</span>
         </button>
@@ -116,14 +116,21 @@
       </div>
     </div>
 
-    <div id="treasure-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Missing treasures">
+    <div id="treasure-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Missions and treasures">
       <div class="pixel-panel modal-card">
         <div class="modal-header">
-          <h2>TREASURE PROGRESS</h2>
-          <button class="pixel-btn tiny" id="btn-close-treasures" aria-label="Close treasure progress">X</button>
+          <h2>MISSIONS &amp; TREASURES</h2>
+          <button class="pixel-btn tiny" id="btn-close-treasures" aria-label="Close missions and treasures">X</button>
         </div>
-        <p id="treasure-progress-text" class="muted-text"></p>
-        <ul id="missing-treasures" class="missing-treasures"></ul>
+        <section class="progress-section" aria-label="Active missions">
+          <h3>ACTIVE MISSIONS</h3>
+          <ul id="active-missions" class="progress-list"></ul>
+        </section>
+        <section class="progress-section" aria-label="Treasure hunt">
+          <h3>TREASURE HUNT</h3>
+          <p id="treasure-progress-text" class="muted-text"></p>
+          <ul id="missing-treasures" class="missing-treasures"></ul>
+        </section>
       </div>
     </div>
 
@@ -221,6 +228,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/main.js?v=seamless-bridge-1"></script>
+  <script type="module" src="src/main.js?v=mission-journal-1"></script>
 </body>
 </html>
