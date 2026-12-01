@@ -229,6 +229,9 @@ export class BoatSystem {
     this.player = player;
     this.fishingVelocity.x = 0;
     this.fishingVelocity.y = 0;
+    this.fishingWakeTimer = 0;
+    this.wakeParticles = [];
+    this.trailRings = [];
     // The top-down sprite points up at angle zero.
     this.fishingHeading = 0;
     this.fishingBoatObj.rotation = this.fishingHeading;
@@ -254,6 +257,9 @@ export class BoatSystem {
     this.fishingBoatRiding = false;
     this.fishingVelocity.x = 0;
     this.fishingVelocity.y = 0;
+    this.fishingWakeTimer = 0;
+    this.wakeParticles = [];
+    this.trailRings = [];
     boat.speed = 0;
     player.inBoat = false;
     player.swimming = true;
@@ -278,6 +284,9 @@ export class BoatSystem {
     this.fishingBoatRiding = false;
     this.fishingVelocity.x = 0;
     this.fishingVelocity.y = 0;
+    this.fishingWakeTimer = 0;
+    this.wakeParticles = [];
+    this.trailRings = [];
     this.fishingBoatObj.speed = 0;
     this.player.inBoat = false;
     this.player.swimming = false;
@@ -313,10 +322,18 @@ export class BoatSystem {
     this.fishingBoatObj.speed = boatSpeed;
     this.fishingBoatObj.bob = Math.sin(time * 2.1 + this.fishingBoatObj.x * 0.8) * (0.7 + Math.min(boatSpeed, 3) * 0.22);
     this._placeFishingRider();
-    this.fishingWakeTimer = (this.fishingWakeTimer || 0) + dt;
-    if (this.fishingWakeTimer >= 0.24) {
+    if (boatSpeed > 1.1) {
+      this.fishingWakeTimer += dt;
+      if (this.fishingWakeTimer >= 0.12) {
+        this.fishingWakeTimer = 0;
+        this._spawnFishingWake();
+      }
+    } else {
       this.fishingWakeTimer = 0;
-      this._spawnFishingWake();
+    }
+    for (let i = this.wakeParticles.length - 1; i >= 0; i--) {
+      this.wakeParticles[i].update(dt);
+      if (!this.wakeParticles[i].alive) this.wakeParticles.splice(i, 1);
     }
     for (let i = this.trailRings.length - 1; i >= 0; i--) {
       this.trailRings[i].age += dt;
@@ -515,14 +532,31 @@ export class BoatSystem {
 
   _spawnFishingWake() {
     const boat = this.fishingBoatObj;
-    const angle = this.fishingHeading;
     const speed = Math.hypot(this.fishingVelocity.x, this.fishingVelocity.y);
     if (!boat || speed < 1.1) return;
+    const forwardX = this.fishingVelocity.x / speed;
+    const forwardY = this.fishingVelocity.y / speed;
+    const sideX = -forwardY;
+    const sideY = forwardX;
     const wakeDistance = 15 * (boat.visualScale ?? 0.75) / 0.75;
-    const sternX = boat.x * TILE_SIZE - Math.sin(angle) * wakeDistance;
-    const sternY = boat.y * TILE_SIZE + Math.cos(angle) * wakeDistance;
+    const sternX = boat.x * TILE_SIZE - forwardX * wakeDistance;
+    const sternY = boat.y * TILE_SIZE - forwardY * wakeDistance;
     this.trailRings.push({ x: sternX, y: sternY, age: 0, maxAge: 0.55 });
     if (this.trailRings.length > 18) this.trailRings.shift();
+    for (const side of [-1, 0, 1]) {
+      const spread = side * 4 + (Math.random() - 0.5) * 2;
+      const drift = 6 + Math.random() * 7;
+      this.wakeParticles.push(new WakeParticle(
+        sternX + sideX * spread,
+        sternY + sideY * spread,
+        -forwardX * drift + sideX * side * 3,
+        -forwardY * drift + sideY * side * 3,
+        0.35 + Math.random() * 0.3,
+        1 + Math.random() * 1.3,
+        side === 0 ? '#ebfcff' : '#a8f2fa',
+        0.55
+      ));
+    }
   }
 
   _spawnTrail(pos) {
