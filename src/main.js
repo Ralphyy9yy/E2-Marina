@@ -4,7 +4,7 @@ import { Camera } from './engine/Camera.js?v=zoom-2-5';
 import { CollisionManager } from './engine/CollisionManager.js';
 import { InputManager } from './engine/InputManager.js';
 import { PlayerController } from './entities/PlayerController.js';
-import { BoatSystem } from './systems/BoatSystem.js?v=shore-and-treasures-1';
+import { BoatSystem } from './systems/BoatSystem.js?v=e-shore-action-1';
 import { DialogueSystem } from './systems/DialogueSystem.js';
 import { FishingSystem } from './systems/FishingSystem.js?v=fishing-and-landing-1';
 import { InteractionManager } from './systems/InteractionManager.js';
@@ -126,7 +126,7 @@ function nearbyFishingBoat() {
 function boardNearbyFishingBoat(boat = nearbyFishingBoat()) {
   if (!isNearFishingBoat(boat) || !boatSystem.boardFishingBoat(player, boat)) return false;
   audio.play('ui');
-  ui.showToast('Aboard! Steer with WASD / Arrows. Press E to fish or go ashore near land.', 4000);
+  ui.showToast('Aboard! Steer with WASD / Arrows. E goes ashore near land or fishes offshore.', 4000);
   return true;
 }
 function startBoatFishing() {
@@ -149,7 +149,10 @@ function startBoatFishing() {
 }
 function handleBoatAction() {
   if (boatSystem.riding) {
-    if (!boatSystem.dock()) startBoatFishing();
+    if (!boatSystem.dock()) {
+      if (boatSystem.isNearShore(boatSystem.boatObj)) ui.showToast('Move along the shore to find a clear landing.');
+      else startBoatFishing();
+    }
     return true;
   }
   if (boatSystem.fishingBoatRiding) {
@@ -158,7 +161,8 @@ function handleBoatAction() {
     } else if (interactionManager.currentTarget?.id === 'search_shipwreck') {
       interactionManager.currentTarget.onInteract();
     } else {
-      startBoatFishing();
+      if (boatSystem.isNearShore(boatSystem.fishingBoatObj)) ui.showToast('Move along the shore to find a clear landing.');
+      else startBoatFishing();
     }
     return true;
   }
@@ -591,7 +595,8 @@ function buildInteractables() {
       x: player.centerX,
       y: player.centerY,
       promptY: player.y - 18,
-      label: 'Fish from Sailboat',
+      label: boatSystem.isNearShore(boatSystem.fishingBoatObj)
+        ? 'Find Clear Shore' : 'Fish from Sailboat',
       range: 36,
       onInteract: startBoatFishing,
     });
@@ -604,6 +609,7 @@ function buildInteractables() {
         promptY: wreck.y * TILE_SIZE - 16,
         label: 'Search Wreck',
         range: 72,
+        priority: 10,
         onInteract: () => {
           if (!questManager.findShipwreckLog()) return;
           audio.play('treasure');
@@ -631,7 +637,7 @@ function buildInteractables() {
           ui.showToast(`Arrived at ${stop.name}.`, 2000);
         })) {
           audio.play('boat_horn');
-          ui.showToast('Steer with WASD / Arrows. E fishes offshore or gets off near land.', 3600);
+          ui.showToast('Steer with WASD / Arrows. E goes ashore near land or fishes offshore.', 3600);
         }
       },
     });
@@ -720,6 +726,8 @@ function tick(now) {
   const nearFishingBoat = Boolean(nearbyFishingBoat());
   const nearbyLanding = boatSystem.getNearbyStop();
   const nearbyFishingLanding = boatSystem.getNearbyFishingLanding();
+  const nearShoreWithoutLanding = (boatSystem.riding && boatSystem.isNearShore(boatSystem.boatObj)) ||
+    (boatSystem.fishingBoatRiding && boatSystem.isNearShore(boatSystem.fishingBoatObj));
   const swimmingLanding = boatSystem.getSwimmingLanding(player);
   const targetInRange = Boolean(!boatSystem.riding && actionTarget &&
     Math.hypot(actionTarget.x - player.centerX, actionTarget.y - player.centerY) <= (actionTarget.range ?? 24));
@@ -735,7 +743,10 @@ function tick(now) {
       swimmingLanding ? 'GO ASHORE  [E / A]' :
       nearbyFishingLanding ? 'GO ASHORE  [E / A]' :
       nearbyLanding ? `DOCK AT ${nearbyLanding.name.toUpperCase()}  [E / A]` :
+      boatSystem.fishingBoatRiding && actionTarget?.id === 'search_shipwreck' ? 'SEARCH WRECK  [E / A]' :
+      nearShoreWithoutLanding ? 'FIND CLEAR SHORE  [E / A]' :
       boatSystem.riding ? 'FISH FROM BOAT  [E / A]' :
+      boatSystem.fishingBoatRiding ? 'FISH FROM SAILBOAT  [E / A]' :
       nearFishingBoat ? 'BOARD & SAIL  [E / A]' : `${actionTarget.label}  [E / A]`;
   }
 
@@ -776,6 +787,13 @@ function tick(now) {
         y: nearbyLanding.center.y,
         promptY: nearbyLanding.center.y - 16,
         label: `Dock at ${nearbyLanding.name}`,
+      };
+    } else if (boatSystem.fishingBoatRiding && nearbyFishingLanding) {
+      interactionManager.currentTarget = {
+        x: boatSystem.fishingBoatObj.x * TILE_SIZE,
+        y: boatSystem.fishingBoatObj.y * TILE_SIZE,
+        promptY: boatSystem.fishingBoatObj.y * TILE_SIZE - 18,
+        label: 'Go Ashore',
       };
     }
     interactionManager.renderPrompt(ctx, mobileControls.isTouchDevice);

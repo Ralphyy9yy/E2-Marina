@@ -150,7 +150,7 @@ export class BoatSystem {
     if (!this.riding || !this.boatObj || !this.player) return null;
     const bx = this.boatObj.x * TILE_SIZE;
     const by = this.boatObj.y * TILE_SIZE;
-    const landing = this._findShoreLanding(bx, by, 52);
+    const landing = this._findShoreLanding(bx, by, 64);
     if (!landing) return null;
     const stopIndex = Math.hypot(bx - STOPS[0].center.x, by - STOPS[0].center.y) <=
       Math.hypot(bx - STOPS[1].center.x, by - STOPS[1].center.y) ? 0 : 1;
@@ -158,6 +158,25 @@ export class BoatSystem {
     const name = Math.hypot(bx - stop.center.x, by - stop.center.y) < 6 * TILE_SIZE
       ? stop.name : 'Shore';
     return { ...stop, name, index: stopIndex, landing, center: { x: bx, y: by } };
+  }
+
+  isNearShore(boat, reach = 72) {
+    if (!boat) return false;
+    const bx = boat.x * TILE_SIZE;
+    const by = boat.y * TILE_SIZE;
+    const tileX = Math.floor(bx / TILE_SIZE);
+    const tileY = Math.floor(by / TILE_SIZE);
+    const tileReach = Math.ceil(reach / TILE_SIZE);
+    for (let y = tileY - tileReach; y <= tileY + tileReach; y++) {
+      for (let x = tileX - tileReach; x <= tileX + tileReach; x++) {
+        if (x < 0 || y < 0 || x >= this.map.width || y >= this.map.height ||
+            isWaterTile(this.map.tiles[y][x])) continue;
+        const edgeX = Math.max(x * TILE_SIZE, Math.min(bx, (x + 1) * TILE_SIZE));
+        const edgeY = Math.max(y * TILE_SIZE, Math.min(by, (y + 1) * TILE_SIZE));
+        if (Math.hypot(edgeX - bx, edgeY - by) <= reach) return true;
+      }
+    }
+    return false;
   }
 
   _findShoreLanding(bx, by, reach, player = this.player) {
@@ -176,7 +195,7 @@ export class BoatSystem {
     const hasRoom = (x, y) => {
       const queue = [[x, y]];
       const seen = new Set([`${x},${y}`]);
-      for (let i = 0; i < queue.length && queue.length < 8; i++) {
+      for (let i = 0; i < queue.length && queue.length < 4; i++) {
         for (const [dx, dy] of directions) {
           const nx = queue[i][0] + dx;
           const ny = queue[i][1] + dy;
@@ -184,7 +203,7 @@ export class BoatSystem {
           if (seen.has(key) || !walkable(nx, ny)) continue;
           seen.add(key);
           queue.push([nx, ny]);
-          if (queue.length >= 8) return true;
+          if (queue.length >= 4) return true;
         }
       }
       return false;
@@ -294,13 +313,13 @@ export class BoatSystem {
     return this._findShoreLanding(
       this.fishingBoatObj.x * TILE_SIZE,
       this.fishingBoatObj.y * TILE_SIZE,
-      48
+      64
     );
   }
 
   getSwimmingLanding(player) {
     if (!player.swimming) return null;
-    return this._findShoreLanding(player.centerX, player.centerY, 28, player);
+    return this._findShoreLanding(player.centerX, player.centerY, 36, player);
   }
 
   landSwimmer(player) {
