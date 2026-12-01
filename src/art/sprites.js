@@ -756,35 +756,63 @@ function buildSailboatSprite(frame = 0) {
 }
 
 function buildShipwreckSprite(frame = 0) {
-  const { c, ctx } = makeCanvas(64, 48);
+  const { c, ctx } = makeCanvas(80, 60);
   const bob = frame % 2;
-  px(ctx, 5, 38 + bob, 'rgba(4,22,39,0.35)', 54, 5);
-  px(ctx, 8, 34 + bob, 'rgba(168,242,250,0.36)', 48, 1);
-  // Broken, partly submerged hull.
-  const rows = [[20, 43], [13, 51], [9, 55], [7, 57], [10, 54], [14, 49], [20, 43]];
-  rows.forEach(([left, right], i) => {
-    const y = 28 + i + bob;
-    px(ctx, left, y, P.woodOutline, right - left, 1);
-    px(ctx, left + 2, y, i < 2 ? P.woodDark : P.woodMid, right - left - 4, 1);
-    if (i > 1 && i < 6) px(ctx, left + 5, y, P.woodDark, right - left - 10, 1);
+  // Water contact stays broad even when the hull bobs.
+  ctx.fillStyle = 'rgba(3,20,36,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(40, 49, 34, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  px(ctx, 8, 47, 'rgba(175,238,247,0.55)', 20);
+  px(ctx, 54, 47, 'rgba(175,238,247,0.55)', 17);
+
+  // A snapped mast and a ragged sail rise clearly above the waterline.
+  for (let i = 0; i < 27; i++) {
+    px(ctx, 34 + Math.floor(i * 0.52), 38 - i + bob, '#25170f', 4, 2);
+    px(ctx, 35 + Math.floor(i * 0.52), 38 - i + bob, '#9b6336', 2);
+  }
+  px(ctx, 47, 9 + bob, '#25170f', 5, 3);
+  px(ctx, 49, 8 + bob, '#d8ab69', 4);
+  for (let y = 14; y < 29; y++) {
+    const width = Math.max(2, 12 - Math.floor((y - 14) * 0.55));
+    px(ctx, 48 - Math.floor((y - 14) * 0.5), y + bob, '#a99a79', width);
+    px(ctx, 49 - Math.floor((y - 14) * 0.5), y + bob, '#e9dfc3', width - 2);
+  }
+  // Missing chunks and loose rigging distinguish it from a usable sailboat.
+  px(ctx, 51, 20 + bob, '#184b70', 5, 4);
+  px(ctx, 44, 26 + bob, '#184b70', 3, 3);
+  px(ctx, 54, 14 + bob, '#39251a', 1, 12);
+
+  // Broken cabin with an empty window and collapsed roof.
+  px(ctx, 48, 29 + bob, '#25170f', 17, 12);
+  px(ctx, 50, 30 + bob, '#80502c', 13, 9);
+  px(ctx, 53, 32 + bob, '#173b58', 6, 5);
+  px(ctx, 47, 28 + bob, '#c28a4a', 14, 2);
+  px(ctx, 60, 30 + bob, '#382318', 3, 9);
+  px(ctx, 65, 34 + bob, '#a86e3d', 5, 2);
+
+  // Deep open hold, thick side boards, and a jagged broken bow.
+  const hullRows = [
+    [14, 69], [11, 72], [9, 73], [8, 74], [9, 72], [11, 69],
+    [13, 66], [16, 61], [20, 56],
+  ];
+  hullRows.forEach(([left, right], row) => {
+    const y = 37 + row + bob;
+    px(ctx, left, y, '#21150f', right - left + 1);
+    px(ctx, left + 2, y, row < 3 ? '#b8793d' : '#83502b', right - left - 3);
+    if (row > 2 && row < 7) px(ctx, left + 4, y, '#50311e', right - left - 8);
   });
-  // Split deck boards and a collapsed crossbeam.
-  px(ctx, 14, 29 + bob, P.woodLight, 36, 1);
-  px(ctx, 18, 31 + bob, P.woodOutline, 27, 1);
-  px(ctx, 13, 33 + bob, P.woodHighlight, 12, 1);
-  px(ctx, 42, 33 + bob, P.woodHighlight, 10, 1);
-  px(ctx, 17, 26 + bob, P.woodOutline, 34, 2);
-  px(ctx, 21, 26 + bob, P.woodMid, 25, 1);
-  // Snapped mast and a torn scrap of sail.
-  for (let i = 0; i < 18; i++) px(ctx, 18 + i, 25 - i + bob, P.woodOutline, 2, 2);
-  for (let i = 0; i < 12; i++) px(ctx, 21 + i, 13 - i + bob, P.woodLight, 1, 1);
-  px(ctx, 28, 10 + bob, '#e7dcc0', 7, 2);
-  px(ctx, 31, 12 + bob, '#f5ead0', 5, 2);
-  // Sea grass and a small warm glint where the captain's log is trapped.
-  px(ctx, 10, 31 + bob, '#3f8a6b', 1, 5);
-  px(ctx, 12, 29 + bob, '#62a780', 1, 6);
-  px(ctx, 49, 31 + bob, '#3f8a6b', 1, 5);
-  px(ctx, 37, 32 + bob, '#ffe066', 3, 2);
+  px(ctx, 13, 36 + bob, '#dba15a', 41, 2);
+  px(ctx, 13, 38 + bob, '#3e291a', 35, 3);
+  for (const x of [19, 29, 40, 51]) {
+    px(ctx, x, 39 + bob, '#b97c3f', 2, 6);
+    px(ctx, x + 1, 40 + bob, '#e5ab62', 1, 3);
+  }
+  px(ctx, 57, 38 + bob, '#164b70', 6, 4);
+  px(ctx, 68, 39 + bob, '#164b70', 4, 3);
+  px(ctx, 18, 46 + bob, '#e8ae67', 33);
+  // The captain's log gives a subtle glint in the open hold.
+  px(ctx, 42, 39 + bob, '#e8cb74', 3, 2);
   return c;
 }
 
