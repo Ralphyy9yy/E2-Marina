@@ -440,19 +440,6 @@ export class BoatSystem {
     ctx.ellipse(0, 2, 20 * 0.44 * boatScale, 36 * 0.42 * boatScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bow wave V-spray at front (+Y is bow)
-    if (this.speed > 18) {
-      const intensity = Math.min(1, (this.speed - 18) / 40);
-      ctx.strokeStyle = `rgba(235,252,255,${(0.65 * intensity).toFixed(2)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, 36 * 0.44 * boatScale);
-      ctx.lineTo(-20 * 0.48 * intensity * boatScale, 36 * 0.56 * boatScale);
-      ctx.moveTo(0, 36 * 0.44 * boatScale);
-      ctx.lineTo(20 * 0.48 * intensity * boatScale, 36 * 0.56 * boatScale);
-      ctx.stroke();
-    }
-
     // Stern wake ripple (-Y is stern)
     const wakePh = (time * 0.9) % 1;
     ctx.strokeStyle = `rgba(168,242,250,${(0.45 * (1 - wakePh)).toFixed(2)})`;
